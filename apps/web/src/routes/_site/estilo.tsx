@@ -1,11 +1,11 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { Button } from 'react-aria-components'
-import { buttonStyle } from '../components/button'
-import { TextField } from '../components/text-field'
+import { buttonStyle } from '../../components/button'
+import { TextField } from '../../components/text-field'
 
 /** Shows the shared building blocks side by side. Only exists in development. */
-export const Route = createFileRoute('/estilo')({
+export const Route = createFileRoute('/_site/estilo')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },

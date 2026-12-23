@@ -9,86 +9,133 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as EstiloRouteImport } from './routes/estilo'
-import { Route as ReservarRouteImport } from './routes/reservar'
+import { Route as SiteRouteImport } from './routes/_site'
+import { Route as PainelRouteImport } from './routes/painel'
+import { Route as SiteIndexRouteImport } from './routes/_site/index'
+import { Route as SiteEstiloRouteImport } from './routes/_site/estilo'
+import { Route as SiteReservarRouteImport } from './routes/_site/reservar'
 
-const IndexRoute = IndexRouteImport.update({
+const SiteRoute = SiteRouteImport.update({
+  id: '/_site',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PainelRoute = PainelRouteImport.update({
+  id: '/painel',
+  path: '/painel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteIndexRoute = SiteIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SiteRoute,
 } as any)
-const EstiloRoute = EstiloRouteImport.update({
+const SiteEstiloRoute = SiteEstiloRouteImport.update({
   id: '/estilo',
   path: '/estilo',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SiteRoute,
 } as any)
-const ReservarRoute = ReservarRouteImport.update({
+const SiteReservarRoute = SiteReservarRouteImport.update({
   id: '/reservar',
   path: '/reservar',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SiteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/estilo': typeof EstiloRoute
-  '/reservar': typeof ReservarRoute
+  '/': typeof SiteIndexRoute
+  '/painel': typeof PainelRoute
+  '/estilo': typeof SiteEstiloRoute
+  '/reservar': typeof SiteReservarRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/estilo': typeof EstiloRoute
-  '/reservar': typeof ReservarRoute
+  '/painel': typeof PainelRoute
+  '/estilo': typeof SiteEstiloRoute
+  '/reservar': typeof SiteReservarRoute
+  '/': typeof SiteIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/estilo': typeof EstiloRoute
-  '/reservar': typeof ReservarRoute
+  '/_site': typeof SiteRouteWithChildren
+  '/painel': typeof PainelRoute
+  '/_site/estilo': typeof SiteEstiloRoute
+  '/_site/reservar': typeof SiteReservarRoute
+  '/_site/': typeof SiteIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/estilo' | '/reservar'
+  fullPaths: '/' | '/painel' | '/estilo' | '/reservar'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/estilo' | '/reservar'
-  id: '__root__' | '/' | '/estilo' | '/reservar'
+  to: '/painel' | '/estilo' | '/reservar' | '/'
+  id:
+    | '__root__'
+    | '/_site'
+    | '/painel'
+    | '/_site/estilo'
+    | '/_site/reservar'
+    | '/_site/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  EstiloRoute: typeof EstiloRoute
-  ReservarRoute: typeof ReservarRoute
+  SiteRoute: typeof SiteRouteWithChildren
+  PainelRoute: typeof PainelRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_site': {
+      id: '/_site'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/painel': {
+      id: '/painel'
+      path: '/painel'
+      fullPath: '/painel'
+      preLoaderRoute: typeof PainelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_site/': {
+      id: '/_site/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRoute
     }
-    '/estilo': {
-      id: '/estilo'
+    '/_site/estilo': {
+      id: '/_site/estilo'
       path: '/estilo'
       fullPath: '/estilo'
-      preLoaderRoute: typeof EstiloRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SiteEstiloRouteImport
+      parentRoute: typeof SiteRoute
     }
-    '/reservar': {
-      id: '/reservar'
+    '/_site/reservar': {
+      id: '/_site/reservar'
       path: '/reservar'
       fullPath: '/reservar'
-      preLoaderRoute: typeof ReservarRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SiteReservarRouteImport
+      parentRoute: typeof SiteRoute
     }
   }
 }
 
+interface SiteRouteChildren {
+  SiteEstiloRoute: typeof SiteEstiloRoute
+  SiteReservarRoute: typeof SiteReservarRoute
+  SiteIndexRoute: typeof SiteIndexRoute
+}
+
+const SiteRouteChildren: SiteRouteChildren = {
+  SiteEstiloRoute: SiteEstiloRoute,
+  SiteReservarRoute: SiteReservarRoute,
+  SiteIndexRoute: SiteIndexRoute,
+}
+
+const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  EstiloRoute: EstiloRoute,
-  ReservarRoute: ReservarRoute,
+  SiteRoute: SiteRouteWithChildren,
+  PainelRoute: PainelRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

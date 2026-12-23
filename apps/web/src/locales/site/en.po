@@ -7,19 +7,19 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
-#: src/routes/__root.tsx
-#: src/routes/reservar.tsx
+#: src/components/not-found.tsx
+#: src/routes/_site/reservar.tsx
 msgid "Back to the opening page"
 msgstr "Back to the opening page"
 
 #: src/components/header.tsx
 #: src/components/story.tsx
 #: src/components/visit.tsx
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "Book a table"
 msgstr "Book a table"
 
-#: src/routes/reservar.tsx
+#: src/routes/_site/reservar.tsx
 msgid "Book a table · Vagar"
 msgstr "Book a table · Vagar"
 
@@ -27,11 +27,11 @@ msgstr "Book a table · Vagar"
 msgid "Bowl of open clams with fresh herbs"
 msgstr "Bowl of open clams with fresh herbs"
 
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "Building blocks"
 msgstr "Building blocks"
 
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "Check the address."
 msgstr "Check the address."
 
@@ -51,7 +51,7 @@ msgstr "Day off: {closed}."
 msgid "Dinner"
 msgstr "Dinner"
 
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "Email"
 msgstr "Email"
 
@@ -67,7 +67,7 @@ msgstr "First, bread and olive oil."
 msgid "Fish over charcoal and slow clay pots, in the Algarve."
 msgstr "Fish over charcoal and slow clay pots, in the Algarve."
 
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "For the table, when you arrive."
 msgstr "For the table, when you arrive."
 
@@ -115,7 +115,7 @@ msgstr "Main"
 msgid "Menu"
 msgstr "Menu"
 
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "Name"
 msgstr "Name"
 
@@ -132,7 +132,7 @@ msgstr "Next table for two: {day}, {0}"
 msgid "Olive oil, white wine and lemon. The bread is for the sauce."
 msgstr "Olive oil, white wine and lemon. The bread is for the sauce."
 
-#: src/routes/reservar.tsx
+#: src/routes/_site/reservar.tsx
 msgid "Online booking opens soon"
 msgstr "Online booking opens soon"
 
@@ -150,7 +150,7 @@ msgstr "Open on {open}."
 msgid "Open the navigation"
 msgstr "Open the navigation"
 
-#: src/routes/__root.tsx
+#: src/components/not-found.tsx
 msgid "Page not found · Vagar"
 msgstr "Page not found · Vagar"
 
@@ -191,7 +191,7 @@ msgstr "Stop the movement"
 msgid "Take your"
 msgstr "Take your"
 
-#: src/routes/__root.tsx
+#: src/components/not-found.tsx
 msgid "The page does not exist, or it has moved."
 msgstr "The page does not exist, or it has moved."
 
@@ -207,11 +207,11 @@ msgstr "The rest comes without a rush. Each table seats two to eight."
 msgid "The room"
 msgstr "The room"
 
-#: src/routes/__root.tsx
+#: src/components/not-found.tsx
 msgid "There is nothing on this table"
 msgstr "There is nothing on this table"
 
-#: src/routes/reservar.tsx
+#: src/routes/_site/reservar.tsx
 msgid "This page is still being built."
 msgstr "This page is still being built."
 
@@ -221,7 +221,7 @@ msgid "time."
 msgstr "time."
 
 #: src/components/visit.tsx
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "Try again"
 msgstr "Try again"
 
@@ -229,11 +229,11 @@ msgstr "Try again"
 msgid "Two pots steaming on a dark stove"
 msgstr "Two pots steaming on a dark stove"
 
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "Unavailable"
 msgstr "Unavailable"
 
-#: src/routes/index.tsx
+#: src/routes/_site/index.tsx
 msgid "Vagar · Fish over charcoal, in the Algarve"
 msgstr "Vagar · Fish over charcoal, in the Algarve"
 

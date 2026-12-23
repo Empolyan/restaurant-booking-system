@@ -1,6 +1,6 @@
 import { i18n } from '@lingui/core'
-import { messages as en } from './locales/en.po'
-import { messages as pt } from './locales/pt.po'
+import { messages as en } from './locales/site/en.po'
+import { messages as pt } from './locales/site/pt.po'
 
 export type Locale = 'pt' | 'en'
 

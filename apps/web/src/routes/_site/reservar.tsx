@@ -1,8 +1,8 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { buttonStyle } from '../components/button'
+import { buttonStyle } from '../../components/button'
 
-export const Route = createFileRoute('/reservar')({ component: Book })
+export const Route = createFileRoute('/_site/reservar')({ component: Book })
 
 function Book() {
   const { t } = useLingui()

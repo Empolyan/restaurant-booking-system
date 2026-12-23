@@ -7,19 +7,19 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: pt\n"
 
-#: src/routes/__root.tsx
-#: src/routes/reservar.tsx
+#: src/components/not-found.tsx
+#: src/routes/_site/reservar.tsx
 msgid "Back to the opening page"
 msgstr "Voltar à página inicial"
 
 #: src/components/header.tsx
 #: src/components/story.tsx
 #: src/components/visit.tsx
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "Book a table"
 msgstr "Reservar mesa"
 
-#: src/routes/reservar.tsx
+#: src/routes/_site/reservar.tsx
 msgid "Book a table · Vagar"
 msgstr "Reservar mesa · Vagar"
 
@@ -27,11 +27,11 @@ msgstr "Reservar mesa · Vagar"
 msgid "Bowl of open clams with fresh herbs"
 msgstr "Taça de amêijoas abertas com ervas frescas"
 
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "Building blocks"
 msgstr "Peças base"
 
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "Check the address."
 msgstr "Confirma o endereço."
 
@@ -51,7 +51,7 @@ msgstr "Folga: {closed}."
 msgid "Dinner"
 msgstr "Jantar"
 
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "Email"
 msgstr "Email"
 
@@ -67,7 +67,7 @@ msgstr "Primeiro, pão e azeite."
 msgid "Fish over charcoal and slow clay pots, in the Algarve."
 msgstr "Peixe na brasa e tachos de barro ao lume, no Algarve."
 
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "For the table, when you arrive."
 msgstr "Para a mesa, quando chegares."
 
@@ -115,7 +115,7 @@ msgstr "Principal"
 msgid "Menu"
 msgstr "Ementa"
 
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "Name"
 msgstr "Nome"
 
@@ -132,7 +132,7 @@ msgstr "Próxima mesa para dois: {day}, {0}"
 msgid "Olive oil, white wine and lemon. The bread is for the sauce."
 msgstr "Azeite, vinho branco e limão. O pão é para o molho."
 
-#: src/routes/reservar.tsx
+#: src/routes/_site/reservar.tsx
 msgid "Online booking opens soon"
 msgstr "As reservas online abrem em breve"
 
@@ -150,7 +150,7 @@ msgstr "Abrimos: {open}."
 msgid "Open the navigation"
 msgstr "Abrir a navegação"
 
-#: src/routes/__root.tsx
+#: src/components/not-found.tsx
 msgid "Page not found · Vagar"
 msgstr "Página não encontrada · Vagar"
 
@@ -191,7 +191,7 @@ msgstr "Parar o movimento"
 msgid "Take your"
 msgstr "Come com"
 
-#: src/routes/__root.tsx
+#: src/components/not-found.tsx
 msgid "The page does not exist, or it has moved."
 msgstr "A página não existe ou mudou de sítio."
 
@@ -207,11 +207,11 @@ msgstr "O resto vem sem pressa. Cada mesa tem de dois a oito lugares."
 msgid "The room"
 msgstr "A sala"
 
-#: src/routes/__root.tsx
+#: src/components/not-found.tsx
 msgid "There is nothing on this table"
 msgstr "Não há nada nesta mesa"
 
-#: src/routes/reservar.tsx
+#: src/routes/_site/reservar.tsx
 msgid "This page is still being built."
 msgstr "Esta página ainda está a ser feita."
 
@@ -221,7 +221,7 @@ msgid "time."
 msgstr "vagar."
 
 #: src/components/visit.tsx
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "Try again"
 msgstr "Tentar outra vez"
 
@@ -229,11 +229,11 @@ msgstr "Tentar outra vez"
 msgid "Two pots steaming on a dark stove"
 msgstr "Dois tachos a fumegar num fogão às escuras"
 
-#: src/routes/estilo.tsx
+#: src/routes/_site/estilo.tsx
 msgid "Unavailable"
 msgstr "Indisponível"
 
-#: src/routes/index.tsx
+#: src/routes/_site/index.tsx
 msgid "Vagar · Fish over charcoal, in the Algarve"
 msgstr "Vagar · Peixe na brasa, no Algarve"
 
