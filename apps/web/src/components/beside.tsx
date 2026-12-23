@@ -42,7 +42,7 @@ export function Beside({ scenes, active, caption, children }: Props) {
         />
         {caption}
       </div>
-      <div className="wrap relative -mt-[8svh] animate-appear motion-reduce:animate-none pb-20 md:not-upright:mt-0 md:not-upright:pt-[max(8rem,17svh)] md:not-upright:pb-28">
+      <div className="wrap relative -mt-[8svh] pb-20 md:not-upright:mt-0 md:not-upright:pt-[max(8rem,17svh)] md:not-upright:pb-28">
         {children}
       </div>
     </div>

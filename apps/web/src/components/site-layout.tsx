@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
-import { useLocation } from '@tanstack/react-router'
-import { useEffect, type ReactNode } from 'react'
+import { useLocation, useMatches } from '@tanstack/react-router'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { I18nProvider } from 'react-aria-components'
 import { intlLocale } from '../i18n'
 import { Footer } from './footer'
@@ -11,10 +11,25 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const { i18n } = useLingui()
   const location = useLocation()
 
-  // After a jump within the page, the keyboard goes on from there and not from the header.
+  // The location changes when a link is pressed, and this only once its page is there.
+  const page = useMatches({ select: (matches) => matches.at(-1)?.pathname })
+  const pageBefore = useRef(page)
+
+  // Only the old page takes part in the fade between pages, on top of the new one. A page
+  // that takes part cannot be clicked until the end.
+  useLayoutEffect(() => {
+    const { style } = document.documentElement
+    style.viewTransitionName = 'none'
+    const captured = setTimeout(() => (style.viewTransitionName = ''), 400)
+    return () => clearTimeout(captured)
+  }, [page])
+
+  // The keyboard goes on from the new page, or from the part of it that a link leads to.
   useEffect(() => {
-    if (location.hash) document.getElementById(location.hash)?.focus({ preventScroll: true })
-  }, [location])
+    const id = location.hash || (page === pageBefore.current ? '' : 'content')
+    pageBefore.current = page
+    document.getElementById(id)?.focus({ preventScroll: true })
+  }, [location, page])
 
   return (
     // Calendars and other controls follow the language of the page, not of the browser.

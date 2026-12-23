@@ -6,6 +6,8 @@ import { createProjector, type Projector } from './projector'
 import type { Scene } from './scenes'
 
 const upright = '(max-aspect-ratio: 1/1)'
+/** Only the first film of a visit comes up slowly from the dark. */
+let visited = false
 /** Photos this close to the current one are kept ready, the others leave the memory. */
 const near = 2
 
@@ -70,7 +72,7 @@ interface FilmProps {
   /** The scroll position, counted in scenes. */
   position?: MotionValue<number>
   eager?: boolean
-  /** The light is already on, instead of coming up slowly from the dark. */
+  /** The light is already on, even in the first film of a visit. */
   lit?: boolean
 }
 
@@ -87,6 +89,7 @@ export function Film({ scenes, alts, active, position, eager, lit }: FilmProps) 
   const activeNow = useRef(active)
   const paused = useMotionPaused()
   const [state, setState] = useState<'waiting' | 'alive' | 'still'>('waiting')
+  const [firstLight] = useState(() => (lit || visited ? 2 : 0))
 
   useEffect(() => {
     const surface = canvas.current
@@ -104,7 +107,6 @@ export function Film({ scenes, alts, active, position, eager, lit }: FilmProps) 
 
     let film: Projector
     try {
-      const firstLight = lit ? 2 : 0
       const ready = () => setState('alive')
       film = createProjector(surface, activeNow.current, firstLight, ready, giveUp)
     } catch {
@@ -168,7 +170,11 @@ export function Film({ scenes, alts, active, position, eager, lit }: FilmProps) 
       release()
       film.stop()
     }
-  }, [scenes, lit])
+  }, [scenes, firstLight])
+
+  useEffect(() => {
+    visited = true
+  }, [])
 
   useEffect(() => {
     activeNow.current = active
