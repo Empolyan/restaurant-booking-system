@@ -1,14 +1,82 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/josefin-sans/wght.css';
+@import '@fontsource-variable/figtree/wght.css';
 
+/* The palette comes from Algarve facades: whitewash, painted trim and carob wood. */
 @theme {
   --color-lime: #f7f8f5;
+  --color-lime-shade: #e4e8df;
   --color-carob: #2b1b17;
+  --color-carob-soft: #5c4a44;
   --color-indigo: #1f4e8c;
+  --color-indigo-deep: #163a6a;
   --color-ochre: #d9982b;
+  --color-ochre-soft: #ecc477;
   --color-fig: #5e7f4e;
+  --color-danger: #a3281f;
+
+  --font-display: 'Josefin Sans Variable', sans-serif;
+  --font-sans: 'Figtree Variable', sans-serif;
+
+  --text-hero: clamp(4rem, 9vw, 8rem);
+  --text-hero--line-height: 0.86;
+  --text-title: clamp(2.5rem, 5.5vw, 4.75rem);
+  --text-title--line-height: 1.02;
+  --text-dish: clamp(1.5rem, 2.2vw, 2rem);
+  --text-dish--line-height: 1.1;
+
+  --animate-paint: paint 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes paint {
+    from {
+      opacity: 0;
+      transform: scale(0.4) rotate(-45deg);
+    }
+  }
 }
 
-body {
-  background: var(--color-lime);
-  color: var(--color-carob);
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background: var(--color-lime);
+    color: var(--color-carob);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus, var(--color-indigo));
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* Page width and side margins, shared by every section. */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 84rem;
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
 }
