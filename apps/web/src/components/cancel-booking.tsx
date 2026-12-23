@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Button, Dialog, DialogTrigger, Heading, Modal, ModalOverlay } from 'react-aria-components'
 import { intlLocale } from '../i18n'
-import { cancelBooking, type Booking } from '../lib/booking'
+import { cancelBooking, getBooking, type Booking } from '../lib/booking'
 import { longDay } from '../lib/dates'
 import { buttonStyle } from './button'
 import { useProblemText } from './problem'
@@ -11,7 +11,8 @@ import { useProblemText } from './problem'
 interface Props {
   booking: Booking
   token: string
-  onCancelled: (booking: Booking) => void
+  /** Nothing is left to ask: it is cancelled, or, with a problem, it cannot be any more. */
+  onDone: (booking: Booking, problem?: Error) => void
 }
 
 /** How long the dialog takes to fade, in milliseconds. */
@@ -19,22 +20,26 @@ const fade = 300
 const cancelling = ['cancel-booking']
 
 /** Asks first, because a cancelled booking does not come back. */
-export function CancelBooking({ booking, token, onCancelled }: Props) {
+export function CancelBooking({ booking, token, onDone }: Props) {
   const { i18n } = useLingui()
   const problemText = useProblemText()
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
+  // The page behind changes once the dialog is gone, not at the same time.
+  const finish = async (now: Booking, problem?: Error) => {
+    setOpen(false)
+    await new Promise((done) => setTimeout(done, fade))
+    onDone(now, problem)
+  }
   const mutation = useMutation({
     mutationKey: cancelling,
     mutationFn: () => cancelBooking(token),
     networkMode: 'always',
-    // It may be cancelled already, when only the answer was lost.
-    onError: () => queryClient.invalidateQueries({ queryKey: ['booking', token] }),
-    onSuccess: async (cancelled) => {
-      // The page behind changes once the dialog is gone, not at the same time.
-      setOpen(false)
-      await new Promise((done) => setTimeout(done, fade))
-      onCancelled(cancelled)
+    onSuccess: (cancelled) => finish(cancelled),
+    // It may be cancelled already, for example when only the answer was lost.
+    onError: async (problem) => {
+      const now = await getBooking(token).catch(() => undefined)
+      if (now && !now.canChange) await finish(now, now.status === 'cancelled' ? undefined : problem)
     },
   })
   const day = longDay(booking.date, intlLocale(i18n.locale))

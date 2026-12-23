@@ -15,6 +15,7 @@ import { intlLocale } from '../../i18n'
 import {
   bookingQuery,
   changeBooking,
+  getBooking,
   isAnswerLost,
   Problem,
   serviceAt,
@@ -24,6 +25,7 @@ import { localParts, longDay } from '../../lib/dates'
 import { changesTo, toDraft, type Draft } from '../../lib/draft'
 import { goTo } from '../../lib/focus'
 import { contact, rulesQuery, type Rules } from '../../lib/restaurant'
+import { isToken } from '../../lib/token'
 
 declare module '@tanstack/react-router' {
   interface HistoryState {
@@ -35,10 +37,16 @@ declare module '@tanstack/react-router' {
   }
 }
 
-export const Route = createFileRoute('/_site/reserva')({ component: Manage })
+export const Route = createFileRoute('/_site/reserva')({ component: PrivatePage })
 
 /** The table, what is on it by day and by night, and a kitchen that goes on without you. */
 const scenes = [cutAt(room, 0.36, 0.35), clams, cutAt(grill, 0.85), pot]
+
+/** Another link is another booking, and nothing of this one may reach it. */
+function PrivatePage() {
+  const token = useLocation({ select: ({ hash }) => hash })
+  return <Manage key={token} token={token} />
+}
 
 interface Edit {
   /** The booking when the form opened. It may change elsewhere in the meantime. */
@@ -50,14 +58,20 @@ interface Edit {
  * One booking, by its private link. The token is the fragment of the address, which
  * browsers never send to a server.
  */
-function Manage() {
+function Manage({ token }: { token: string }) {
   const { t } = useLingui()
-  const { hash: token, state } = useLocation()
+  const view = useLocation({ select: ({ state }) => state.booking })
   const problemText = useProblemText()
+  const queryClient = useQueryClient()
   const rules = useQuery(rulesQuery)
-  const booking = useQuery({ ...bookingQuery(token), enabled: token !== '' })
+  const booking = useQuery({ ...bookingQuery(token), enabled: isToken(token) })
   const [edit, setEdit] = useState<Edit>()
-  const view = state.booking
+  /** Why the last action did nothing, when the booking had already changed elsewhere. */
+  const [problem, setProblem] = useState<Error>()
+  const update = (now: Booking, problem?: Error) => {
+    queryClient.setQueryData(['booking', token], now)
+    setProblem(problem)
+  }
   const changing = view === 'form' && booking.data?.canChange === true
   // The form starts from the booking of that moment, and forgets everything when it is left.
   if (changing && booking.data && !edit) {
@@ -69,7 +83,7 @@ function Manage() {
   useLayoutEffect(() => {
     scrollTo(0, 0)
     document.getElementById('content')?.focus({ preventScroll: true })
-  }, [view, booking.data?.status])
+  }, [view, booking.data?.status, booking.data?.canChange])
 
   const shown = edit?.draft ?? (booking.data && toDraft(booking.data))
   const service = changing && shown?.time && rules.data && serviceAt(shown.time, rules.data)
@@ -78,7 +92,8 @@ function Manage() {
 
   const failed = [rules, booking].find((query) => query.error)
   const unknown =
-    booking.error instanceof Problem && booking.error.code === 'booking_not_found'
+    !isToken(token) ||
+    (booking.error instanceof Problem && booking.error.code === 'booking_not_found')
 
   return (
     <Beside
@@ -98,6 +113,11 @@ function Manage() {
     >
       <title>{t`Your booking · Vagar`}</title>
       <OfflineNote />
+      {problem && (
+        <p role="alert" className="mb-8 max-w-[52ch] text-danger">
+          {problemText(problem)}
+        </p>
+      )}
       {/* Another key is another element, so the words of every view fade in. */}
       <div
         key={`${view} ${booking.data?.status}`}
@@ -123,6 +143,7 @@ function Manage() {
               rules={rules.data}
               edit={edit}
               onChange={(draft) => setEdit({ ...edit, draft })}
+              onUpdate={update}
             />
           ) : (
             <Details
@@ -130,6 +151,7 @@ function Manage() {
               booking={booking.data}
               rules={rules.data}
               seenAt={booking.dataUpdatedAt}
+              onUpdate={update}
             />
           )
         ) : (
@@ -177,11 +199,11 @@ interface DetailsProps {
   rules: Rules
   /** When the server last told us about it, in milliseconds. */
   seenAt: number
+  onUpdate: (booking: Booking, problem?: Error) => void
 }
 
-function Details({ token, booking, rules, seenAt }: DetailsProps) {
+function Details({ token, booking, rules, seenAt, onUpdate }: DetailsProps) {
   const { t, i18n } = useLingui()
-  const queryClient = useQueryClient()
   const navigate = useNavigate()
   const view = useLocation({ select: ({ state }) => state.booking })
   const locale = intlLocale(i18n.locale)
@@ -247,13 +269,7 @@ function Details({ token, booking, rules, seenAt }: DetailsProps) {
             )}
             {!justBooked && <CalendarButton booking={booking} quiet />}
             {canChange && (
-              <CancelBooking
-                booking={booking}
-                token={token}
-                onCancelled={(cancelled) =>
-                  queryClient.setQueryData(['booking', token], cancelled)
-                }
-              />
+              <CancelBooking booking={booking} token={token} onDone={onUpdate} />
             )}
           </div>
           <p className="mt-6 max-w-[48ch] text-lime-dim">
@@ -285,11 +301,11 @@ interface ChangeProps {
   rules: Rules
   edit: Edit
   onChange: (draft: Draft) => void
+  onUpdate: (booking: Booking, problem?: Error) => void
 }
 
-function Change({ token, rules, edit, onChange }: ChangeProps) {
+function Change({ token, rules, edit, onChange, onUpdate }: ChangeProps) {
   const { t } = useLingui()
-  const queryClient = useQueryClient()
   const navigate = useNavigate()
   const router = useRouter()
   /** The fields of an attempt whose answer was lost. */
@@ -310,11 +326,17 @@ function Change({ token, rules, edit, onChange }: ChangeProps) {
         send={async (wish) => {
           const changes = changesTo(edit.opened, wish, unsure.current)
           if (Object.keys(changes).length === 0) return router.history.back()
-          const changed = await changeBooking(token, changes).catch((error: Error) => {
+          try {
+            onUpdate(await changeBooking(token, changes))
+          } catch (error) {
+            if (!(error instanceof Problem)) throw error
             if (isAnswerLost(error)) unsure.current = Object.keys(changes)
+            // It may have been cancelled elsewhere, or the last moment has passed.
+            const now = await getBooking(token).catch(() => undefined)
+            if (now?.canChange === false) return onUpdate(now, error)
+            if (now) onUpdate(now)
             throw error
-          })
-          queryClient.setQueryData(['booking', token], changed)
+          }
           await navigate({ to: '.', hash: token, replace: true, state: { booking: 'changed' } })
         }}
       >

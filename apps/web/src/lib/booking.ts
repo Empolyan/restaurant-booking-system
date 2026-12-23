@@ -83,10 +83,13 @@ export const nearbyDaysQuery = (date: string, partySize: number, rules: Rules, t
     retry,
   })
 
+export const getBooking = (token: string) =>
+  answer(api.GET('/api/bookings/manage', withToken(token)))
+
 export const bookingQuery = (token: string) =>
   queryOptions({
     queryKey: ['booking', token],
-    queryFn: () => answer(api.GET('/api/bookings/manage', withToken(token))),
+    queryFn: () => getBooking(token),
     retry,
   })
 

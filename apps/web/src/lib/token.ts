@@ -9,3 +9,6 @@ export function newToken() {
     .replaceAll('/', '_')
     .replace('=', '')
 }
+
+/** Whether a link can be right at all. Some apps cut long links off, or add signs. */
+export const isToken = (text: string) => /^[\w-]{43}$/.test(text)
