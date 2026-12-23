@@ -21,7 +21,7 @@ interface Props {
 export function Beside({ scenes, active, caption, children }: Props) {
   const still = useMedia('(prefers-reduced-motion: reduce)')
   return (
-    <div className="md:not-upright:grid md:not-upright:grid-cols-[minmax(0,1fr)_44vw]">
+    <div data-beside className="md:not-upright:grid md:not-upright:grid-cols-[minmax(0,1fr)_44vw]">
       <div className="relative isolate h-[42svh] overflow-hidden md:not-upright:sticky md:not-upright:top-0 md:not-upright:order-last md:not-upright:h-svh">
         {still ? (
           scenes.map((scene, index) => (

@@ -53,6 +53,11 @@
     scrollbar-color: var(--color-carob-soft) var(--color-night);
   }
 
+  /* Words scroll under the fixed header here, and the focus must not stay behind it. */
+  html:has([data-beside]) {
+    scroll-padding-top: 6rem;
+  }
+
   body {
     color: var(--color-lime);
     font-family: var(--font-sans);
