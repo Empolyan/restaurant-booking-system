@@ -51,10 +51,6 @@ msgstr "Folga: {closed}."
 msgid "Dinner"
 msgstr "Jantar"
 
-#: src/components/bread.tsx
-msgid "Each seats two to eight. Bread and olive oil come first, and the rest comes without a rush."
-msgstr "De dois a oito lugares cada. O pão e o azeite chegam primeiro, e o resto vem sem pressa."
-
 #: src/routes/estilo.tsx
 msgid "Email"
 msgstr "Email"
@@ -62,6 +58,10 @@ msgstr "Email"
 #: src/components/story.tsx
 msgid "Figs, almonds and honey"
 msgstr "Figos, amêndoa e mel"
+
+#: src/components/story.tsx
+msgid "First, bread and olive oil."
+msgstr "Primeiro, pão e azeite."
 
 #: src/components/story.tsx
 msgid "Fish over charcoal and slow clay pots, in the Algarve."
@@ -174,7 +174,7 @@ msgstr "Mesa redonda de madeira com uma vela acesa numa sala de luz baixa"
 msgid "Skip to content"
 msgstr "Saltar para o conteúdo"
 
-#: src/components/bread.tsx
+#: src/components/story.tsx
 msgid "Sliced bread beside a glass jug of olive oil"
 msgstr "Pão fatiado ao lado de um jarro de azeite"
 
@@ -198,6 +198,10 @@ msgstr "A página não existe ou mudou de sítio."
 #: src/components/story.tsx
 msgid "The pot of the day"
 msgstr "O tacho do dia"
+
+#: src/components/story.tsx
+msgid "The rest comes without a rush. Each table seats two to eight."
+msgstr "O resto vem sem pressa. Cada mesa tem de dois a oito lugares."
 
 #: src/components/header.tsx
 msgid "The room"

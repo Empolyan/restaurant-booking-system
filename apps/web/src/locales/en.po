@@ -51,10 +51,6 @@ msgstr "Day off: {closed}."
 msgid "Dinner"
 msgstr "Dinner"
 
-#: src/components/bread.tsx
-msgid "Each seats two to eight. Bread and olive oil come first, and the rest comes without a rush."
-msgstr "Each seats two to eight. Bread and olive oil come first, and the rest comes without a rush."
-
 #: src/routes/estilo.tsx
 msgid "Email"
 msgstr "Email"
@@ -62,6 +58,10 @@ msgstr "Email"
 #: src/components/story.tsx
 msgid "Figs, almonds and honey"
 msgstr "Figs, almonds and honey"
+
+#: src/components/story.tsx
+msgid "First, bread and olive oil."
+msgstr "First, bread and olive oil."
 
 #: src/components/story.tsx
 msgid "Fish over charcoal and slow clay pots, in the Algarve."
@@ -174,7 +174,7 @@ msgstr "Round wooden table with a lit candle in a dim dining room"
 msgid "Skip to content"
 msgstr "Skip to content"
 
-#: src/components/bread.tsx
+#: src/components/story.tsx
 msgid "Sliced bread beside a glass jug of olive oil"
 msgstr "Sliced bread beside a glass jug of olive oil"
 
@@ -198,6 +198,10 @@ msgstr "The page does not exist, or it has moved."
 #: src/components/story.tsx
 msgid "The pot of the day"
 msgstr "The pot of the day"
+
+#: src/components/story.tsx
+msgid "The rest comes without a rush. Each table seats two to eight."
+msgstr "The rest comes without a rush. Each table seats two to eight."
 
 #: src/components/header.tsx
 msgid "The room"

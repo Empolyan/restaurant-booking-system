@@ -2,14 +2,16 @@ import { fragmentShader, vertexShader } from './shader'
 import type { Frame } from './scenes'
 
 export interface Slide {
-  photo: HTMLImageElement
-  embers: HTMLImageElement | undefined
+  photo: ImageBitmap
+  embers: ImageBitmap | undefined
   frame: Frame
 }
 
 export interface Projector {
   /** Adds a photo, or replaces it after the screen turned. */
   load: (index: number, slide: Slide) => void
+  /** Frees a photo that is far away. It can be loaded again. */
+  unload: (index: number) => void
   /** Changes to a photo, with a change that always runs to its end. */
   show: (index: number) => void
   /** How far the visitor has scrolled, counted in photos. */
@@ -18,7 +20,10 @@ export interface Projector {
   stop: () => void
 }
 
-interface Loaded extends Slide {
+interface Loaded {
+  frame: Frame
+  /** Width divided by height. */
+  shape: number
   texture: WebGLTexture
   map: WebGLTexture | null
 }
@@ -95,9 +100,18 @@ export function createProjector(
   }
 
   const slides = new Map<number, Loaded>()
+  /** Photos to free once they have left the screen. */
+  const leaving = new Set<number>()
   const forget = ({ texture, map }: Loaded) => {
     gl.deleteTexture(texture)
     gl.deleteTexture(map)
+  }
+  const unload = (index: number) => {
+    leaving.add(index)
+    const slide = slides.get(index)
+    if (!slide || index === current || index === next) return
+    forget(slide)
+    slides.delete(index)
   }
 
   // Seconds. `shownAt` says when each photo came, for its slow approach.
@@ -115,7 +129,7 @@ export function createProjector(
   const bind = (side: 'A' | 'B', index: number) => {
     const slide = slides.get(index)
     if (!slide) return
-    const { photo, frame } = slide
+    const { frame, shape } = slide
     const unit = side === 'A' ? 0 : 1
     gl.activeTexture(gl.TEXTURE0 + unit)
     gl.bindTexture(gl.TEXTURE_2D, slide.texture)
@@ -124,9 +138,8 @@ export function createProjector(
 
     // The same crop as `object-fit: cover`.
     const aspect = canvas.width / canvas.height
-    const photoAspect = photo.naturalWidth / photo.naturalHeight
-    const width = Math.min(1, aspect / photoAspect)
-    const height = Math.min(1, photoAspect / aspect)
+    const width = Math.min(1, aspect / shape)
+    const height = Math.min(1, shape / aspect)
     gl.uniform4f(
       uniform(`frame${side}`),
       (1 - width) * frame.x,
@@ -165,9 +178,11 @@ export function createProjector(
       // Someone who scrolls on quickly does not have to wait.
       progress += (seconds / changeTime) * (wanted === next ? 1 : 2.6)
       if (progress < 1) return
+      const before = current
       current = next
       next = undefined
       progress = 0
+      if (leaving.has(before)) unload(before)
     }
     if (wanted !== current && slides.has(wanted)) {
       next = wanted
@@ -240,7 +255,9 @@ export function createProjector(
   watching.observe(canvas)
   addEventListener('pointermove', blow, { passive: true })
 
+  let stopped = false
   const stop = () => {
+    stopped = true
     cancelAnimationFrame(frame)
     resizing.disconnect()
     watching.disconnect()
@@ -258,12 +275,15 @@ export function createProjector(
   canvas.addEventListener('webglcontextlost', lost)
 
   return {
-    load: (index, slide) => {
+    load: (index, { photo, embers, frame }) => {
+      if (stopped) return
+      leaving.delete(index)
       const old = slides.get(index)
       slides.set(index, {
-        ...slide,
-        texture: upload(slide.photo),
-        map: slide.embers ? upload(slide.embers) : null,
+        frame,
+        shape: photo.width / photo.height,
+        texture: upload(photo),
+        map: embers ? upload(embers) : null,
       })
       if (old) forget(old)
       if (index === current) {
@@ -271,6 +291,7 @@ export function createProjector(
         render()
       }
     },
+    unload,
     show: (index) => {
       wanted = index
       if (!paused) return

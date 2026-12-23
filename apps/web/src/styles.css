@@ -16,11 +16,12 @@
   --font-display: 'Ysabeau Variable', sans-serif;
   --font-sans: 'Hanken Grotesk Variable', sans-serif;
 
-  --text-hero: clamp(3.75rem, 9vw, 10.5rem);
+  /* Sizes also follow the height, because every scene has to fit on one screen. */
+  --text-hero: clamp(3.75rem, min(9vw, 19svh), 10.5rem);
   --text-hero--line-height: 0.86;
-  --text-title: clamp(2.75rem, 6.2vw, 7rem);
+  --text-title: clamp(2.75rem, min(6.2vw, 11.5svh), 7rem);
   --text-title--line-height: 0.94;
-  --text-hours: clamp(2.5rem, 5vw, 5.5rem);
+  --text-hours: clamp(2.5rem, min(5vw, 9svh), 5.5rem);
   --text-hours--line-height: 1;
   --text-lead: clamp(1.25rem, 1.5vw, 1.875rem);
   --text-lead--line-height: 1.375;

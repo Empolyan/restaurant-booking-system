@@ -152,7 +152,10 @@ void main() {
   float embersNow = mix(glowA.x, glowB.x, change);
 
   // Smoke drifts up and catches a little of the light. It thickens while photos change.
-  float smoke = smoothstep(0.44, 0.8, cloud(rise * 1.7 + curl * 1.9 + vec2(0.0, time * 0.05 + change * 0.7)));
+  vec2 strand = vec2(rise.x * 2.1, rise.y * 0.85) + curl * vec2(2.3, 1.1) + vec2(0.0, time * 0.05 + change * 0.7);
+  float smoke = pow(1.0 - abs(2.0 * cloud(strand) - 0.94), 7.0);
+  // The strands come and go, so that they never cover the whole picture.
+  smoke *= smoothstep(0.36, 0.66, noise(room * 1.5 + vec2(3.0, time * 0.07)));
   float thick = mix(0.13, 0.36, embersNow) + 0.42 * turmoil;
   vec3 smokeColor = mix(vec3(0.62, 0.57, 0.52), vec3(0.74, 0.5, 0.33), turmoil * 0.7);
   light += smokeColor * smoke * smoothstep(1.05, 0.15, at.y) * thick * 0.8 * seen;

@@ -8,35 +8,42 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react'
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Film, ScenePicture } from '../film/film'
-import { clams, figs, grill, pot, prawns, room } from '../film/scenes'
+import { bread, clams, coals, figs, grill, pot, prawns, room } from '../film/scenes'
 import { intlLocale } from '../i18n'
 import { useMedia } from '../lib/motion'
 import { buttonStyle } from './button'
 import { MotionToggle } from './motion-toggle'
 import { NextTable } from './next-table'
+import { Rise } from './rise'
+import { VisitWords } from './visit'
 
-const scenes = [grill, clams, prawns, pot, figs, room]
+const scenes = [grill, clams, prawns, pot, figs, room, bread, coals]
 /** How far to scroll from one scene to the next, in percent of the screen height. */
 const step = 80
 /** The share of a step after which the next scene comes, so that the page answers early. */
 const threshold = 0.3
 
+/** The words of every scene have to fit on one screen, and phones need more height for that. */
+const noRoomForFilm =
+  '(prefers-reduced-motion: reduce), (max-height: 35rem), (max-aspect-ratio: 1/1) and (max-height: 39rem)'
+
 /** Links to a part of the page lead to these scenes. */
 const anchors = [
   { id: 'menu', scene: 1 },
   { id: 'room', scene: 5 },
+  { id: 'visit', scene: 7 },
 ]
 
 /**
- * From the grill to the dining room. The screen stays while the visitor scrolls, and one
- * photo turns into the next. On low screens, or when the visitor prefers less motion, the
- * scenes are normal sections below each other.
+ * The whole home page, from the lit grill to the last coals. The screen stays while the
+ * visitor scrolls, and one photo turns into the next. On low screens, or when the visitor
+ * prefers less motion, the scenes are normal sections below each other.
  */
 export function Story() {
   const { t } = useLingui()
-  const stacked = useMedia('(prefers-reduced-motion: reduce), (max-height: 30rem)')
+  const stacked = useMedia(noRoomForFilm)
   const alts = [
     t`Four whole mackerel grilling over glowing charcoal`,
     t`Bowl of open clams with fresh herbs`,
@@ -44,6 +51,8 @@ export function Story() {
     t`Two pots steaming on a dark stove`,
     t`Ripe figs on a linen cloth, one cut open`,
     t`Round wooden table with a lit candle in a dim dining room`,
+    t`Sliced bread beside a glass jug of olive oil`,
+    '',
   ]
   const words = [
     <OpeningWords key="opening" />,
@@ -77,6 +86,8 @@ export function Story() {
       place="items-start justify-start lg:pt-[15vh] sm:[&>div]:w-[60%]"
     />,
     <RoomWords key="room" />,
+    <BreadWords key="bread" />,
+    <VisitWords key="visit" />,
   ]
 
   return stacked ? (
@@ -195,36 +206,6 @@ function SceneWords({ index, active, position, onFocus, children, ref }: SceneWo
   )
 }
 
-interface RiseProps {
-  order: number
-  behind?: boolean
-  className?: string
-  children: ReactNode
-}
-
-/**
- * Words that leave quickly and come calmly, one after the other. `order` says when.
- * With `behind` they rise from behind an edge instead of only fading in.
- */
-function Rise({ order, behind, className = '', children }: RiseProps) {
-  return (
-    // The edge leaves room for accents and for letters such as g and j. Parents are flex
-    // columns, where the negative margins do not collapse.
-    <div className={behind ? `-my-[0.3em] overflow-clip py-[0.3em] ${className}` : className}>
-      <div
-        style={{ '--delay': `${620 + order * 110 - order ** 2 * 10}ms` } as CSSProperties}
-        className={`transition-[translate,opacity] duration-300 ease-out group-data-[state=now]/scene:delay-(--delay) group-data-[state=now]/scene:duration-1100 group-data-[state=now]/scene:ease-calm group-data-[state=next]/scene:opacity-0 group-data-[state=past]/scene:opacity-0 ${
-          behind
-            ? 'group-data-[state=next]/scene:translate-y-[70%] group-data-[state=past]/scene:-translate-y-[35%]'
-            : 'group-data-[state=next]/scene:translate-y-6 group-data-[state=past]/scene:-translate-y-4'
-        }`}
-      >
-        {children}
-      </div>
-    </div>
-  )
-}
-
 function OpeningWords() {
   return (
     <div className="wrap relative isolate flex flex-col items-start justify-end pt-24 pb-8 lg:pb-16">
@@ -244,12 +225,12 @@ function OpeningWords() {
         </Rise>
       </h1>
       <Rise order={2}>
-        <p className="mt-8 max-w-[32ch] animate-appear text-lead text-balance [animation-delay:800ms] motion-reduce:animate-none lg:mt-14">
+        <p className="mt-8 max-w-[32ch] animate-appear text-lead text-balance [animation-delay:800ms] motion-reduce:animate-none lg:mt-[min(3.5rem,6svh)]">
           <Trans>Fish over charcoal and slow clay pots, in the Algarve.</Trans>
         </p>
       </Rise>
       <Rise order={3}>
-        <div className="mt-7 flex animate-appear flex-wrap items-center gap-x-7 gap-y-4 [animation-delay:800ms] motion-reduce:animate-none lg:mt-10">
+        <div className="mt-7 flex animate-appear flex-wrap items-center gap-x-7 gap-y-4 [animation-delay:800ms] motion-reduce:animate-none lg:mt-[min(2.5rem,4.5svh)]">
           <Link to="/reservar" className={buttonStyle()}>
             <Trans>Book a table</Trans>
           </Link>
@@ -305,6 +286,25 @@ function RoomWords() {
           <Trans>Fourteen tables, a candle on each.</Trans>
         </h2>
       </Rise>
+    </div>
+  )
+}
+
+function BreadWords() {
+  return (
+    <div className="wrap relative flex items-start pt-24 pb-10 lg:pt-[17vh] upright:items-end">
+      <div className="flex flex-col sm:w-[46%] upright:w-full">
+        <Rise order={0} behind className="text-title">
+          <h3>
+            <Trans>First, bread and olive oil.</Trans>
+          </h3>
+        </Rise>
+        <Rise order={1}>
+          <p className="mt-6 max-w-[34ch] text-lead text-balance lg:mt-8">
+            <Trans>The rest comes without a rush. Each table seats two to eight.</Trans>
+          </p>
+        </Rise>
+      </div>
     </div>
   )
 }

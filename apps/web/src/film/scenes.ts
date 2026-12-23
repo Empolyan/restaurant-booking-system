@@ -43,6 +43,7 @@ export const clams = plate('clams', 0, [0.25, 0.5])
 export const prawns = plate('prawns', 1, [0.7, 0.45])
 export const pot = plate('pot', 0, [0.25, 0.55])
 export const figs = plate('figs', 0.5, [0.65, 0.5])
+export const bread = plate('bread', 1, [0.65, 0.6])
 
 export const room: Scene = {
   photo: 'room',

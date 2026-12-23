@@ -65,7 +65,7 @@ the running app, tests pass, this file is current and the code is merged.
 - `apps/web/src/film` shows photos on a canvas: fire moves, and one photo burns down
   into the next. A change starts after a little scrolling and always runs to its end,
   so the page never rests between two photos. Without WebGL the still photos fade.
-- From the grill to the dining room the screen stays while scrolling. With reduced
-  motion or on low screens the scenes are normal sections.
+- The whole home page is one such film of eight scenes, and the words of each fit on
+  one screen. With reduced motion or on low screens the scenes are normal sections.
 - Fonts: Ysabeau for titles, Hanken Grotesk for text, both bundled with the site.
 - `/estilo` shows the shared buttons, fields and colours, only in development.

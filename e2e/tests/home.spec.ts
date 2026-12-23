@@ -18,7 +18,7 @@ async function openNavigation(page: Page) {
  */
 test.beforeEach(async ({ page }, { tags }) => {
   const lit = tags.includes('@fire')
-  if (lit) await page.setViewportSize({ width: 640, height: 500 })
+  if (lit) await page.setViewportSize({ width: 640, height: 600 })
   await page.addInitScript((lit) => {
     const original = HTMLCanvasElement.prototype.getContext as (
       ...args: unknown[]
@@ -99,7 +99,43 @@ test('shows one scene at a time, and always all of it', async ({ page }) => {
   await scroll(-0.3)
   await expect(scene('Come com')).toHaveAttribute('data-state', 'now')
   await scroll(10)
-  await expect(scene('Catorze mesas')).toHaveAttribute('data-state', 'now')
+  await expect(scene('Abrimos de terça a domingo.')).toHaveAttribute('data-state', 'now')
+})
+
+test('the words of every scene fit on the screen', async ({ page, isMobile }) => {
+  test.slow()
+  const sizes = isMobile
+    ? [
+        { width: 360, height: 640 },
+        { width: 820, height: 1180 },
+      ]
+    : [
+        { width: 1366, height: 625 },
+        { width: 1024, height: 600 },
+      ]
+  await page.goto('/')
+  await expect(page.getByText('12:00–15:00')).toBeAttached()
+  await page.addStyleTag({ content: '* { transition: none !important; animation: none !important }' })
+  for (const size of sizes) {
+    await page.setViewportSize(size)
+    const scenes = page.locator('[data-state]')
+    for (let index = 0; index < (await scenes.count()); index++) {
+      await page.evaluate((index) => scrollTo(0, index * 0.8 * innerHeight), index)
+      const scene = scenes.nth(index)
+      await expect(scene).toHaveAttribute('data-state', 'now')
+      const cut = () =>
+        scene.evaluate((element) =>
+          [...element.querySelectorAll('h1, h2:not(.sr-only), h3, p, dl, a, button')]
+            .filter((word) => word.getClientRects().length > 0)
+            .filter((word) => {
+              const { top, right, bottom } = word.getBoundingClientRect()
+              return top < 56 || right > innerWidth || bottom > innerHeight
+            })
+            .map((word) => word.textContent),
+        )
+      await expect.poll(cut, { message: `scene ${index} at ${size.width}` }).toEqual([])
+    }
+  }
 })
 
 test('brings back the opening when the keyboard reaches it', async ({ page }) => {
@@ -115,7 +151,7 @@ test('brings back the opening when the keyboard reaches it', async ({ page }) =>
 
 test('shows the opening hours, and explains when they do not load', async ({ page }) => {
   await page.goto('/')
-  const visit = page.locator('#visit')
+  const visit = page.locator('[data-state]').last()
   await expect(visit.getByRole('heading', { name: 'Abrimos de terça a domingo.' })).toBeVisible()
   await expect(visit).toContainText('12:00–15:00')
   await expect(visit).toContainText('Folga: segunda.')
@@ -124,6 +160,8 @@ test('shows the opening hours, and explains when they do not load', async ({ pag
   await page.reload()
   const retry = visit.getByRole('button', { name: 'Tentar outra vez' })
   await expect(retry).toBeVisible({ timeout: 20_000 })
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  await expect(visit).toHaveAttribute('data-state', 'now')
   await page.unroute('**/api/config')
   // The page may also recover by itself, which removes the button.
   await expect(async () => {
@@ -172,8 +210,8 @@ test('closes the phone navigation with Escape', async ({ page, isMobile }) => {
 
 test('the fire survives a turned screen and a lost graphics context', { tag: '@fire' }, async ({ page }) => {
   test.slow()
-  const upright = { width: 400, height: 600 }
-  const sideways = { width: 640, height: 500 }
+  const upright = { width: 400, height: 640 }
+  const sideways = { width: 640, height: 600 }
   // Counts how often each canvas draws.
   await page.addInitScript(() => {
     const draws = new WeakMap<object, number>()
