@@ -35,11 +35,11 @@ export function BookingDetails({ booking, rules }: Props) {
       <dl className="mt-9 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-8 gap-y-3">
         {rows.map(({ name, value, large }) => (
           <div key={name} className="contents">
-            <dt className="text-lime-dim">{name}</dt>
+            <dt className={`text-lime-dim ${large ? 'max-sm:col-span-2' : ''}`}>{name}</dt>
             <dd
               className={
                 large
-                  ? 'font-display text-4xl font-[300] tracking-[0.04em] lining-nums'
+                  ? 'font-display text-4xl font-[300] lining-nums max-sm:col-span-2 max-sm:-mt-3 max-sm:mb-2 sm:tracking-[0.04em]'
                   : 'break-words whitespace-pre-line'
               }
             >
