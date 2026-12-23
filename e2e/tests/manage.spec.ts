@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import {
   book,
   cancel,
+  change as changeElsewhere,
   cancelShownBooking,
   choose,
   expectAccessible,
@@ -88,9 +89,116 @@ test('explains a booking that was cancelled elsewhere', async ({ page, request }
   await change(page).click()
   await expect(page.getByRole('radio', { name: '12:30' })).toBeEnabled()
   await cancel(request, token)
+  await choose(page, '3')
   await save(page).click()
   await expect(page.getByRole('alert')).toHaveText('Esta reserva já não se pode mudar.')
-  await page.reload()
+  await expect(h1(page)).toHaveText('Reserva cancelada')
+  await expect(page.getByRole('main')).toBeFocused()
+})
+
+test('shows that a booking is already cancelled when someone cancels it again', async ({
+  page,
+  request,
+}) => {
+  const token = await bookLunch(request)
+  await open(page, token)
+  await askToCancel(page).click()
+  await cancel(request, token)
+  await yes(page).click()
+  await expect(page.getByRole('alertdialog')).toBeHidden()
+  await expect(h1(page)).toHaveText('Reserva cancelada')
+  await expect(askToCancel(page)).toHaveCount(0)
+  await expect(page.getByRole('main')).toBeFocused()
+})
+
+test('takes the buttons away once it is too late', async ({ page, request }) => {
+  const token = await bookLunch(request)
+  await open(page, token)
+  await askToCancel(page).click()
+  // The deadline passes while the question is open.
+  await page.route('**/api/bookings/manage/cancel', (route) =>
+    route.fulfill({ status: 409, json: { error: 'change_deadline_passed' } }),
+  )
+  await page.route('**/api/bookings/manage', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({ json: { ...(await response.json()), canChange: false } })
+  })
+  await yes(page).click()
+  await expect(page.getByRole('alertdialog')).toBeHidden()
+  await expect(page.getByRole('alert')).toContainText('Liga-nos: +351 000 000 000.')
+  await expect(h1(page)).toHaveText('A tua mesa')
+  await expect(change(page)).toHaveCount(0)
+  await expect(askToCancel(page)).toHaveCount(0)
+})
+
+test('keeps what was changed elsewhere, and sends only what was changed here', async ({
+  page,
+  request,
+}) => {
+  const token = await bookLunch(request)
+  await open(page, token)
+  await change(page).click()
+  await expect(page.getByRole('radio', { name: '12:30' })).toBeEnabled()
+  await changeElsewhere(request, token, { notes: 'Junto à parede' })
+
+  const sent = page.waitForRequest((sending) => sending.method() === 'PATCH')
+  await page.getByRole('textbox', { name: 'Nome' }).fill('Ana Mudada')
+  // Enter does the same as the button.
+  await page.getByRole('textbox', { name: 'Nome' }).press('Enter')
+  expect((await sent).postDataJSON()).toEqual({ name: 'Ana Mudada' })
+  await expect(h1(page)).toHaveText('Está mudado')
+  await expect(page.locator('dl')).toContainText('Ana Mudada')
+  await expect(page.locator('dl')).toContainText('Junto à parede')
+})
+
+test('forgets the changes that were given up with the back button', async ({ page, request }) => {
+  await open(page, await bookLunch(request))
+  await change(page).click()
+  const name = page.getByRole('textbox', { name: 'Nome' })
+  await name.fill('Ana Indecisa')
+  await page.goBack()
+  await expect(h1(page)).toHaveText('A tua mesa')
+  await page.goForward()
+  await expect(name).toHaveValue('Ana Exemplo')
+})
+
+test('sends nothing for a large party from the change form', async ({ page, request }) => {
+  await open(page, await bookLunch(request))
+  await change(page).click()
+  let sent = 0
+  page.on('request', (sending) => {
+    if (sending.method() === 'PATCH') sent += 1
+  })
+  await choose(page, 'Mais')
+  await page.getByRole('radio', { name: 'Mais' }).press('Enter')
+  await page.waitForTimeout(300)
+  expect(sent).toBe(0)
+  await expect(h1(page)).toHaveText('O que muda?')
+})
+
+test('nothing closes the question while the booking is being cancelled', async ({
+  page,
+  request,
+}) => {
+  await open(page, await bookLunch(request))
+  const { promise: held, resolve: release } = Promise.withResolvers<undefined>()
+  let sent = 0
+  await page.route('**/api/bookings/manage/cancel', async (route) => {
+    sent += 1
+    await held
+    await route.continue()
+  })
+  await askToCancel(page).click()
+  await yes(page).click()
+  await expect(page.getByRole('button', { name: 'Ficar com a mesa' })).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await page.mouse.click(5, 5)
+  await yes(page).press('Enter')
+  // Longer than the dialog takes to fade.
+  await page.waitForTimeout(500)
+  await expect(page.getByRole('alertdialog')).toBeVisible()
+  expect(sent).toBe(1)
+  release(undefined)
   await expect(h1(page)).toHaveText('Reserva cancelada')
 })
 
@@ -161,23 +269,22 @@ test('every state of a booking is accessible and fits the screen', async ({ page
   await expectAccessible(page)
 })
 
-// Found while testing. Remove `.fail` with the fix.
-test.fail('skipping to the content keeps the booking', async ({ page, request }) => {
+test('skipping to the content keeps the booking', async ({ page, request }) => {
   const token = await bookLunch(request)
   await open(page, token)
   await page.getByRole('link', { name: 'Saltar para o conteúdo' }).press('Enter')
   await expect(page.getByRole('main')).toBeFocused()
   await cancel(request, token)
-  await expect(page).toHaveURL(`/reserva#${token}`, { timeout: 1000 })
+  await expect(page).toHaveURL(`/reserva#${token}`)
 })
 
-test.fail('a link that was cut off is unknown, not a lost connection', async ({ page }) => {
+test('a link that was cut off is unknown, not a lost connection', async ({ page }) => {
   // The way chat apps shorten a long link.
   await page.goto('/reserva#koKc79UbeQhK…')
-  await expect(h1(page)).toHaveText('Não encontramos esta reserva', { timeout: 3000 })
+  await expect(h1(page)).toHaveText('Não encontramos esta reserva')
 })
 
-test.fail('changes to one booking do not reach another', async ({ page, request }) => {
+test('changes to one booking do not reach another', async ({ page, request }) => {
   const first = await bookLunch(request, 'Ana Primeira')
   const second = await bookLunch(request, 'Ana Segunda')
   const name = page.getByRole('textbox', { name: 'Nome' })
@@ -187,20 +294,25 @@ test.fail('changes to one booking do not reach another', async ({ page, request 
   await page.goto(`/reserva#${second}`)
   await expect(page.locator('dl')).toContainText('Ana Segunda')
   await change(page).click()
-  await cancel(request, first)
-  await expect(name).toHaveValue('Ana Segunda', { timeout: 1000 })
+  await expect(name).toHaveValue('Ana Segunda')
+  // Straight from the form of one to the form of the other.
+  await name.fill('Ana Trocada')
+  await page.evaluate(() => history.go(-2))
+  await expect(page).toHaveURL(`/reserva#${first}`)
+  await expect(name).toHaveValue('Ana Primeira')
+  await cancel(request, second)
 })
 
-test.fail('any code fits on the smallest screen', async ({ page, request }) => {
+test('any code fits on the smallest screen', async ({ page, request }) => {
   const token = await bookLunch(request)
   // Codes are random, and one in three is too wide.
   await page.route('**/api/bookings/manage', async (route) => {
     const response = await route.fetch()
-    await route.fulfill({ json: { ...(await response.json()), code: 'WMWMWMWM' } })
+    await route.fulfill({ json: { ...(await response.json()), code: 'WWWWWWWW' } })
   })
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto(`/reserva#${token}`)
-  await expect(page.getByText('WMWMWMWM')).toBeVisible()
+  await expect(page.getByText('WWWWWWWW')).toBeVisible()
   await cancel(request, token)
   await expectToFit(page)
 })

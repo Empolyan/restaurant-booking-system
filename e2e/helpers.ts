@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 
@@ -85,11 +86,14 @@ interface Wish {
 /** Books without the site and returns the token of the private link. */
 export async function book(request: APIRequestContext, wish: Wish) {
   const contact = { name: 'Ana Exemplo', email: 'ana@example.com', phone: '+351 900 000 000' }
-  const answer = await request.post('/api/bookings', { data: { ...contact, locale: 'pt', ...wish } })
-  expect(answer.status()).toBe(201)
-  const { manageToken } = (await answer.json()) as { manageToken: string }
+  const manageToken = randomBytes(32).toString('base64url')
+  const data = { ...contact, locale: 'pt', manageToken, ...wish }
+  expect((await request.post('/api/bookings', { data })).status()).toBe(201)
   return manageToken
 }
+
+export const change = (request: APIRequestContext, token: string, data: object) =>
+  request.patch('/api/bookings/manage', { data, headers: { Authorization: `Bearer ${token}` } })
 
 export const cancel = (request: APIRequestContext, token: string) =>
   request.post('/api/bookings/manage/cancel', { headers: { Authorization: `Bearer ${token}` } })

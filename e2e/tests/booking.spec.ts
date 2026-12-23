@@ -351,18 +351,180 @@ test('the form works on the smallest screen, or at 400% zoom', async ({ page, re
   await expect(h1(page)).toHaveText('A mesa é tua')
 })
 
-// Found while testing. Remove `.fail` with the fix.
-test.fail('Enter in a field sends the booking', async ({ page, request }) => {
-  // The hidden button of the calendar comes first and takes the Enter key. In the last
-  // month it is disabled, and nothing happens at all.
+test('Enter in a field sends the booking', async ({ page, request }) => {
+  // The calendar has a hidden button that must not take the Enter key. In the last month it
+  // is disabled, and nothing would happen at all.
   await page.goto('/reservar')
   await chooseDay(page, request, await findLastDay(request))
   await page.locator('label').filter({ hasText: /^\d\d:\d\d$/ }).first().click()
   await field(page, 'Nome').press('Enter')
-  await expect(h1(page)).toHaveText('A mesa é tua', { timeout: 3000 })
+  await expect(h1(page)).toHaveText('A mesa é tua')
 })
 
-test.fail('says that it failed, also when a field changed meanwhile', async ({ page, request }) => {
+test('Enter on a choice sends nothing, least of all for a large party', async ({
+  page,
+  request,
+}) => {
+  let sent = 0
+  await page.route('**/api/bookings', (route) => {
+    sent += 1
+    return route.abort()
+  })
+  const day = await findDay(request, 2, ['19:30'])
+  await page.goto('/reservar')
+  await chooseDay(page, request, day)
+  await choose(page, '19:30')
+  await expect(send(page)).toBeVisible()
+  await page.getByRole('radio', { name: '19:30' }).press('Enter')
+  await choose(page, 'Mais')
+  await page.getByRole('radio', { name: 'Mais' }).press('Enter')
+  await page.waitForTimeout(300)
+  expect(sent).toBe(0)
+  // The same key does send from a field, so the test above can fail.
+  await choose(page, '2')
+  await field(page, 'Nome').press('Enter')
+  await expect.poll(() => sent).toBe(1)
+})
+
+test('trying again after a lost answer books one table', async ({ page, request }) => {
+  const day = await findDay(request, 2, ['19:30', '20:30'])
+  const codes: string[] = []
+  await page.route('**/api/bookings', async (route) => {
+    const response = await route.fetch()
+    codes.push(((await response.json()) as { code: string }).code)
+    // The server has booked, and the visitor never hears of it.
+    await (codes.length === 1 ? route.abort() : route.fulfill({ response }))
+  })
+  // The table that was just booked may have been the last one.
+  await page.route('**/api/availability?*', async (route) => {
+    const response = await route.fetch()
+    const free = await response.json()
+    if (codes.length > 0) {
+      free.slots = free.slots.filter(({ time }: { time: string }) => time !== '19:30')
+    }
+    await route.fulfill({ json: free })
+  })
+  await page.goto('/reservar')
+  await chooseDay(page, request, day)
+  await choose(page, '19:30')
+  await send(page).click()
+  await expect(page.getByRole('alert')).toContainText('não reserva uma segunda mesa')
+  await expect(page.getByRole('radio', { name: '19:30' })).toBeChecked()
+
+  await send(page).click()
+  await expect(h1(page)).toHaveText('A mesa é tua')
+  expect(codes).toHaveLength(2)
+  expect(codes[1]).toBe(codes[0])
+  await expect(page.locator('dl')).toContainText(codes[0] ?? '')
+  await expect(page.getByText('O teu primeiro pedido já tinha chegado')).toHaveCount(0)
+})
+
+test('says so when an earlier attempt had already booked something else', async ({
+  page,
+  request,
+}) => {
+  const day = await findDay(request, 2, ['19:30', '20:30'])
+  let first = true
+  await page.route('**/api/bookings', async (route) => {
+    const response = await route.fetch()
+    await (first ? route.abort() : route.fulfill({ response }))
+    first = false
+  })
+  await page.goto('/reservar')
+  await chooseDay(page, request, day)
+  await choose(page, '19:30')
+  await send(page).click()
+  await expect(page.getByRole('alert')).toContainText('Não tivemos resposta.')
+  await choose(page, '20:30')
+  await send(page).click()
+  await expect(h1(page)).toHaveText('A mesa é tua')
+  await expect(page.getByText('O teu primeiro pedido já tinha chegado')).toBeVisible()
+  await expect(page.getByText(/das 19:30 às 21:00, para 2\.$/)).toBeVisible()
+})
+
+test('waits for the times when someone is quicker than they are', async ({ page, request }) => {
+  const day = await findDay(request, 4, ['19:30'])
+  const { promise: held, resolve: release } = Promise.withResolvers<undefined>()
+  await page.route('**/api/availability?*partySize=4*', async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('/reservar')
+  await chooseDay(page, request, day)
+  await choose(page, '19:30')
+  await choose(page, '4')
+  await send(page).click()
+  await expect(page.getByRole('button', { name: 'A reservar…' })).toBeVisible()
+  release(undefined)
+  await expect(h1(page)).toHaveText('A mesa é tua')
+  await expect(page.getByText(/das 19:30 às 21:00, para 4\.$/)).toBeVisible()
+})
+
+test('goes to the times when the wanted one turns out to be gone', async ({ page, request }) => {
+  const day = await findDay(request, 4, ['19:30', '20:30'])
+  const { promise: held, resolve: release } = Promise.withResolvers<undefined>()
+  await page.route('**/api/availability?*partySize=4*', async (route) => {
+    await held
+    const slots = [{ time: '20:30', startsAt: `${day}T20:30:00Z` }]
+    await route.fulfill({ json: { date: day, partySize: 4, slots } })
+  })
+  await page.goto('/reservar')
+  await chooseDay(page, request, day)
+  await choose(page, '19:30')
+  await choose(page, '4')
+  await send(page).click()
+  await expect(page.getByRole('button', { name: 'A reservar…' })).toBeVisible()
+  release(undefined)
+  await expect(page.getByText('Às 19:30 não há mesa para 4.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'A que horas?' })).toBeFocused()
+  await expect(send(page)).toBeVisible()
+})
+
+test('the keyboard goes on at the times after choosing a nearby day', async ({ page, request }) => {
+  const day = await findDay(request, 2, ['19:30'])
+  await page.route('**/api/availability?*', (route) => {
+    const date = new URL(route.request().url()).searchParams.get('date')
+    const slots = [{ time: '13:00', startsAt: `${date}T13:00:00Z` }]
+    return route.fulfill({
+      json: { date, partySize: 2, ...(date === day ? { slots: [], reason: 'fully_booked' } : { slots }) },
+    })
+  })
+  await page.goto('/reservar')
+  await chooseDay(page, request, day)
+  const near = page.getByText('Dias perto com mesa').locator('..').getByRole('button').first()
+  await near.press('Enter')
+  await expect(page.getByRole('radio', { name: '13:00' })).toBeEnabled()
+  await expect(page.getByRole('heading', { name: 'A que horas?' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('radio', { name: '13:00' })).toBeFocused()
+})
+
+test('the focus never stays behind the fixed header', async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  const day = await findDay(request, 2, ['19:30'])
+  await page.goto('/reservar')
+  await chooseDay(page, request, day)
+  await choose(page, '19:30')
+  await send(page).focus()
+  const seen: string[] = []
+  // Up to the first choice of the page, and not into the header itself.
+  while (!(await page.getByRole('radio', { name: '2', exact: true }).evaluate((radio) => radio === document.activeElement))) {
+    await page.keyboard.press('Shift+Tab')
+    const { name, top } = await page.evaluate(() => {
+      const focused = document.activeElement
+      // The input of a round choice is invisible, and its label is what people see.
+      const box = (focused?.closest('label') ?? focused)?.getBoundingClientRect()
+      return { name: focused?.getAttribute('name') ?? focused?.tagName ?? '', top: box?.top ?? 0 }
+    })
+    seen.push(name)
+    expect(top, `${name} is behind the header`).toBeGreaterThanOrEqual(78)
+    expect(seen.length).toBeLessThan(20)
+  }
+  expect(seen).toContain('name')
+})
+
+test('says that it failed, also when a field changed meanwhile', async ({ page, request }) => {
   const { promise: held, resolve: release } = Promise.withResolvers<undefined>()
   await page.route('**/api/bookings', async (route) => {
     await held
