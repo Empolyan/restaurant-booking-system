@@ -22,11 +22,10 @@ import {
   TextArea,
   TextField as AriaTextField,
 } from 'react-aria-components'
-import { api } from '../api/client'
 import { TextField } from '../components/text-field'
 import { intlLocale } from '../i18n'
 import type { Rules } from '../lib/restaurant'
-import { Failure, dayQuery, read, sessionQuery, type Booking } from './api'
+import { Failure, api, dayQuery, read, sendNow, sessionQuery, type Booking } from './api'
 import { Calendar } from './calendar'
 import { Choice, Choices } from './choices'
 import {
@@ -107,6 +106,7 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
   const longDate = (value: string) => formatDate(value, locale, clock.date.slice(0, 4))
 
   const save = useMutation({
+    ...sendNow,
     mutationFn: async (time: number) => {
       if (!booking) {
         return read(api.POST('/api/staff/bookings', { body: newBooking(draft, time, asked) }))

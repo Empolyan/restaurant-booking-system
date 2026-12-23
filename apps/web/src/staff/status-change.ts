@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useLingui } from '@lingui/react/macro'
-import { api } from '../api/client'
-import { dayKey, dayQuery, read, type Booking, type Status } from './api'
+import { api, dayKey, dayQuery, read, sendNow, type Booking, type Status } from './api'
 import { useFailureText } from './failure-text'
 import { notify } from './notices'
 
@@ -11,6 +10,8 @@ interface StatusChange {
   /** It takes back a change, which needs no way back itself. */
   isUndo?: boolean
 }
+
+const mutationKey = ['staff', 'status']
 
 /** Gives a booking its next status, and offers the way back for as long as there is one. */
 export function useStatusChange() {
@@ -33,26 +34,24 @@ export function useStatusChange() {
     }
   }
 
+  /** Shows a booking in another way, and leaves the others as they are by now. */
+  const show = ({ id, date }: Booking, next: (booking: Booking) => Booking) =>
+    queryClient.setQueryData(
+      dayQuery(date).queryKey,
+      (day) => day && { ...day, bookings: day.bookings.map((it) => (it.id === id ? next(it) : it)) },
+    )
+
   const change = useMutation({
+    ...sendNow,
+    mutationKey,
     mutationFn: ({ booking: { id }, status }: StatusChange) =>
       read(api.POST('/api/staff/bookings/{id}/status', { params: { path: { id } }, body: { status } })),
     onMutate: async ({ booking, status }) => {
       // Only what is easy to take back shows before the answer.
       if (status === 'cancelled' || status === 'no_show') return
-      const { queryKey } = dayQuery(booking.date)
-      await queryClient.cancelQueries({ queryKey })
-      const before = queryClient.getQueryData(queryKey)
-      queryClient.setQueryData(
-        queryKey,
-        (day) =>
-          day && {
-            ...day,
-            bookings: day.bookings.map((other) =>
-              other.id === booking.id ? { ...other, status, allowedStatuses: [] } : other,
-            ),
-          },
-      )
-      return () => queryClient.setQueryData(queryKey, before)
+      await queryClient.cancelQueries({ queryKey: dayKey(booking.date) })
+      show(booking, (shown) => ({ ...shown, status, allowedStatuses: [] }))
+      return () => show(booking, () => booking)
     },
     onSuccess: ({ allowedStatuses }, { booking, status, isUndo }) =>
       notify({
@@ -72,8 +71,11 @@ export function useStatusChange() {
       takeBack?.()
       notify({ text: failureText(error), isProblem: true })
     },
-    onSettled: (_answer, _error, { booking }) =>
-      queryClient.invalidateQueries({ queryKey: dayKey(booking.date) }),
+    onSettled: () => {
+      // Asking while another change is under way would show that one as not made.
+      if (queryClient.isMutating({ mutationKey }) > 1) return
+      return queryClient.invalidateQueries({ queryKey: ['staff', 'day'] })
+    },
   })
   return change
 }

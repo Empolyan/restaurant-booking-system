@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { demoSession, emptyDay, message, panel, save } from './staff'
+import { demoSession, emptyDay, message, panel } from './staff'
 
 /**
  * What the dashboard should do and does not do yet. `test.fail` expects these to
@@ -22,14 +22,4 @@ test.fail('a double click on "Chegou" seats only one party', async ({ page }) =>
   await press()
   await page.getByRole('link', { name: 'B. M.' }).click()
   await expect(panel(page)).toContainText('Deve estar a chegar')
-})
-
-test.fail('says at once that a booking cannot be saved offline', async ({ page, context }) => {
-  const day = await emptyDay(page)
-  await page.goto(`/painel?dia=${day.date}&form=nova&hora=20:00`)
-  await page.getByLabel('Nome').fill('Ana Exemplo')
-  await expect(page.getByRole('button', { name: /^Automática/ })).toBeVisible()
-  await context.setOffline(true)
-  await save(page).click()
-  await expect(panel(page).getByRole('alert')).toContainText('Sem ligação')
 })

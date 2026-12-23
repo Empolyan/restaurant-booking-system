@@ -8,6 +8,8 @@ export function useFailureText() {
     switch (error instanceof Failure ? error.code : undefined) {
       case 'unreachable':
         return t`No connection to the restaurant's system. Check the network and try again.`
+      case 'no_answer':
+        return t`The system took too long to answer. See whether it worked before you try again.`
       case 'not_signed_in':
         return t`Your session has ended. Sign in again.`
       case 'wrong_credentials':

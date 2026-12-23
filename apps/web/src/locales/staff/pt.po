@@ -582,6 +582,10 @@ msgstr "O email ou a palavra-passe não estão certos."
 msgid "The restaurant is closed on this day."
 msgstr "Neste dia o restaurante está fechado."
 
+#: src/staff/failure-text.ts
+msgid "The system took too long to answer. See whether it worked before you try again."
+msgstr "O sistema demorou demasiado a responder. Vê se ficou feito antes de tentares outra vez."
+
 #: src/staff/booking-details.tsx
 msgid "The time of this booking is over, so this cannot be undone."
 msgstr "A hora desta reserva já passou, por isso não dá para anular depois."

@@ -283,6 +283,38 @@ test.describe('during service', () => {
     expect(new URL(page.url()).origin).toBe(baseURL)
   })
 
+  test('says at once that a booking cannot be saved offline', async ({ page, context }) => {
+    const day = await emptyDay(page)
+    await page.goto(`/painel?dia=${day.date}&form=nova&hora=20:00`)
+    await page.getByLabel('Nome').fill('Ana Exemplo')
+    await expect(page.getByRole('button', { name: /^Automática/ })).toBeVisible()
+    await context.setOffline(true)
+    await save(page).click()
+    await expect(panel(page).getByRole('alert')).toContainText('Sem ligação')
+  })
+
+  test('does not seat guests offline, neither now nor later', async ({ page, context }) => {
+    const day = await emptyDay(page)
+    await day.book({ time: '20:00', name: 'Ana Exemplo', tableId: 1 })
+    await day.book({ time: '20:00', name: 'Bruno Modelo', tableId: 2 })
+    await day.setTime('20:00')
+    await page.goto('/painel')
+    const coming = list(page, 'Por chegar')
+    await expect(coming.getByRole('link', { name: 'B. M.' })).toBeVisible()
+    await context.setOffline(true)
+    await page.getByRole('button', { name: 'Chegou A. E.' }).click()
+    await expect(message(page)).toContainText('Sem ligação')
+    await page.getByRole('button', { name: 'Chegou B. M.' }).click()
+    await expect(coming.getByRole('link')).toHaveCount(2)
+
+    const renewed = page.waitForResponse('**/api/staff/day?*')
+    await context.setOffline(false)
+    await returnToTab(page)
+    await renewed
+    await expect(coming.getByRole('link')).toHaveCount(2)
+    expect(await day.bookings()).toMatchObject([{ status: 'confirmed' }, { status: 'confirmed' }])
+  })
+
   test('an address with a wrong date opens today', async ({ page }) => {
     await page.goto('/painel?dia=2026-02-31')
     await expect(page.getByRole('link', { name: 'Nova reserva' })).toBeVisible()

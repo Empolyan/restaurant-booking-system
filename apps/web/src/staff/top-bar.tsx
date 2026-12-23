@@ -2,9 +2,8 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Button } from 'react-aria-components'
-import { api } from '../api/client'
 import type { DashboardSearch } from './search'
-import { read, sessionQuery } from './api'
+import { api, read, sendNow, sessionQuery } from './api'
 import { useFailureText } from './failure-text'
 import { Icon } from './icon'
 import { LanguageButton } from './language-button'
@@ -62,6 +61,7 @@ function SignOutButton() {
   const navigate = useNavigate()
   const failureText = useFailureText()
   const signOut = useMutation({
+    ...sendNow,
     mutationFn: () => read(api.POST('/api/auth/sign-out')),
     onSuccess: async () => {
       queryClient.removeQueries({ queryKey: ['staff'] })

@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
-import { api } from '../api/client'
-import type { components } from '../api/schema'
+import createClient from 'openapi-fetch'
+import type { components, paths } from '../api/schema'
 import { minutesOf } from './time'
 
 type Schemas = components['schemas']
@@ -11,12 +11,37 @@ export class Failure extends Error {
   readonly code
   readonly suggestions
 
-  constructor(code: ErrorBody['error'] | 'unreachable', suggestions: Schemas['Slot'][] = []) {
+  constructor(
+    code: ErrorBody['error'] | 'unreachable' | 'no_answer',
+    suggestions: Schemas['Slot'][] = [],
+  ) {
     super(code)
     this.code = code
     this.suggestions = suggestions
   }
 }
+
+/** Longer than a slow answer takes, and short enough to try again while a guest waits. */
+const patienceMs = 10_000
+
+/** Gives up in the end. Otherwise a change could still arrive when nobody expects it any more. */
+async function ask(request: Request) {
+  try {
+    return await fetch(request, { signal: AbortSignal.timeout(patienceMs) })
+  } catch (error) {
+    const isLate = error instanceof DOMException && error.name === 'TimeoutError'
+    // A change may have arrived all the same, and that has to be said.
+    throw new Failure(isLate && request.method !== 'GET' ? 'no_answer' : 'unreachable')
+  }
+}
+
+export const api = createClient<paths>({ baseUrl: '/', fetch: ask })
+
+/**
+ * For everything that is sent. Without a connection it fails at once, instead of
+ * waiting for one and then changing a day that has moved on.
+ */
+export const sendNow = { networkMode: 'always' } as const
 
 interface Answer<T> {
   data?: T
@@ -26,8 +51,8 @@ interface Answer<T> {
 
 /** The data of an answer, or a `Failure`. */
 export async function read<T>(request: Promise<Answer<T>>): Promise<T> {
-  const { data, error, response } = await request.catch(() => {
-    throw new Failure('unreachable')
+  const { data, error, response } = await request.catch((error: unknown) => {
+    throw error instanceof Failure ? error : new Failure('unreachable')
   })
   if (response.ok) return data as T
   // Whatever stands between the site and the API answers without a code.
@@ -38,6 +63,7 @@ export async function read<T>(request: Promise<Answer<T>>): Promise<T> {
 export const sessionQuery = queryOptions({
   queryKey: ['staff', 'session'],
   queryFn: () => read(api.GET('/api/auth/get-session')),
+  networkMode: 'always',
   staleTime: 60_000,
   retry: false,
 })
