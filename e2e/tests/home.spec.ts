@@ -106,6 +106,7 @@ test('brings back the opening when the keyboard reaches it', async ({ page }) =>
   await page.goto('/')
   await expect(h1(page)).toBeVisible()
   await page.evaluate(() => scrollBy(0, innerHeight * 2))
+  await expect(page.locator('[data-state]').first()).toHaveAttribute('data-state', 'past')
   const book = page.getByRole('main').getByRole('link', { name: 'Reservar mesa' }).first()
   await book.focus()
   await expect(book).toBeInViewport()
@@ -197,8 +198,10 @@ test('the fire survives a turned screen and a lost graphics context', { tag: '@f
     for (let i = 0; i < 20; i++) await new Promise(requestAnimationFrame)
     return (drawsOf(canvas) - before) / 20
   })
-  expect(perFrame).toBeGreaterThan(0)
+  // Two fires on one canvas would draw twice.
   expect(perFrame).toBeLessThan(1.3)
+  // On a very slow machine the film has given up by now, and the photo shows instead.
+  if (await fire(page).isVisible()) expect(perFrame).toBeGreaterThan(0)
 
   await fire(page).evaluate((canvas) => {
     const gl = (canvas as HTMLCanvasElement).getContext('webgl2')
