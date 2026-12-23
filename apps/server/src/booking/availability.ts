@@ -1,8 +1,8 @@
-import { and, asc, gte, inArray, ne, sql } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, lte, ne, or, sql } from 'drizzle-orm'
 import { config } from '../config.ts'
 import type { Database } from '../db/client.ts'
 import { bookings, tables } from '../db/schema.ts'
-import { dateProblem, slotsOn, startsInTime, type Limits, type Slot } from './slots.ts'
+import { dateProblem, slotsOn, startsInTime, toLocal, type Limits, type Slot } from './slots.ts'
 import { activeStatuses } from './statuses.ts'
 
 type Range = Pick<Slot, 'startsAt' | 'endsAt'>
@@ -15,11 +15,15 @@ export const overlaps = (a: Range, b: Range) =>
  * Returns a function that lists the free tables for a slot within `range`,
  * smallest first and then by number. A booking that is being changed does not
  * stand in its own way, so its id can be ignored.
+ *
+ * Guests who stay past their time today still have their table, which the
+ * constraint cannot know.
  */
 export async function loadFreeTables(
   db: Database,
   partySize: number,
   range: Range,
+  now: Temporal.Instant,
   ignoredBookingId?: number,
 ) {
   const suitable = await db
@@ -28,18 +32,35 @@ export async function loadFreeTables(
     .where(gte(tables.seats, partySize))
     .orderBy(asc(tables.seats), asc(tables.id))
 
-  // The same range expression as the exclusion constraint, so its index is used.
-  const taken = await db
-    .select({ tableId: bookings.tableId, startsAt: bookings.startsAt, endsAt: bookings.endsAt })
+  const stayingLonger = and(
+    eq(bookings.status, 'seated'),
+    gte(bookings.startsAt, toLocal(now).startOfDay().toInstant()),
+    lte(bookings.endsAt, now),
+  )
+  const found = await db
+    .select({
+      tableId: bookings.tableId,
+      startsAt: bookings.startsAt,
+      endsAt: bookings.endsAt,
+      staysLonger: sql<boolean>`${stayingLonger}`,
+    })
     .from(bookings)
     .where(
       and(
         inArray(bookings.status, activeStatuses),
-        sql`tstzrange(${bookings.startsAt}, ${bookings.endsAt}, '[)')
-          && tstzrange(${range.startsAt.toString()}, ${range.endsAt.toString()}, '[)')`,
+        or(
+          // The same range expression as the exclusion constraint, so its index is used.
+          sql`tstzrange(${bookings.startsAt}, ${bookings.endsAt}, '[)')
+            && tstzrange(${range.startsAt.toString()}, ${range.endsAt.toString()}, '[)')`,
+          stayingLonger,
+        ),
         ignoredBookingId === undefined ? undefined : ne(bookings.id, ignoredBookingId),
       ),
     )
+
+  const taken = found.map(({ staysLonger, ...other }) =>
+    staysLonger ? { ...other, endsAt: now.add({ nanoseconds: 1 }) } : other,
+  )
 
   return (slot: Range) =>
     suitable.filter(
@@ -68,7 +89,7 @@ export async function findAvailability(
   if (!first || !last) return { slots: [], reason: 'too_late' }
 
   const range = { startsAt: first.startsAt, endsAt: last.endsAt }
-  const freeTables = await loadFreeTables(db, partySize, range, ignoredBookingId)
+  const freeTables = await loadFreeTables(db, partySize, range, limits.now, ignoredBookingId)
   const free = slots.filter((slot) => freeTables(slot).length > 0)
   return free.length > 0 ? { slots: free } : { slots: [], reason: 'fully_booked' }
 }

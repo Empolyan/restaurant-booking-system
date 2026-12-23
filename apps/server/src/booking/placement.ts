@@ -38,7 +38,7 @@ export async function placeOnTable(
 ) {
   const { date, partySize } = wish
   const slot = findSlot(wish, limits, moving)
-  const freeTables = (await loadFreeTables(db, partySize, slot, moving?.id))(slot)
+  const freeTables = (await loadFreeTables(db, partySize, slot, limits.now, moving?.id))(slot)
   const candidates =
     tableId === undefined
       ? freeTables.toSorted(

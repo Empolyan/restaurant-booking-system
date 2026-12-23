@@ -26,6 +26,7 @@ export function bookingWindow(now: Temporal.Instant) {
 
 /** What someone can book, apart from the opening hours. */
 export interface Limits {
+  now: Temporal.Instant
   firstDate: Temporal.PlainDate
   lastDate?: Temporal.PlainDate
   earliestStart: Temporal.Instant
@@ -33,6 +34,7 @@ export interface Limits {
 
 export const customerLimits = (now: Temporal.Instant): Limits => ({
   ...bookingWindow(now),
+  now,
   earliestStart: now.add({ hours: config.minNoticeHours }),
 })
 
@@ -42,6 +44,7 @@ export const customerLimits = (now: Temporal.Instant): Limits => ({
  */
 export const staffLimits = (now: Temporal.Instant): Limits => ({
   firstDate: bookingWindow(now).firstDate,
+  now,
   earliestStart: now.subtract({ minutes: config.slotMinutes }).add({ nanoseconds: 1 }),
 })
 
