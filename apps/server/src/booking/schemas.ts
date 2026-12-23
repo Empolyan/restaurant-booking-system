@@ -44,7 +44,21 @@ export const AvailabilityQuery = z.object({
 })
 
 export const NewBooking = z
-  .strictObject({ date, time, partySize, ...contact, locale: z.enum(locale.enumValues) })
+  .strictObject({
+    date,
+    time,
+    partySize,
+    ...contact,
+    locale: z.enum(locale.enumValues),
+    manageToken: z
+      .string()
+      .regex(/^[\w-]{43}$/)
+      .openapi({
+        description:
+          'Secret for the private link: 32 random bytes in base64url, made by the client. ' +
+          'Sending it again returns the booking it already made, so a retry never books twice.',
+      }),
+  })
   .openapi('NewBooking')
 
 export const BookingChange = z
@@ -88,15 +102,6 @@ export const Booking = z
     changeDeadline: instant.openapi({ description: 'Last moment to change or cancel' }),
   })
   .openapi('Booking')
-
-export const CreatedBooking = z
-  .object({
-    booking: Booking,
-    manageToken: z.string().openapi({
-      description: 'Secret for the private link. Returned only here and never again.',
-    }),
-  })
-  .openapi('CreatedBooking')
 
 export const Config = z
   .object({

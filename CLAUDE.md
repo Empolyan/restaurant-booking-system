@@ -21,7 +21,8 @@ for the installed version before using an API.
 ## Commands
 
 Use Node 26 (`fnm use`) and copy `.env.example` to `.env` once. gitleaks must
-be installed for the Git hooks.
+be installed for the Git hooks. `.env` also sets the ports, so that two copies of
+the project can run side by side.
 
 - `pnpm db:up` / `pnpm db:down`: start or stop local PostgreSQL (port 55433)
 - `pnpm db:setup`: apply migrations and add the restaurant's tables, safe to repeat
@@ -30,7 +31,8 @@ be installed for the Git hooks.
 - `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`
 - `pnpm e2e`: Playwright, starts the app if it is not running
 - `pnpm api:types`: regenerate `openapi.json` and the site's API types
-- `pnpm --filter web i18n`: collect UI text into `apps/web/src/locales`
+- `pnpm --filter web i18n`: collect UI text into `apps/web/src/locales`, with one
+  catalog for the site and one for the dashboard
 
 ## Booking rules
 
@@ -51,6 +53,12 @@ be installed for the Git hooks.
 - Prefer the simplest thing that works. No abstractions for future features.
 - Never edit generated API types by hand. Regenerate them.
 - Schema changes go through a committed migration.
+
+## Site and dashboard
+
+- Public pages: `apps/web/src/routes/_site`, components in `src/components`.
+- Staff dashboard: `apps/web/src/routes/painel*`, everything else in `src/staff`.
+  It loads on its own, so never import from `src/staff` in the public site.
 
 ## UI
 

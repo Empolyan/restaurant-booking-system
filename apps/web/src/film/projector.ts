@@ -40,6 +40,8 @@ const ease = (t: number) => 1 - (1 - t) ** 1.9 * (1 + 0.9 * t)
 export function createProjector(
   canvas: HTMLCanvasElement,
   first: number,
+  /** How far the first light has come, in seconds. At 0 the screen is still dark. */
+  firstLight: number,
   onReady: () => void,
   onLost: () => void,
 ): Projector {
@@ -116,7 +118,7 @@ export function createProjector(
 
   // Seconds. `shownAt` says when each photo came, for its slow approach.
   let time = 0
-  let since = 0
+  let since = firstLight
   const shownAt = new Map<number, number>()
   let current = first
   let next: number | undefined
@@ -271,6 +273,11 @@ export function createProjector(
   addEventListener('pointermove', blow, { passive: true })
 
   let ready = false
+  /** Says once that there is something to see. */
+  const begin = () => {
+    if (!ready) onReady()
+    ready = true
+  }
   let stopped = false
   const stop = () => {
     stopped = true
@@ -307,14 +314,17 @@ export function createProjector(
       if (index === wanted && !slides.has(current)) current = index
       if (index === wanted && paused) settle()
       if (index !== current) return
-      if (!ready) onReady()
-      ready = true
+      begin()
       render()
     },
     unload,
     show: (index) => {
       wanted = index
-      if (slides.has(index) && !slides.has(current)) current = index
+      if (slides.has(index) && !slides.has(current)) {
+        // It was loaded before anyone wanted it, so the film can begin only now.
+        current = index
+        begin()
+      }
       if (paused) settle()
     },
     scroll: (value) => {

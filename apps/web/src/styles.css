@@ -53,6 +53,11 @@
     scrollbar-color: var(--color-carob-soft) var(--color-night);
   }
 
+  /* Words scroll under the fixed header here, and the focus must not stay behind it. */
+  html:has([data-beside]) {
+    scroll-padding-top: 6rem;
+  }
+
   body {
     color: var(--color-lime);
     font-family: var(--font-sans);
@@ -83,6 +88,14 @@
     outline: 2px solid var(--color-ochre);
     outline-offset: 4px;
   }
+}
+
+/* The old page fades away on top of the new one, which can be used from the start. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root) {
+  animation-duration: 400ms;
 }
 
 /* Upright screens get their own composition of the opening photo. */

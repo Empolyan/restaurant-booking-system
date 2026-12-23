@@ -3,7 +3,7 @@ import { inspect } from 'node:util'
 import { eq, sql } from 'drizzle-orm'
 import { describe, expect, test, vi } from 'vitest'
 import { bookings } from '../src/db/schema.ts'
-import { customer, fill, instant, row, setupApp } from './helpers.ts'
+import { customer, fill, instant, newToken, row, setupApp } from './helpers.ts'
 
 const { db, app, clock, call, book, times } = setupApp()
 
@@ -18,10 +18,9 @@ const change = (token: string, body: unknown) => call('PATCH', '/bookings/manage
 const cancel = (token: string) => call('POST', '/bookings/manage/cancel', undefined, token)
 
 describe('create', () => {
-  test('returns the booking and its private token', async () => {
+  test('returns the booking', async () => {
     const { status, body } = await book(day, '19:30', 2, { notes: ' Window seat ' })
     expect(status).toBe(201)
-    expect(body.manageToken).toMatch(/^[\w-]{43}$/)
     expect(body.booking).toEqual({
       code: expect.stringMatching(/^[A-Z2-9]{8}$/),
       status: 'confirmed',
@@ -42,6 +41,18 @@ describe('create', () => {
     const [stored] = await db.select().from(bookings)
     expect(stored?.tokenHash).toBe(createHash('sha256').update(body.manageToken).digest('hex'))
     expect(JSON.stringify(stored)).not.toContain(body.manageToken)
+  })
+
+  test('books once, however often the same request arrives', async () => {
+    const manageToken = newToken()
+    const first = await book(day, '19:30', 2, { manageToken })
+    await db.insert(bookings).values(fill(...allDay, 1, [1]))
+    // The visitor may have changed the form when no answer came.
+    for (const [time, partySize] of [['19:30', 2], ['20:00', 8]] as const) {
+      const again = await book(day, time, partySize, { manageToken })
+      expect(again).toEqual({ status: 200, body: first.body })
+    }
+    expect((await manage(manageToken)).body).toEqual(first.body.booking)
   })
 
   test('uses real time on days when the clocks change', async () => {
@@ -146,6 +157,10 @@ describe('validation', () => {
       [{ date: '2027-02-30' }, 'date'],
       [{ time: '25:00' }, 'time'],
       [{ status: 'seated' }, ''],
+      [{ manageToken: undefined }, 'manageToken'],
+      [{ manageToken: 'secret-value' }, 'manageToken'],
+      [{ manageToken: `${'x'.repeat(42)}!` }, 'manageToken'],
+      [{ manageToken: 'x'.repeat(44) }, 'manageToken'],
     ]
     for (const [extra, path] of cases) {
       const { status, body } = await book(day, '19:30', 2, extra)

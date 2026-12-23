@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { afterAll, beforeEach, inject } from 'vitest'
 import { createApp } from '../src/app.ts'
 import { config } from '../src/config.ts'
@@ -15,6 +16,9 @@ export const customer = {
   phone: '+351 900 000 000',
   locale: 'pt',
 }
+
+/** Made by the browser of the visitor. */
+export const newToken = () => randomBytes(32).toString('base64url')
 
 /** An app on the test database, with no bookings and a clock that tests can set. */
 export function setupApp() {
@@ -48,8 +52,13 @@ export function client(app: ReturnType<typeof createApp>) {
 
   return {
     call,
-    book: (date: string, time: string, partySize = 2, extra = {}) =>
-      call('POST', '/bookings', { date, time, partySize, ...customer, ...extra }),
+    /** Returns the private token along with the booking. */
+    async book(date: string, time: string, partySize = 2, extra = {}) {
+      const input = { date, time, partySize, ...customer, manageToken: newToken(), ...extra }
+      const { status, body } = await call('POST', '/bookings', input)
+      const { manageToken } = input
+      return { status, body: status < 300 ? { booking: body, manageToken } : body }
+    },
     availability: async (date: string, partySize = 2) =>
       (await call('GET', `/availability?date=${date}&partySize=${partySize}`)).body,
     times: async (date: string, partySize = 2): Promise<string[]> =>

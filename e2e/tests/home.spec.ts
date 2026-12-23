@@ -1,16 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { expectAccessible, h1, openNavigation, prepareFilm } from '../helpers.ts'
 
-const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
 const photo = (page: Page) => page.getByRole('img', { name: 'Quatro cavalas' })
 const fire = (page: Page) => page.locator('canvas').first()
-
-/** Phones keep the links and the language behind a button. */
-async function openNavigation(page: Page) {
-  await expect(h1(page)).toBeVisible()
-  const button = page.getByRole('button', { name: /Abrir a navegação|Open the navigation/ })
-  if (await button.isVisible()) await button.click()
-}
 
 /** How bright a part of the screen is, from 0 to 255. Black photos give about 4. */
 async function brightness(page: Page, clip: { x: number; y: number; width: number; height: number }) {
@@ -28,21 +20,11 @@ async function brightness(page: Page, clip: { x: number; y: number; width: numbe
   }, picture)
 }
 
-/**
- * Test machines often have no graphics card, and drawing the fire then slows down
- * everything else. Only the tests about the fire light it, on a small screen.
- */
+// Only the tests about the fire light it, on a small screen.
 test.beforeEach(async ({ page }, { tags }) => {
   const lit = tags.includes('@fire')
   if (lit) await page.setViewportSize({ width: 640, height: 600 })
-  await page.addInitScript((lit) => {
-    const original = HTMLCanvasElement.prototype.getContext as (
-      ...args: unknown[]
-    ) => RenderingContext | null
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string) {
-      return lit ? original.call(this, type, { alpha: false, antialias: false }) : null
-    } as typeof HTMLCanvasElement.prototype.getContext
-  }, lit)
+  await prepareFilm(page, lit)
 })
 
 test('switches language and remembers it', async ({ page }) => {
@@ -80,7 +62,7 @@ test('still leads to booking when the API is down', async ({ page }) => {
   await page.route(({ pathname }) => pathname.startsWith('/api/'), (route) => route.fulfill({ status: 503, json: {} }))
   await page.goto('/')
   await page.getByRole('main').getByRole('link', { name: 'Reservar mesa' }).first().click()
-  await expect(h1(page)).toHaveText('As reservas online abrem em breve')
+  await expect(h1(page)).toHaveText('Quando vens?')
 })
 
 test('shows the still photo without WebGL', async ({ page }) => {
@@ -193,13 +175,12 @@ test('keeps a booking button in reach after the opening', async ({ page }) => {
   await page.locator('#room').scrollIntoViewIfNeeded()
   await expect(book).toBeInViewport()
   await book.click()
-  await expect(h1(page)).toHaveText('As reservas online abrem em breve')
+  await expect(h1(page)).toHaveText('Quando vens?')
 })
 
 test('the navigation leads to each part of the page', async ({ page }) => {
   await page.goto('/')
   for (const [link, id, words] of [
-    ['Ementa', 'menu', 'Amêijoas'],
     ['A sala', 'room', 'Catorze mesas'],
     ['Horário', 'visit', 'Abrimos'],
   ] as const) {
@@ -222,6 +203,22 @@ test('closes the phone navigation with Escape', async ({ page, isMobile }) => {
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.getByRole('button', { name: 'Abrir a navegação' })).toBeFocused()
+})
+
+test('closes the phone navigation when the browser goes back', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Wide screens show the links')
+  await page.goto('/ementa')
+  await page.getByRole('main').getByRole('link', { name: 'Reservar mesa' }).click()
+  await expect(h1(page)).toHaveText('Quando vens?')
+  await openNavigation(page)
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(h1(page)).toHaveText('Ementa')
+  // It does not come back by itself either.
+  await page.goForward()
+  await expect(h1(page)).toHaveText('Quando vens?')
+  await expect(page.getByRole('dialog')).toBeHidden()
 })
 
 test('the fire survives a turned screen and a lost graphics context', { tag: '@fire' }, async ({ page }) => {
@@ -296,8 +293,10 @@ test('stopped photos are lit, whole and the right ones', { tag: '@fire' }, async
 
   await page.evaluate(() => scrollTo(0, 0))
   await page.getByRole('main').getByRole('link', { name: 'Reservar mesa' }).first().click()
-  await expect(h1(page)).toHaveText('As reservas online abrem em breve')
-  await expect(page.getByRole('button', { name: 'Parar o movimento' })).toHaveCount(0)
+  await expect(h1(page)).toHaveText('Quando vens?')
+  // The photo of the next page is stopped too.
+  const toggle = page.getByRole('button', { name: 'Parar o movimento' })
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
   await page.goBack()
   await expect.poll(() => brightness(page, fish), { timeout: 20_000 }).toBeGreaterThan(30)
 })
@@ -403,8 +402,6 @@ for (const path of ['/', '/reservar', '/estilo']) {
     await page.goto(path)
     await expect(h1(page)).toBeVisible()
     if (path === '/') await expect(page.getByText('12:00–15:00')).toBeVisible()
-    const { violations } = await new AxeBuilder({ page }).analyze()
-    expect(violations).toEqual([])
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+    await expectAccessible(page)
   })
 }

@@ -169,13 +169,22 @@ export interface paths {
                 };
             };
             responses: {
+                /** @description This token had already made a booking, which stays as it is */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Booking"];
+                    };
+                };
                 /** @description Booked */
                 201: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["CreatedBooking"];
+                        "application/json": components["schemas"]["Booking"];
                     };
                 };
                 /** @description `invalid_request`: not valid JSON */
@@ -512,11 +521,6 @@ export interface components {
             /** @description Nearest free times that day, with `slot_unavailable` */
             suggestions?: components["schemas"]["Slot"][];
         };
-        CreatedBooking: {
-            booking: components["schemas"]["Booking"];
-            /** @description Secret for the private link. Returned only here and never again. */
-            manageToken: string;
-        };
         Booking: {
             /**
              * @description For people to refer to the booking. It gives no access.
@@ -583,6 +587,8 @@ export interface components {
             notes?: string | null;
             /** @enum {string} */
             locale: "pt" | "en";
+            /** @description Secret for the private link: 32 random bytes in base64url, made by the client. Sending it again returns the booking it already made, so a retry never books twice. */
+            manageToken: string;
         };
         /** @description At least one field. Missing fields stay as they are. */
         BookingChange: {

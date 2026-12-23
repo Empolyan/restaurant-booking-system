@@ -30,10 +30,10 @@ the running app, tests pass, this file is current and the code is merged.
 
 ## Phase 3: booking site
 
-- [ ] Menu with prices and allergens
-- [ ] Booking flow and confirmation with `.ics` file
-- [ ] Manage a booking through the private link
-- [ ] Portuguese and English
+- [x] Menu with prices and allergens
+- [x] Booking flow and confirmation with `.ics` file
+- [x] Manage a booking through the private link
+- [x] Portuguese and English
 
 ## Phase 4: staff dashboard
 
@@ -44,7 +44,8 @@ the running app, tests pass, this file is current and the code is merged.
 ## Phase 5: online
 
 - [ ] Neon and Vercel
-- [ ] Demo data, daily reset, masked contacts and booking limits
+- [ ] Demo data, daily reset, masked contacts and booking limits. The reset also removes
+      what visitors booked, on the site and in the demo.
 
 ## Phase 6: showcase
 
@@ -59,6 +60,9 @@ the running app, tests pass, this file is current and the code is merged.
   booked. Both 2-hour limits include the exact moment.
 - The private token travels in the `Authorization` header, never in an API URL,
   so it stays out of access logs.
+- The visitor's browser makes that token and sends it with the booking. The same token
+  never books twice, so trying again after a lost answer is safe.
+- The private link is also the confirmation page, so a reload never books again.
 - The restaurant is called Vagar, Portuguese for taking your time.
 - The first design, drawn as a house front, was rejected by the owner. The second is
   cinematic: dark, one large photo at a time, thin type and slow movement.

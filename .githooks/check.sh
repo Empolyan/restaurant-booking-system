@@ -4,8 +4,10 @@ set -eu
 
 fail() { echo "BLOCKED: $1" >&2; exit 1; }
 
-# Optional private word list, kept inside .git so it is never published.
+# Optional private word list, kept inside .git so it is never published. A second file
+# may hold sed commands that remove ordinary words which happen to contain a private one.
 words="$(git rev-parse --git-common-dir)/info/private-words"
+ordinary="$words-ordinary.sed"
 
 find_gitleaks() {
   if command -v gitleaks >/dev/null 2>&1; then echo gitleaks; return; fi
@@ -21,9 +23,15 @@ check_paths() {
   fi
 }
 
+without_ordinary() {
+  if [ -s "$ordinary" ]; then LC_ALL=C sed -f "$ordinary"; else cat; fi
+}
+
 check_words() {
   [ -s "$words" ] || return 0
-  if grep -aqiFf "$words"; then fail "private word found in $1"; fi
+  # A broken command would leave nothing to check, which looks like nothing found.
+  if [ -s "$ordinary" ] && ! sed -f "$ordinary" </dev/null; then fail "$ordinary does not work"; fi
+  if without_ordinary | grep -aqiFf "$words"; then fail "private word found in $1"; fi
 }
 
 check_identity() {

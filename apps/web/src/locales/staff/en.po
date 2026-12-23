@@ -1,0 +1,16 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-23 17:37+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/staff/layout.tsx
+msgid "Dashboard · Vagar"
+msgstr "Dashboard · Vagar"
+
+#: src/staff/layout.tsx
+msgid "The dashboard opens soon"
+msgstr "The dashboard opens soon"
