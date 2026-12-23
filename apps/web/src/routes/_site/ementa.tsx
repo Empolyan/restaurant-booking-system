@@ -24,7 +24,7 @@ import { euros } from '../../lib/money'
 export const Route = createFileRoute('/_site/ementa')({ component: Menu })
 
 /** One photo for each part of the menu, in the same order. */
-const scenes = [bread, cutAt(grill, 0.85), pot, cutAt(figs, 0.62), cutAt(room, 0.36)]
+const scenes = [bread, cutAt(grill, 0.85), pot, cutAt(figs, 0.62), cutAt(room, 0.36, 0.35)]
 
 const dishes = menu.flatMap((part) => part.dishes)
 
@@ -88,6 +88,7 @@ function PhotoAbove({ scene }: { scene: Scene | undefined }) {
 function DishRow({ dish, avoided }: { dish: Dish; avoided: Allergen[] }) {
   const { t, i18n } = useLingui()
   const off = dish.contains.some((allergen) => avoided.includes(allergen))
+  const light = `transition-colors duration-500 ${off ? 'text-lime/50' : ''}`
   const contents = new Intl.ListFormat(intlLocale(i18n.locale)).formatToParts(dish.contains)
   const list = contents.map(({ type, value }) => {
     if (type === 'literal') return value
@@ -100,17 +101,13 @@ function DishRow({ dish, avoided }: { dish: Dish; avoided: Allergen[] }) {
   })
   return (
     <li>
-      <div
-        className={`flex items-baseline justify-between gap-6 transition-colors duration-500 ${off ? 'text-lime/50' : ''}`}
-      >
+      <div className={`flex items-baseline justify-between gap-6 ${light}`}>
         <h3 className="text-2xl font-[340] tracking-[-0.015em]">{t(dish.name)}</h3>
         <p className="font-display text-2xl font-[340] whitespace-nowrap lining-nums tabular-nums">
           {euros(dish.price, i18n.locale)}
         </p>
       </div>
-      <p className={`mt-1 max-w-[52ch] transition-colors duration-500 ${off ? 'text-lime/50' : ''}`}>
-        {t(dish.text)}
-      </p>
+      <p className={`mt-1 max-w-[52ch] ${light}`}>{t(dish.text)}</p>
       <p className="mt-1 text-[0.9375rem] text-lime-dim">
         {dish.contains.length > 0 ? (
           <Trans>Contains {list}.</Trans>
