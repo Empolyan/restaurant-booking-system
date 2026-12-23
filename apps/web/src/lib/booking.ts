@@ -10,6 +10,7 @@ export type Booking = Schemas['Booking']
 export type NewBooking = Schemas['NewBooking']
 export type BookingChange = Schemas['BookingChange']
 export type Slot = Schemas['Slot']
+export type Availability = Schemas['Availability']
 
 /** The codes of the API, and `unreachable` when no answer came at all. */
 export type ProblemCode = Schemas['Error']['error'] | 'unreachable'
@@ -37,11 +38,12 @@ async function answer<T>(request: Promise<{ data?: T; error?: unknown }>) {
   throw new Problem(body?.error ?? 'internal_error', body)
 }
 
-/** Asking again helps when the connection or the server failed, not when the answer was no. */
-const retry = (failures: number, problem: Error) =>
-  failures < 2 &&
-  problem instanceof Problem &&
-  ['unreachable', 'internal_error'].includes(problem.code)
+/** The connection or the server failed, so nobody knows whether the request went through. */
+export const isAnswerLost = (problem: Error) =>
+  problem instanceof Problem && ['unreachable', 'internal_error'].includes(problem.code)
+
+/** Asking again helps when the answer was lost, not when it was no. */
+const retry = (failures: number, problem: Error) => failures < 2 && isAnswerLost(problem)
 
 const withToken = (token: string | undefined) =>
   token ? { headers: { Authorization: `Bearer ${token}` } } : {}
