@@ -13,6 +13,7 @@ import {
   h1,
   instantOf,
   openNavigation,
+  dropRequests,
   prepareFilm,
 } from '../helpers.ts'
 
@@ -29,6 +30,7 @@ async function tabTo(page: Page, target: Locator) {
 }
 
 test.beforeEach(({ page }) => prepareFilm(page))
+test.afterEach(({ page }) => dropRequests(page))
 test.afterEach(({ page, request }) => cancelShownBooking(page, request))
 
 test('books a table, and the private link leads back to it', async ({ page, request, browser }) => {

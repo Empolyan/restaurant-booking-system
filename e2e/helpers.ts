@@ -102,6 +102,12 @@ export const change = (request: APIRequestContext, token: string, data: object) 
 export const cancel = (request: APIRequestContext, token: string) =>
   request.post('/api/bookings/manage/cancel', { headers: { Authorization: `Bearer ${token}` } })
 
+/**
+ * Lets go of requests that are still on their way when a test ends. Playwright
+ * would report them as errors, with their cookies, and the logs of CI are public.
+ */
+export const dropRequests = (page: Page) => page.unrouteAll({ behavior: 'ignoreErrors' })
+
 /** Gives the table back, so that the days do not fill up over many runs. */
 export async function cancelShownBooking(page: Page, request: APIRequestContext) {
   const { pathname, hash } = new URL(page.url())

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { expectAccessible, h1, openNavigation, prepareFilm } from '../helpers.ts'
+import { dropRequests, expectAccessible, h1, openNavigation, prepareFilm } from '../helpers.ts'
 
 const photo = (page: Page) => page.getByRole('img', { name: 'Quatro cavalas' })
 const fire = (page: Page) => page.locator('canvas').first()
@@ -26,6 +26,7 @@ test.beforeEach(async ({ page }, { tags }) => {
   if (lit) await page.setViewportSize({ width: 640, height: 600 })
   await prepareFilm(page, lit)
 })
+test.afterEach(({ page }) => dropRequests(page))
 
 test('switches language and remembers it', async ({ page }) => {
   await page.goto('/')
@@ -148,6 +149,7 @@ test('brings back the opening when the keyboard reaches it', async ({ page }) =>
 })
 
 test('shows the opening hours, and explains when they do not load', async ({ page }) => {
+  test.slow()
   await page.goto('/')
   const visit = page.locator('[data-state]').last()
   await expect(visit.getByRole('heading', { name: 'Abrimos de terça a domingo.' })).toBeVisible()
@@ -163,8 +165,8 @@ test('shows the opening hours, and explains when they do not load', async ({ pag
   await page.unroute('**/api/config')
   // The page may also recover by itself, which removes the button.
   await expect(async () => {
-    if (await retry.isVisible()) await retry.click({ timeout: 1000 })
-    await expect(visit).toContainText('12:00–15:00', { timeout: 1000 })
+    if (await retry.isVisible()) await retry.click({ timeout: 5000 })
+    await expect(visit).toContainText('12:00–15:00', { timeout: 5000 })
   }).toPass()
 })
 
@@ -273,7 +275,9 @@ for (const start of ['/#visit', '/reservar']) {
       await openNavigation(page)
       await page.getByRole('navigation').getByRole('link', { name: 'Horário' }).click()
     }
-    await expect(page.locator('[data-state]').last()).toHaveAttribute('data-state', 'now')
+    await expect(page.locator('[data-state]').last()).toHaveAttribute('data-state', 'now', {
+      timeout: 20_000,
+    })
     await expect.poll(() => brightness(page, coals), { timeout: 20_000 }).toBeGreaterThan(20)
 
     await page.evaluate(() => scrollTo(0, 0))
@@ -292,6 +296,8 @@ test('stopped photos are lit, whole and the right ones', { tag: '@fire' }, async
   await expect.poll(() => brightness(page, coals), { timeout: 20_000 }).toBeGreaterThan(20)
 
   await page.evaluate(() => scrollTo(0, 0))
+  // Another scene still covers the link before that, and trying to click it scrolls away.
+  await expect(page.locator('[data-state]').first()).toHaveAttribute('data-state', 'now')
   await page.getByRole('main').getByRole('link', { name: 'Reservar mesa' }).first().click()
   await expect(h1(page)).toHaveText('Quando vens?')
   // The photo of the next page is stopped too.

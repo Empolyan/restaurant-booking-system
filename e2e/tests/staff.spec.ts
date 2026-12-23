@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { dropRequests } from '../helpers.ts'
 import { choose, demoSession, emptyDay, message, panel, returnToTab, save } from './staff'
 
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
@@ -39,6 +40,8 @@ async function checkScreen(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   expect(overflow, page.url()).toBe(0)
 }
+
+test.afterEach(({ page }) => dropRequests(page))
 
 test.describe('at the door', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
