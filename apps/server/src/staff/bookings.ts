@@ -95,6 +95,7 @@ export function changeStatus(
 /** Parties come early and leave late, so the times of the bookings do not tell who sits there. */
 async function refuseSecondParty(tx: Database, { tableId, startsAt }: Booking) {
   await lockTable(tx, tableId)
+  const midnight = toLocal(startsAt).startOfDay()
   const [other] = await tx
     .select()
     .from(bookings)
@@ -102,7 +103,8 @@ async function refuseSecondParty(tx: Database, { tableId, startsAt }: Booking) {
       and(
         eq(bookings.tableId, tableId),
         eq(bookings.status, 'seated'),
-        gte(bookings.startsAt, toLocal(startsAt).startOfDay().toInstant()),
+        gte(bookings.startsAt, midnight.toInstant()),
+        lt(bookings.startsAt, midnight.add({ days: 1 }).toInstant()),
       ),
     )
     .limit(1)

@@ -415,6 +415,9 @@ describe('status', () => {
       expect((await setStatus(id, 'seated')).status).toBe(200)
       await setStatus(id, 'completed')
     }
+    // Who sits there on another day does not matter.
+    await insert(row(1, '2027-03-11T19:00:00Z', '2027-03-11T20:30:00Z', { status: 'seated' }))
+    expect((await setStatus(id, 'seated')).status).toBe(200)
   })
 
   test('cancelling frees the table', async () => {
