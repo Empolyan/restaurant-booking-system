@@ -5,6 +5,13 @@
     "version": "0.1.0"
   },
   "components": {
+    "securitySchemes": {
+      "manageToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The `manageToken` from creating the booking"
+      }
+    },
     "schemas": {
       "Health": {
         "type": "object",
@@ -20,6 +27,488 @@
         "required": [
           "status"
         ]
+      },
+      "Config": {
+        "type": "object",
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "example": "Europe/Lisbon"
+          },
+          "partySize": {
+            "type": "object",
+            "properties": {
+              "min": {
+                "type": "integer"
+              },
+              "max": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "min",
+              "max"
+            ]
+          },
+          "closedWeekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            },
+            "description": "ISO weekdays: 1 is Monday, 7 is Sunday"
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "enum": [
+                    "lunch",
+                    "dinner"
+                  ]
+                },
+                "opens": {
+                  "type": "string",
+                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                  "example": "19:30",
+                  "description": "Local time in the restaurant"
+                },
+                "closes": {
+                  "type": "string",
+                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                  "example": "19:30",
+                  "description": "Local time in the restaurant"
+                }
+              },
+              "required": [
+                "name",
+                "opens",
+                "closes"
+              ]
+            }
+          },
+          "slotMinutes": {
+            "type": "integer"
+          },
+          "durations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "maxPartySize": {
+                  "type": "integer"
+                },
+                "minutes": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "maxPartySize",
+                "minutes"
+              ]
+            },
+            "description": "The first entry that covers the party applies"
+          },
+          "bookingWindow": {
+            "type": "object",
+            "properties": {
+              "minNoticeHours": {
+                "type": "integer"
+              },
+              "maxDaysAhead": {
+                "type": "integer"
+              },
+              "firstDate": {
+                "type": "string",
+                "format": "date",
+                "example": "2027-03-10",
+                "description": "Today in the restaurant"
+              },
+              "lastDate": {
+                "type": "string",
+                "format": "date",
+                "example": "2027-03-10",
+                "description": "Last bookable date"
+              }
+            },
+            "required": [
+              "minNoticeHours",
+              "maxDaysAhead",
+              "firstDate",
+              "lastDate"
+            ]
+          },
+          "changeNoticeHours": {
+            "type": "integer"
+          },
+          "maxLength": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "integer"
+              },
+              "email": {
+                "type": "integer"
+              },
+              "notes": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "name",
+              "email",
+              "notes"
+            ]
+          }
+        },
+        "required": [
+          "timezone",
+          "partySize",
+          "closedWeekdays",
+          "services",
+          "slotMinutes",
+          "durations",
+          "bookingWindow",
+          "changeNoticeHours",
+          "maxLength"
+        ]
+      },
+      "Availability": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-03-10"
+          },
+          "partySize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "example": 2
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "closed",
+              "too_late",
+              "too_far_ahead",
+              "fully_booked"
+            ],
+            "description": "Why there are no slots. Only present when `slots` is empty."
+          }
+        },
+        "required": [
+          "date",
+          "partySize",
+          "slots"
+        ]
+      },
+      "Slot": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "19:30",
+            "description": "Local time in the restaurant"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-03-10T19:30:00Z"
+          }
+        },
+        "required": [
+          "time",
+          "startsAt"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "invalid_request",
+              "not_found",
+              "booking_not_found",
+              "slot_unavailable",
+              "booking_not_active",
+              "change_deadline_passed",
+              "body_too_large",
+              "unsupported_media_type",
+              "validation_error",
+              "invalid_time",
+              "closed",
+              "too_late",
+              "too_far_ahead",
+              "internal_error"
+            ],
+            "description": "Stable code. Translate by this."
+          },
+          "message": {
+            "type": "string",
+            "description": "English text for developers"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code"
+              ]
+            },
+            "description": "The invalid fields, with `validation_error`"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            },
+            "description": "Nearest free times that day, with `slot_unavailable`"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "CreatedBooking": {
+        "type": "object",
+        "properties": {
+          "booking": {
+            "$ref": "#/components/schemas/Booking"
+          },
+          "manageToken": {
+            "type": "string",
+            "description": "Secret for the private link. Returned only here and never again."
+          }
+        },
+        "required": [
+          "booking",
+          "manageToken"
+        ]
+      },
+      "Booking": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "K7PM4XRT",
+            "description": "For people to refer to the booking. It gives no access."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "seated",
+              "completed",
+              "cancelled",
+              "no_show"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-03-10"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "19:30",
+            "description": "Local time in the restaurant"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-03-10T19:30:00Z"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-03-10T19:30:00Z"
+          },
+          "partySize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "example": 2
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pt",
+              "en"
+            ]
+          },
+          "canChange": {
+            "type": "boolean",
+            "description": "Whether it can be changed or cancelled now"
+          },
+          "changeDeadline": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-03-10T19:30:00Z",
+            "description": "Last moment to change or cancel"
+          }
+        },
+        "required": [
+          "code",
+          "status",
+          "date",
+          "time",
+          "startsAt",
+          "endsAt",
+          "partySize",
+          "name",
+          "email",
+          "phone",
+          "notes",
+          "locale",
+          "canChange",
+          "changeDeadline"
+        ]
+      },
+      "NewBooking": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-03-10"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "19:30",
+            "description": "Local time in the restaurant"
+          },
+          "partySize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "example": 2
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^[+(]?\\d[\\d ().-]{5,28}$",
+            "example": "+351 900 000 000"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pt",
+              "en"
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "time",
+          "partySize",
+          "name",
+          "email",
+          "phone",
+          "locale"
+        ],
+        "additionalProperties": false
+      },
+      "BookingChange": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-03-10"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "19:30",
+            "description": "Local time in the restaurant"
+          },
+          "partySize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "example": 2
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^[+(]?\\d[\\d ().-]{5,28}$",
+            "example": "+351 900 000 000"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        },
+        "additionalProperties": false,
+        "description": "At least one field. Missing fields stay as they are."
       }
     },
     "parameters": {}
@@ -45,6 +534,333 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/config": {
+      "get": {
+        "summary": "Get the opening hours and booking rules",
+        "responses": {
+          "200": {
+            "description": "The rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/availability": {
+      "get": {
+        "summary": "List the free start times of a day",
+        "description": "With a manage token, the times that booking could move to: it does not stand in its own way.",
+        "security": [
+          {},
+          {
+            "manageToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2027-03-10"
+            },
+            "required": true,
+            "name": "date",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8,
+              "example": 2
+            },
+            "required": true,
+            "name": "partySize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Free times",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Availability"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`booking_not_found`: unknown token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`validation_error`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bookings": {
+      "post": {
+        "summary": "Book a table",
+        "requestBody": {
+          "description": "The booking",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewBooking"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Booked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedBooking"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: not valid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`slot_unavailable`, with suggestions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`body_too_large`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "`unsupported_media_type`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`validation_error`, `invalid_time`, `closed`, `too_late` or `too_far_ahead`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bookings/manage": {
+      "get": {
+        "summary": "Get a booking by its private token",
+        "security": [
+          {
+            "manageToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The booking",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`booking_not_found`: missing or unknown token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Change a booking, completely or not at all",
+        "security": [
+          {
+            "manageToken": []
+          }
+        ],
+        "requestBody": {
+          "description": "The changes",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The changed booking",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: not valid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`booking_not_found`: missing or unknown token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`slot_unavailable` with suggestions, `booking_not_active` or `change_deadline_passed`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`body_too_large`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "`unsupported_media_type`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`validation_error`, `invalid_time`, `closed`, `too_late` or `too_far_ahead`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bookings/manage/cancel": {
+      "post": {
+        "summary": "Cancel a booking",
+        "security": [
+          {
+            "manageToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The cancelled booking",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`booking_not_found`: missing or unknown token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`booking_not_active` or `change_deadline_passed`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }

@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "node --watch --env-file=../../.env src/index.ts",
     "openapi": "node scripts/write-openapi.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=../../.env scripts/migrate.ts",
+    "db:seed": "node --env-file-if-exists=../../.env scripts/seed.ts",
     "typecheck": "tsc",
     "test": "vitest run"
   },

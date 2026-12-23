@@ -1,4 +1,5 @@
-import { drizzle } from 'drizzle-orm/node-postgres'
+import { drizzle, type NodePgQueryResultHKT } from 'drizzle-orm/node-postgres'
+import type { PgDatabase } from 'drizzle-orm/pg-core'
 import pg from 'pg'
 
 export function connect(connectionString: string) {
@@ -8,4 +9,5 @@ export function connect(connectionString: string) {
   return { db: drizzle(pool), close: () => pool.end() }
 }
 
-export type Database = ReturnType<typeof connect>['db']
+/** The connection pool or an open transaction. */
+export type Database = PgDatabase<NodePgQueryResultHKT>

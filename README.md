@@ -16,6 +16,7 @@ You need Node 26, pnpm, Docker and
 pnpm install
 cp .env.example .env
 pnpm db:up
+pnpm db:setup
 pnpm dev
 ```
 

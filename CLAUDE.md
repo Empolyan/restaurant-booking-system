@@ -24,6 +24,8 @@ Use Node 26 (`fnm use`) and copy `.env.example` to `.env` once. gitleaks must
 be installed for the Git hooks.
 
 - `pnpm db:up` / `pnpm db:down`: start or stop local PostgreSQL (port 55433)
+- `pnpm db:setup`: apply migrations and add the restaurant's tables, safe to repeat
+- `pnpm --filter server db:generate`: create a migration after a schema change
 - `pnpm dev`: site on http://localhost:5273, API on port 8887
 - `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`
 - `pnpm e2e`: Playwright, starts the app if it is not running
@@ -37,7 +39,9 @@ be installed for the Git hooks.
   application-level check.
 - Time ranges are half-open: start included, end excluded.
 - Store instants as `timestamptz`. The restaurant's timezone is `Europe/Lisbon`.
-- Opening hours, durations and limits live in one config module.
+- Opening hours, durations and limits live in `apps/server/src/config.ts`.
+- Any write that puts a booking on a table locks that row of `tables` first, or
+  simultaneous writes can deadlock in the constraint check.
 - Validate every input on the server.
 
 ## Code

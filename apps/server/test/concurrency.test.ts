@@ -1,0 +1,101 @@
+import { eq, sql } from 'drizzle-orm'
+import { afterAll, expect, inject, test } from 'vitest'
+import { createApp } from '../src/app.ts'
+import { connect } from '../src/db/client.ts'
+import { bookings } from '../src/db/schema.ts'
+import { client, defaultNow, fill, instant, row, setupApp } from './helpers.ts'
+
+const { db, call, book } = setupApp()
+
+// One app and pool per customer, as if every request reached another server.
+const servers = Array.from({ length: 12 }, () => connect(inject('databaseUrl')))
+const customers = servers.map((server) => client(createApp(server.db, () => instant(defaultNow))))
+afterAll(() => Promise.all(servers.map((server) => server.close())))
+
+const day = '2027-03-10'
+const allDay = ['2027-03-10T12:00:00Z', '2027-03-10T23:00:00Z'] as const
+
+const tablesInUse = async () =>
+  (await db.select().from(bookings)).map((booking) => booking.tableId).sort((a, b) => a - b)
+
+/** Resolves once another connection waits for a lock. */
+const someoneWaits = () =>
+  expect
+    .poll(async () => {
+      const { rows } = await db.execute(
+        sql`select 1 from pg_stat_activity
+            where datname = current_database() and wait_event_type = 'Lock'`,
+      )
+      return rows.length
+    })
+    .toBeGreaterThan(0)
+
+test('exactly one of many simultaneous requests gets the last table', async () => {
+  await db.insert(bookings).values(fill('2027-03-10T19:00:00Z', '2027-03-10T21:00:00Z', 1, [14]))
+  const results = await Promise.all(customers.map((customer) => customer.book(day, '19:30')))
+
+  expect(results.filter((result) => result.status === 201)).toHaveLength(1)
+  const losers = results.filter((result) => result.status === 409)
+  expect(losers).toHaveLength(customers.length - 1)
+  for (const { body } of losers) {
+    expect(body.error).toBe('slot_unavailable')
+    expect(body.suggestions.map((slot: { time: string }) => slot.time)).toContain('21:00')
+  }
+})
+
+test('simultaneous requests all succeed while tables are free', async () => {
+  const results = await Promise.all(customers.map((customer) => customer.book(day, '19:30')))
+  expect(results.map((result) => result.status)).toEqual(customers.map(() => 201))
+  expect(await tablesInUse()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+})
+
+test('takes the next table when the database rejects the first choice', async () => {
+  await db.insert(bookings).values([row(1, ...allDay), row(3, ...allDay)])
+  let request
+  await db.transaction(async (tx) => {
+    // Uncommitted, so the request still sees table 2 as free and has to wait for it.
+    await tx.insert(bookings).values(row(2, ...allDay))
+    request = book(day, '19:30')
+    await someoneWaits()
+  })
+  expect(await request).toMatchObject({ status: 201 })
+  expect(await tablesInUse()).toEqual([1, 2, 3, 4])
+})
+
+test('a change also takes the next table when the first choice is rejected', async () => {
+  const { body } = await book(day, '12:00')
+  let request
+  await db.transaction(async (tx) => {
+    await tx.insert(bookings).values(row(1, '2027-03-10T19:00:00Z', '2027-03-10T23:00:00Z'))
+    request = call('PATCH', '/bookings/manage', { time: '19:30' }, body.manageToken)
+    await someoneWaits()
+  })
+  expect(await request).toMatchObject({ status: 200, body: { time: '19:30' } })
+  const [moved] = await db.select().from(bookings).where(eq(bookings.code, body.booking.code))
+  expect(moved?.tableId).toBe(2)
+})
+
+test('simultaneous changes and new bookings never fail or overlap', async () => {
+  const existing = await Promise.all(customers.slice(0, 6).map((c) => c.book(day, '19:00')))
+  const results = await Promise.all([
+    ...existing.map(({ body }, i) =>
+      customers[i]?.call('PATCH', '/bookings/manage', { time: '20:00' }, body.manageToken),
+    ),
+    ...customers.map((customer) => customer.book(day, '19:30')),
+  ])
+  // 18 requests compete for 14 tables, and the database forbids overlaps.
+  const statuses = results.map((result) => result.status)
+  expect(statuses.every((status) => [200, 201, 409].includes(status))).toBe(true)
+  expect(await db.$count(bookings)).toBe(6 + results.slice(6).filter((r) => r.status === 201).length)
+})
+
+test('a change that waits for a cancellation does not go through', async () => {
+  const { body } = await book(day, '19:30')
+  let request
+  await db.transaction(async (tx) => {
+    await tx.update(bookings).set({ status: 'cancelled' })
+    request = call('PATCH', '/bookings/manage', { name: 'Eva Example' }, body.manageToken)
+    await someoneWaits()
+  })
+  expect(await request).toMatchObject({ status: 409, body: { error: 'booking_not_active' } })
+})

@@ -1,0 +1,88 @@
+import { afterAll, beforeEach, inject } from 'vitest'
+import { createApp } from '../src/app.ts'
+import { config } from '../src/config.ts'
+import { connect } from '../src/db/client.ts'
+import { bookings } from '../src/db/schema.ts'
+
+export const instant = (iso: string) => Temporal.Instant.from(iso)
+
+/** A Monday morning. The booking window reaches until Friday 30 April 2027. */
+export const defaultNow = '2027-03-01T10:00:00Z'
+
+export const customer = {
+  name: 'Ana Example',
+  email: 'ana@example.com',
+  phone: '+351 900 000 000',
+  locale: 'pt',
+}
+
+/** An app on the test database, with no bookings and a clock that tests can set. */
+export function setupApp() {
+  const { db, close } = connect(inject('databaseUrl'))
+  const clock = { now: instant(defaultNow) }
+  const app = createApp(db, () => clock.now)
+
+  beforeEach(async () => {
+    await db.delete(bookings)
+    clock.now = instant(defaultNow)
+  })
+  afterAll(close)
+
+  return { db, app, clock, ...client(app) }
+}
+
+/** Short calls to the API. They return the status next to the parsed body. */
+export function client(app: ReturnType<typeof createApp>) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tests check the shape
+  async function call(method: string, path: string, body?: unknown, token?: string): Promise<any> {
+    const response = await app.request(`/api${path}`, {
+      method,
+      headers: {
+        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(token !== undefined && { Authorization: `Bearer ${token}` }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    return { status: response.status, body: await response.json() }
+  }
+
+  return {
+    call,
+    book: (date: string, time: string, partySize = 2, extra = {}) =>
+      call('POST', '/bookings', { date, time, partySize, ...customer, ...extra }),
+    availability: async (date: string, partySize = 2) =>
+      (await call('GET', `/availability?date=${date}&partySize=${partySize}`)).body,
+    times: async (date: string, partySize = 2): Promise<string[]> =>
+      (await call('GET', `/availability?date=${date}&partySize=${partySize}`)).body.slots.map(
+        (slot: { time: string }) => slot.time,
+      ),
+  }
+}
+
+type NewBooking = typeof bookings.$inferInsert
+let counter = 0
+
+/** A row for inserting straight into the database, past all application rules. */
+export function row(tableId: number, startsAt: string, endsAt: string, extra: Partial<NewBooking> = {}) {
+  counter += 1
+  return {
+    code: `RAW${counter}`,
+    tokenHash: `raw-${counter}`,
+    tableId,
+    startsAt: instant(startsAt),
+    endsAt: instant(endsAt),
+    partySize: 2,
+    name: 'Rui Example',
+    email: 'rui@example.com',
+    phone: '+351 900 000 001',
+    locale: 'pt',
+    ...extra,
+  } satisfies NewBooking
+}
+
+/** Occupies every table that seats at least `seats`, except the given ones. */
+export function fill(startsAt: string, endsAt: string, seats = 1, except: number[] = []) {
+  return config.tables
+    .filter((table) => table.seats >= seats && !except.includes(table.id))
+    .map((table) => row(table.id, startsAt, endsAt))
+}
