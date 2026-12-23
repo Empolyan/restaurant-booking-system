@@ -43,6 +43,7 @@ import { Icon } from './icon'
 import { dashboardRoute, usePanel } from './navigation'
 import { notify } from './notices'
 import { PanelFrame } from './panel'
+import { holdPress } from './press-guard'
 import { startTimes } from './service'
 import { actionStyle, plainStyle } from './style'
 import { addDays, formatDate, minutesOf, nowOn, timeOf, useClock, weekdayNumber } from './time'
@@ -117,10 +118,12 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
       const params = { path: { id: booking.id } }
       return read(api.PATCH('/api/staff/bookings/{id}', { params, body }))
     },
+    onMutate: holdPress,
     // Also after a refusal: someone else was faster, and the free times are others now.
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['staff', 'day'] }),
-    onSuccess: async ({ id, date: on, time, tableId }) => {
+    onSuccess: async ({ id, date: on, time, tableId }, _time, holdAgain) => {
       saved.current = true
+      holdAgain()
       notify({ text: t`Saved: table ${tableId}, ${longDate(on)}, ${time}` })
       await router.navigate({
         to: '/painel',

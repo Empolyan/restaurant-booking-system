@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { choose, demoSession, emptyDay, message, panel, returnToTab, save } from './staff'
 
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
@@ -7,6 +7,30 @@ const list = (page: Page, name: string) =>
   page.locator('section').filter({ has: page.getByRole('heading', { name }) })
 /** People, day, time and table in one line, above the button that saves. */
 const formSummary = (page: Page) => panel(page).locator('form p').last()
+
+const stopClock = async (page: Page) =>
+  page.clock.pauseAt(await page.evaluate(() => Date.now()))
+
+/**
+ * Presses the place of a button twice, the second time when something else is
+ * there. The time in the browser stands still meanwhile, so that a busy machine
+ * does not make the second press look like one of its own.
+ */
+async function pressTwice(page: Page, button: Locator, isChanged: () => Promise<boolean>) {
+  const box = await button.boundingBox()
+  if (!box) throw new Error('The button is not on screen')
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  const { hasTouch } = test.info().project.use
+  const press = () => (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
+  await stopClock(page)
+  await press()
+  for (let steps = 0; !(await isChanged()); steps++) {
+    expect(steps, 'The screen changes soon after the press').toBeLessThan(20)
+    await page.clock.runFor(10)
+  }
+  await press()
+  await page.clock.resume()
+}
 
 async function checkScreen(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze()
@@ -142,6 +166,77 @@ test.describe('during service', () => {
     await page.getByRole('button', { name: 'Anular' }).click()
     await expect(message(page)).toContainText('A. E. volta a estar por chegar')
     await expect(panel(page)).toContainText('Daqui a 10 min')
+    expect(await day.bookings()).toMatchObject([{ status: 'confirmed' }])
+  })
+
+  test('takes a second press on "Chegou" or "Saiu" as part of the first', async ({ page }) => {
+    const day = await emptyDay(page)
+    const book = async (time: string, status: string) => {
+      for (const [i, name] of ['Ana Exemplo', 'Bruno Modelo', 'Carla Inventada'].entries()) {
+        const { id } = await day.book({ time, name, tableId: i + 1 })
+        if (status === 'seated') await day.setStatus(id, status)
+      }
+    }
+    await book('19:00', 'seated')
+    await day.setTime('20:40')
+    await page.goto('/painel')
+    const seated = list(page, 'À mesa')
+    await pressTwice(page, page.getByRole('button', { name: 'Saiu A. E.' }), () =>
+      seated.getByRole('link', { name: 'A. E.' }).isHidden(),
+    )
+    // Another row does not have to wait.
+    await page.getByRole('button', { name: 'Saiu C. I.' }).click()
+    await expect(message(page)).toContainText('C. I. saiu')
+    expect(await day.bookings()).toMatchObject([
+      { name: 'A. E.', status: 'completed' },
+      { name: 'B. M.', status: 'seated' },
+      { name: 'C. I.', status: 'completed' },
+    ])
+
+    await book('21:00', 'confirmed')
+    await returnToTab(page)
+    const coming = list(page, 'Por chegar')
+    await pressTwice(page, page.getByRole('button', { name: 'Chegou A. E.' }), () =>
+      coming.getByRole('link', { name: 'A. E.' }).isHidden(),
+    )
+    await page.getByRole('button', { name: 'Chegou C. I.' }).click()
+    await expect(message(page)).toContainText('C. I. chegou')
+    expect((await day.bookings()).slice(3)).toMatchObject([
+      { name: 'A. E.', status: 'seated' },
+      { name: 'B. M.', status: 'confirmed' },
+      { name: 'C. I.', status: 'seated' },
+    ])
+  })
+
+  test('does not go two steps at once in the details', async ({ page }) => {
+    const day = await emptyDay(page)
+    const { id } = await day.book({ time: '20:00', name: 'Ana Exemplo' })
+    await day.setTime('20:00')
+    await page.goto(`/painel?reserva=${id}`)
+    await pressTwice(page, panel(page).getByRole('button', { name: 'Chegou' }), () =>
+      panel(page).getByRole('button', { name: 'Saiu' }).isVisible(),
+    )
+    await panel(page).getByRole('button', { name: 'Fechar' }).click()
+    await expect(panel(page)).toBeHidden()
+    expect(await day.bookings()).toMatchObject([{ status: 'seated' }])
+  })
+
+  test('does not confirm for good with one double press of a key', async ({ page }) => {
+    const day = await emptyDay(page)
+    const { id } = await day.book({ time: '20:00', name: 'Ana Exemplo' })
+    await day.setTime('22:00')
+    await page.goto(`/painel?reserva=${id}`)
+    await panel(page).getByRole('button', { name: 'Faltou' }).focus()
+    await stopClock(page)
+    await page.keyboard.press('Enter')
+    const question = panel(page).getByRole('group', { name: /não dá para anular/ })
+    await expect(question.getByRole('button', { name: 'Faltou' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await page.clock.resume()
+    // Whoever goes on to another button means it.
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Enter')
+    await expect(question).toBeHidden()
     expect(await day.bookings()).toMatchObject([{ status: 'confirmed' }])
   })
 

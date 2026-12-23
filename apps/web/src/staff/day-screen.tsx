@@ -13,6 +13,7 @@ import { dashboardRoute, usePanel } from './navigation'
 import { Loading } from './loading'
 import { Notices } from './notices'
 import { Panel } from './panel'
+import { usePressGuard } from './press-guard'
 import { nowOn, useClock } from './time'
 import { Timeline } from './timeline'
 import { TopBar, ViewBar } from './top-bar'
@@ -36,6 +37,7 @@ export function DayScreen() {
   const { data: session } = useQuery(sessionQuery)
   const panel = usePanel()
   useFocusAfterChange(day.data)
+  usePressGuard()
   const isPhone = useMedia(phone)
   const failed = day.error ?? rules.error
 
