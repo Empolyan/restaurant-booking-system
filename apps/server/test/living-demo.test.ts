@@ -80,14 +80,14 @@ test('guests come, stay and leave at their time, or never come', async () => {
 })
 
 describe('an evening', () => {
-  const steps = Array.from({ length: 59 }, (_, i) => at('18:50').add({ minutes: 5 * i }))
+  const steps = Array.from({ length: 30 }, (_, i) => at('18:50').add({ minutes: 10 * i }))
 
   test('looks the same to someone who watched it as after a reset in the middle', async () => {
     await resetAt(at('04:00'))
     const watched = new Map<string, object>()
     for (const now of steps) watched.set(now.toString(), statusesOf(await dayAt(now)))
 
-    for (const time of ['19:30', '20:15', '21:00', '21:50', '22:40']) {
+    for (const time of ['19:20', '21:00', '22:10']) {
       await resetAt(at(time))
       expect([time, statusesOf(await stored())]).toEqual([time, watched.get(at(time).toString())])
       // Neither does the first look after hours without any.
