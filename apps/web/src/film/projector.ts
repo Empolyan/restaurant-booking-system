@@ -273,6 +273,11 @@ export function createProjector(
   addEventListener('pointermove', blow, { passive: true })
 
   let ready = false
+  /** Says once that there is something to see. */
+  const begin = () => {
+    if (!ready) onReady()
+    ready = true
+  }
   let stopped = false
   const stop = () => {
     stopped = true
@@ -309,14 +314,17 @@ export function createProjector(
       if (index === wanted && !slides.has(current)) current = index
       if (index === wanted && paused) settle()
       if (index !== current) return
-      if (!ready) onReady()
-      ready = true
+      begin()
       render()
     },
     unload,
     show: (index) => {
       wanted = index
-      if (slides.has(index) && !slides.has(current)) current = index
+      if (slides.has(index) && !slides.has(current)) {
+        // It was loaded before anyone wanted it, so the film can begin only now.
+        current = index
+        begin()
+      }
       if (paused) settle()
     },
     scroll: (value) => {
