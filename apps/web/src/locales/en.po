@@ -7,11 +7,10 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
-#: src/routes/index.tsx
-msgid "Boiled potatoes, roasted pepper and salad."
-msgstr "Boiled potatoes, roasted pepper and salad."
+#: src/routes/reservar.tsx
+msgid "Back to the opening page"
+msgstr "Back to the opening page"
 
-#: src/components/header.tsx
 #: src/routes/estilo.tsx
 #: src/routes/index.tsx
 msgid "Book a table"
@@ -21,10 +20,6 @@ msgstr "Book a table"
 msgid "Book a table · Vagar"
 msgstr "Book a table · Vagar"
 
-#: src/routes/index.tsx
-msgid "Bread, garlic, coriander and prawns. It arrives still bubbling."
-msgstr "Bread, garlic, coriander and prawns. It arrives still bubbling."
-
 #: src/routes/estilo.tsx
 msgid "Building blocks"
 msgstr "Building blocks"
@@ -33,147 +28,57 @@ msgstr "Building blocks"
 msgid "Check the address."
 msgstr "Check the address."
 
-#: src/routes/index.tsx
-msgid "Clams from the cataplana"
-msgstr "Clams from the cataplana"
-
-#: src/routes/index.tsx
-msgid "Clams, grilled sardines and bread that soaks up the sauce. Algarve cooking for lunch and dinner."
-msgstr "Clams, grilled sardines and bread that soaks up the sauce. Algarve cooking for lunch and dinner."
-
-#: src/components/hours.tsx
-msgid "Closed"
-msgstr "Closed"
-
-#: src/components/hours.tsx
-msgid "Closed today"
-msgstr "Closed today"
-
-#: src/routes/index.tsx
-msgid "Come for lunch, stay for coffee"
-msgstr "Come for lunch, stay for coffee"
-
-#: src/routes/index.tsx
-msgid "Dining room with white walls, patterned tiles, wooden tables and wicker lamps"
-msgstr "Dining room with white walls, patterned tiles, wooden tables and wicker lamps"
-
 #: src/routes/estilo.tsx
 msgid "Email"
 msgstr "Email"
 
 #: src/routes/index.tsx
-msgid "Five dishes that rarely leave the menu. The rest depends on the market."
-msgstr "Five dishes that rarely leave the menu. The rest depends on the market."
+msgid "Fish over charcoal and slow clay pots, in the Algarve."
+msgstr "Fish over charcoal and slow clay pots, in the Algarve."
 
 #: src/routes/estilo.tsx
 msgid "For the table, when you arrive."
 msgstr "For the table, when you arrive."
 
 #: src/routes/index.tsx
-msgid "Grilled sardines"
-msgstr "Grilled sardines"
-
-#: src/routes/index.tsx
-msgid "Grilled sardines with red pepper, boiled potatoes and salad"
-msgstr "Grilled sardines with red pepper, boiled potatoes and salad"
-
-#: src/components/header.tsx
-msgid "Hours and contact"
-msgstr "Hours and contact"
-
-#: src/components/hours.tsx
-msgid "Loading the opening hours…"
-msgstr "Loading the opening hours…"
-
-#: src/components/header.tsx
-msgid "Main"
-msgstr "Main"
-
-#: src/components/header.tsx
-msgid "Menu"
-msgstr "Menu"
+msgid "Four whole mackerel grilling over glowing charcoal"
+msgstr "Four whole mackerel grilling over glowing charcoal"
 
 #: src/routes/estilo.tsx
 msgid "Name"
 msgstr "Name"
 
+#. placeholder {0}: next.time
 #: src/routes/index.tsx
-msgid "Octopus tentacle over crushed potatoes with greens and olive oil"
-msgstr "Octopus tentacle over crushed potatoes with greens and olive oil"
-
-#: src/routes/index.tsx
-msgid "Octopus with crushed potatoes"
-msgstr "Octopus with crushed potatoes"
+msgid "Next table for two: {day}, {0}"
+msgstr "Next table for two: {day}, {0}"
 
 #: src/routes/reservar.tsx
 msgid "Online booking opens soon"
 msgstr "Online booking opens soon"
 
-#: src/routes/index.tsx
-msgid "Open clams in a tomato and coriander broth"
-msgstr "Open clams in a tomato and coriander broth"
-
-#: src/components/hours.tsx
-msgid "Open today {hours}"
-msgstr "Open today {hours}"
-
-#: src/components/hours.tsx
-msgid "Opening hours"
-msgstr "Opening hours"
-
-#: src/routes/index.tsx
-msgid "Seafood açorda in a clay dish, with a glass of white wine on a blue checked cloth"
-msgstr "Seafood açorda in a clay dish, with a glass of white wine on a blue checked cloth"
-
-#: src/routes/index.tsx
-msgid "Seafood açorda in clay"
-msgstr "Seafood açorda in clay"
-
-#: src/routes/reservar.tsx
-msgid "See the menu"
-msgstr "See the menu"
-
 #: src/components/header.tsx
 msgid "Skip to content"
 msgstr "Skip to content"
-
-#: src/routes/index.tsx
-msgid "Slowly cooked, finished on the grill, with greens and olive oil."
-msgstr "Slowly cooked, finished on the grill, with greens and olive oil."
 
 #: src/components/footer.tsx
 msgid "Source code on GitHub"
 msgstr "Source code on GitHub"
 
+#. First line of the headline: Take your / time.
 #: src/routes/index.tsx
-msgid "Take your time."
-msgstr "Take your time."
-
-#: src/components/header.tsx
-msgid "The house"
-msgstr "The house"
-
-#: src/routes/index.tsx
-msgid "There are fourteen tables, for two to eight people. Daylight reaches all of them at lunch, and nobody brings the bill until you ask."
-msgstr "There are fourteen tables, for two to eight people. Daylight reaches all of them at lunch, and nobody brings the bill until you ask."
+msgid "Take your"
+msgstr "Take your"
 
 #: src/routes/reservar.tsx
-msgid "This page is still being built. In the meantime, see what we are cooking."
-msgstr "This page is still being built. In the meantime, see what we are cooking."
+msgid "This page is still being built."
+msgstr "This page is still being built."
 
+#. Second line of the headline: Take your / time.
 #: src/routes/index.tsx
-msgid "Three custard tarts"
-msgstr "Three custard tarts"
+msgid "time."
+msgstr "time."
 
-#: src/routes/index.tsx
-msgid "Three custard tarts on a blue-rimmed plate"
-msgstr "Three custard tarts on a blue-rimmed plate"
-
-#: src/routes/index.tsx
-msgid "Tomato, chouriço, coriander and toast for the broth."
-msgstr "Tomato, chouriço, coriander and toast for the broth."
-
-#: src/components/hours.tsx
 #: src/routes/estilo.tsx
 msgid "Try again"
 msgstr "Try again"
@@ -183,33 +88,13 @@ msgid "Unavailable"
 msgstr "Unavailable"
 
 #: src/routes/index.tsx
-msgid "Vagar · Algarve cooking, unhurried"
-msgstr "Vagar · Algarve cooking, unhurried"
+msgid "Vagar · Fish over charcoal, in the Algarve"
+msgstr "Vagar · Fish over charcoal, in the Algarve"
 
 #: src/components/footer.tsx
-msgid "Vagar does not exist. It is a demonstration project, and the address, phone number and email are made up."
-msgstr "Vagar does not exist. It is a demonstration project, and the address, phone number and email are made up."
+msgid "Vagar is a fictional restaurant, made as a demonstration project."
+msgstr "Vagar is a fictional restaurant, made as a demonstration project."
 
 #: src/components/header.tsx
 msgid "Vagar, home page"
 msgstr "Vagar, home page"
-
-#: src/routes/index.tsx
-msgid "Warm, with cinnamon if you ask."
-msgstr "Warm, with cinnamon if you ask."
-
-#: src/components/hours.tsx
-msgid "We could not load the opening hours."
-msgstr "We could not load the opening hours."
-
-#: src/routes/index.tsx
-msgid "What we put on the table"
-msgstr "What we put on the table"
-
-#: src/routes/index.tsx
-msgid "White walls, wooden tables"
-msgstr "White walls, wooden tables"
-
-#: src/routes/index.tsx
-msgid "Whitewashed corner house with blue window surrounds under a deep blue sky"
-msgstr "Whitewashed corner house with blue window surrounds under a deep blue sky"

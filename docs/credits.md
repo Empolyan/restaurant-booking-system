@@ -2,27 +2,18 @@
 
 ## Photos
 
-All photos come from Unsplash under the [Unsplash License](https://unsplash.com/license),
-which allows free use without permission. They were cropped, resized and stripped
-of metadata. The files are in `apps/web/src/assets/photos`.
+The photo comes from Unsplash under the [Unsplash License](https://unsplash.com/license),
+which allows free use without permission. It was graded, recomposed for wide and
+upright screens with more of the grill, and stripped of metadata. The files are in
+`apps/web/src/assets/hero`, next to maps that mark where its embers are.
 
 | File | Photographer | Source |
 |---|---|---|
-| `clams` | Negley Stockman | https://unsplash.com/photos/milhqbMeiAc |
-| `clay` | Micheile Henderson | https://unsplash.com/photos/IPjsOTAJp9o |
-| `house` | Steffen Bertram | https://unsplash.com/photos/p4RBJA0twBw |
-| `interior` | Zeg Young | https://unsplash.com/photos/rJDwHzhqA2c |
-| `natas` | Esra Afşar | https://unsplash.com/photos/pHLT1afzD6U |
-| `octopus` | Antonio Araujo | https://unsplash.com/photos/kyO7TLdoIvg |
-| `sardines` | Johan Mouchet | https://unsplash.com/photos/sxK4YtmLfHI |
+| `grill` | Clint Bustrillos | https://unsplash.com/photos/3_M4NxDo89A |
 
 ## Fonts
 
 Both are under the SIL Open Font License 1.1 and are installed through Fontsource.
 
-- [Josefin Sans](https://fontsource.org/fonts/josefin-sans)
-- [Figtree](https://fontsource.org/fonts/figtree)
-
-## Drawings
-
-The roofline and its geometric motifs were drawn for this project.
+- [Ysabeau](https://fontsource.org/fonts/ysabeau)
+- [Hanken Grotesk](https://fontsource.org/fonts/hanken-grotesk)

@@ -15,7 +15,8 @@ the running app, tests pass, this file is current and the code is merged.
 
 - [x] Restaurant name and fictional contact details
 - [x] Design tokens, fonts, buttons and form fields
-- [x] Complete home page on mobile and desktop
+- [ ] New opening approved by the owner
+- [ ] Rest of the home page: dishes, dining room, hours and contact
 - [x] Licensed photos recorded in `docs/credits.md`
 - [ ] Owner approval (blocks the screens of phases 3 and 4)
 
@@ -58,7 +59,10 @@ the running app, tests pass, this file is current and the code is merged.
   booked. Both 2-hour limits include the exact moment.
 - The private token travels in the `Authorization` header, never in an API URL,
   so it stays out of access logs.
-- The restaurant is called Vagar, Portuguese for taking your time. The page is
-  drawn as a house front: `Roofline`, `Teeth` and `Window` are the signature.
-- Fonts: Josefin Sans for titles, Figtree for text, both bundled with the site.
+- The restaurant is called Vagar, Portuguese for taking your time.
+- The first design, drawn as a house front, was rejected by the owner. The second is
+  cinematic: dark, one large photo at a time, thin type and slow movement.
+- The opening photo is drawn alive by a small WebGL shader. Without WebGL or with
+  reduced motion the still photo shows.
+- Fonts: Ysabeau for titles, Hanken Grotesk for text, both bundled with the site.
 - `/estilo` shows the shared buttons, fields and colours, only in development.

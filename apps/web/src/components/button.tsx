@@ -1,12 +1,12 @@
 /** One look for buttons and for links that act like buttons. */
 const base =
-  'inline-flex min-h-12 cursor-pointer items-center justify-center px-4 py-2.5 font-semibold whitespace-nowrap sm:px-6 transition-colors ' +
-  'disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-13 cursor-pointer items-center justify-center rounded-full px-7 font-medium whitespace-nowrap ' +
+  'transition-[background-color,color,transform] duration-200 ease-out active:scale-[0.97] ' +
+  'disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:active:scale-100'
 
 const variants = {
-  primary: 'bg-indigo text-lime hover:bg-indigo-deep',
-  accent: 'bg-ochre text-carob hover:bg-ochre-soft',
-  outline: 'border-2 border-current hover:bg-carob hover:text-lime',
+  primary: 'bg-ochre text-carob hover:bg-ochre-soft',
+  quiet: 'border border-lime/35 text-lime hover:border-lime hover:bg-lime hover:text-carob',
 }
 
 export const buttonStyle = (variant: keyof typeof variants = 'primary') =>

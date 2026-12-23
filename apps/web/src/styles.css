@@ -1,59 +1,69 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/josefin-sans/wght.css';
-@import '@fontsource-variable/figtree/wght.css';
+@import '@fontsource-variable/ysabeau/wght.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
 
-/* The palette comes from Algarve facades: whitewash, painted trim and carob wood. */
+/* One light in a dark room: carob black, whitewash, and ochre only where to act. */
 @theme {
-  --color-lime: #f7f8f5;
-  --color-lime-shade: #e4e8df;
+  --color-night: #050403;
   --color-carob: #2b1b17;
-  --color-carob-soft: #5c4a44;
-  --color-indigo: #1f4e8c;
-  --color-indigo-deep: #163a6a;
+  --color-carob-soft: #75615a;
+  --color-lime: #f7f8f5;
+  --color-lime-dim: #bdb8b0;
   --color-ochre: #d9982b;
-  --color-ochre-soft: #ecc477;
-  --color-fig: #5e7f4e;
-  --color-danger: #a3281f;
+  --color-ochre-soft: #ebb55a;
+  --color-danger: #f08a7a;
 
-  --font-display: 'Josefin Sans Variable', sans-serif;
-  --font-sans: 'Figtree Variable', sans-serif;
+  --font-display: 'Ysabeau Variable', sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', sans-serif;
 
-  --text-hero: clamp(4rem, 9vw, 8rem);
+  --text-hero: clamp(3.75rem, 9vw, 10.5rem);
   --text-hero--line-height: 0.86;
-  --text-title: clamp(2.5rem, 5.5vw, 4.75rem);
-  --text-title--line-height: 1.02;
-  --text-dish: clamp(1.5rem, 2.2vw, 2rem);
-  --text-dish--line-height: 1.1;
+  --text-hero-upright: clamp(3.75rem, 15.5vw, 10rem);
+  --text-hero-upright--line-height: 0.86;
+  --text-title: clamp(2.5rem, 5vw, 4.5rem);
+  --text-title--line-height: 1;
 
-  --animate-paint: paint 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-surface: surface 1.5s var(--ease-calm) both;
+  --animate-appear: appear 1.2s ease-out both;
 
-  @keyframes paint {
+  /* Words come up slowly, as if the room got used to the dark. */
+  @keyframes surface {
     from {
       opacity: 0;
-      transform: scale(0.4) rotate(-45deg);
+      filter: blur(10px);
+      transform: translateY(0.18em);
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
     }
   }
 }
 
 @layer base {
   html {
-    scroll-padding-top: 5.5rem;
+    background: var(--color-night);
+    color-scheme: dark;
+    scrollbar-color: var(--color-carob-soft) var(--color-night);
   }
 
   body {
-    background: var(--color-lime);
-    color: var(--color-carob);
+    color: var(--color-lime);
     font-family: var(--font-sans);
     font-size: 1.0625rem;
     line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-weight: 260;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
 
@@ -61,22 +71,24 @@
     text-wrap: pretty;
   }
 
-  :focus-visible {
-    outline: 3px solid var(--focus, var(--color-indigo));
-    outline-offset: 3px;
+  ::selection {
+    background: var(--color-ochre);
+    color: var(--color-carob);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
+  :focus-visible {
+    outline: 2px solid var(--color-ochre);
+    outline-offset: 4px;
   }
 }
 
-/* Page width and side margins, shared by every section. */
+/* Upright screens get their own composition of the opening photo. */
+@custom-variant upright (@media (max-aspect-ratio: 1/1));
+
+/* Side margins, shared by every section. */
 @utility wrap {
   margin-inline: auto;
   width: 100%;
-  max-width: 84rem;
-  padding-inline: clamp(1.25rem, 4vw, 4rem);
+  max-width: 130rem;
+  padding-inline: clamp(1.25rem, 4.4vw, 5rem);
 }

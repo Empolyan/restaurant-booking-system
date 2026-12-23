@@ -16,14 +16,14 @@ interface Props extends TextFieldProps {
 export function TextField({ label, hint, error, ...props }: Props) {
   return (
     <AriaTextField {...props} isInvalid={error !== undefined} className="flex flex-col gap-1.5">
-      <Label className="font-semibold">{label}</Label>
-      <Input className="min-h-12 border-2 border-carob-soft bg-white px-3 py-2 data-invalid:border-danger" />
+      <Label className="font-medium">{label}</Label>
+      <Input className="min-h-13 rounded-lg border border-lime/35 bg-lime/5 px-4 transition-colors hover:border-lime/70 data-invalid:border-danger" />
       {hint && (
-        <Text slot="description" className="text-carob-soft">
+        <Text slot="description" className="text-lime-dim">
           {hint}
         </Text>
       )}
-      <FieldError className="font-semibold text-danger">{error}</FieldError>
+      <FieldError className="font-medium text-danger">{error}</FieldError>
     </AriaTextField>
   )
 }

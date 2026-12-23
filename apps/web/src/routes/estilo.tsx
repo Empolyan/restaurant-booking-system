@@ -12,12 +12,12 @@ export const Route = createFileRoute('/estilo')({
   component: Style,
 })
 
-const colours = ['bg-lime', 'bg-carob', 'bg-indigo', 'bg-ochre', 'bg-fig', 'bg-danger']
+const colours = ['bg-lime', 'bg-lime-dim', 'bg-ochre', 'bg-carob-soft', 'bg-carob', 'bg-danger']
 
 function Style() {
   const { t } = useLingui()
   return (
-    <section className="wrap flex flex-col gap-12 py-16">
+    <section className="wrap flex flex-col gap-12 pt-40 pb-16">
       <h1 className="text-title">
         <Trans>Building blocks</Trans>
       </h1>
@@ -25,10 +25,10 @@ function Style() {
         <Button className={buttonStyle()}>
           <Trans>Book a table</Trans>
         </Button>
-        <Button className={buttonStyle('accent')}>
+        <Button className={buttonStyle('quiet')}>
           <Trans>Book a table</Trans>
         </Button>
-        <Button className={buttonStyle('outline')}>
+        <Button className={buttonStyle('quiet')}>
           <Trans>Try again</Trans>
         </Button>
         <Button className={buttonStyle()} isDisabled>
