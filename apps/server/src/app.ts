@@ -1,6 +1,11 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
 import { sql } from 'drizzle-orm'
+import { bodyLimit } from 'hono/body-limit'
+import { HTTPException } from 'hono/http-exception'
+import { addBookingRoutes } from './booking/routes.ts'
+import { config } from './config.ts'
 import type { Database } from './db/client.ts'
+import { ApiError } from './errors.ts'
 
 const Health = z
   .object({ status: z.enum(['ok', 'unavailable']) })
@@ -24,15 +29,35 @@ export const openApiInfo = {
   info: { title: 'Restaurant booking API', version: '0.1.0' },
 }
 
-export function createApp(db: Database) {
-  const app = new OpenAPIHono().basePath('/api')
+/** Tests pass their own clock. */
+export function createApp(db: Database, now = () => Temporal.Now.instant()) {
+  const app = new OpenAPIHono({
+    defaultHook: (result) => {
+      if (result.success) return
+      // Only the field and the rule: Zod's messages can repeat what was sent.
+      const issues = result.error.issues.map(({ path, code }) => ({ path: path.join('.'), code }))
+      throw new ApiError('validation_error', { issues })
+    },
+  }).basePath('/api')
 
-  app.onError((_error, c) => {
-    // Error details can contain personal data, so they are not logged.
-    console.error('Unhandled error')
-    return c.json({ error: 'internal_error' }, 500)
+  app.onError((error, c) => {
+    const { status, body } = toApiError(error)
+    return c.json(body, status)
   })
   app.notFound((c) => c.json({ error: 'not_found' }, 404))
+
+  app.use(async (c, next) => {
+    await next()
+    c.header('Cache-Control', 'no-store')
+  })
+  app.use(
+    bodyLimit({
+      maxSize: config.maxBodyBytes,
+      onError: () => {
+        throw new ApiError('body_too_large')
+      },
+    }),
+  )
 
   app.openapi(healthRoute, async (c) => {
     try {
@@ -42,7 +67,18 @@ export function createApp(db: Database) {
       return c.json({ status: 'unavailable' as const }, 503)
     }
   })
+  addBookingRoutes(app, db, now)
 
   app.doc31('/openapi.json', openApiInfo)
   return app
+}
+
+function toApiError(error: Error) {
+  if (error instanceof ApiError) return error
+  if (error instanceof HTTPException) {
+    return new ApiError(error.status === 415 ? 'unsupported_media_type' : 'invalid_request')
+  }
+  // Error details can contain personal data, so they are not logged.
+  console.error('Unhandled error')
+  return new ApiError('internal_error')
 }

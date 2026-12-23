@@ -1,0 +1,198 @@
+import { createRoute, type OpenAPIHono, type z } from '@hono/zod-openapi'
+import type { Context } from 'hono'
+import { config } from '../config.ts'
+import type { Database } from '../db/client.ts'
+import type { Booking as BookingRow } from '../db/schema.ts'
+import { ApiError } from '../errors.ts'
+import { findAvailability } from './availability.ts'
+import {
+  canChange,
+  cancelBooking,
+  changeBooking,
+  changeDeadline,
+  createBooking,
+  getBooking,
+} from './bookings.ts'
+import {
+  ApiErrorBody,
+  Availability,
+  AvailabilityQuery,
+  Booking,
+  BookingChange,
+  Config,
+  CreatedBooking,
+  NewBooking,
+} from './schemas.ts'
+import { bookingWindow, localParts } from './slots.ts'
+
+const json = <T extends z.ZodType>(schema: T, description: string) => ({
+  description,
+  content: { 'application/json': { schema } },
+})
+const failure = (description: string) => json(ApiErrorBody, description)
+
+const bodyFailures = {
+  400: failure('`invalid_request`: not valid JSON'),
+  413: failure('`body_too_large`'),
+  415: failure('`unsupported_media_type`'),
+  422: failure('`validation_error`, `invalid_time`, `closed`, `too_late` or `too_far_ahead`'),
+}
+const security = [{ manageToken: [] }]
+const unknownToken = failure('`booking_not_found`: missing or unknown token')
+
+const configRoute = createRoute({
+  method: 'get',
+  path: '/config',
+  summary: 'Get the opening hours and booking rules',
+  responses: { 200: json(Config, 'The rules') },
+})
+
+const availabilityRoute = createRoute({
+  method: 'get',
+  path: '/availability',
+  summary: 'List the free start times of a day',
+  request: { query: AvailabilityQuery },
+  responses: {
+    200: json(Availability, 'Free times'),
+    422: failure('`validation_error`'),
+  },
+})
+
+const createBookingRoute = createRoute({
+  method: 'post',
+  path: '/bookings',
+  summary: 'Book a table',
+  request: { body: { ...json(NewBooking, 'The booking'), required: true } },
+  responses: {
+    201: json(CreatedBooking, 'Booked'),
+    409: failure('`slot_unavailable`, with suggestions'),
+    ...bodyFailures,
+  },
+})
+
+const getBookingRoute = createRoute({
+  method: 'get',
+  path: '/bookings/manage',
+  summary: 'Get a booking by its private token',
+  security,
+  responses: { 200: json(Booking, 'The booking'), 404: unknownToken },
+})
+
+const changeBookingRoute = createRoute({
+  method: 'patch',
+  path: '/bookings/manage',
+  summary: 'Change a booking, completely or not at all',
+  security,
+  request: { body: { ...json(BookingChange, 'The changes'), required: true } },
+  responses: {
+    200: json(Booking, 'The changed booking'),
+    404: unknownToken,
+    409: failure(
+      '`slot_unavailable` with suggestions, `booking_not_active` or `change_deadline_passed`',
+    ),
+    ...bodyFailures,
+  },
+})
+
+const cancelBookingRoute = createRoute({
+  method: 'post',
+  path: '/bookings/manage/cancel',
+  summary: 'Cancel a booking',
+  security,
+  responses: {
+    200: json(Booking, 'The cancelled booking'),
+    404: unknownToken,
+    409: failure('`booking_not_active` or `change_deadline_passed`'),
+  },
+})
+
+export function addBookingRoutes(app: OpenAPIHono, db: Database, now: () => Temporal.Instant) {
+  app.openAPIRegistry.registerComponent('securitySchemes', 'manageToken', {
+    type: 'http',
+    scheme: 'bearer',
+    description: 'The `manageToken` from creating the booking',
+  })
+
+  app.openapi(configRoute, (c) => {
+    const { firstDate, lastDate } = bookingWindow(now())
+    const { timezone, partySize, closedWeekdays, services, slotMinutes, durations } = config
+    const { minNoticeHours, maxDaysAhead, changeNoticeHours, maxLength } = config
+    return c.json(
+      {
+        timezone,
+        partySize,
+        closedWeekdays,
+        services,
+        slotMinutes,
+        durations,
+        bookingWindow: {
+          minNoticeHours,
+          maxDaysAhead,
+          firstDate: firstDate.toString(),
+          lastDate: lastDate.toString(),
+        },
+        changeNoticeHours,
+        maxLength,
+      },
+      200,
+    )
+  })
+
+  app.openapi(availabilityRoute, async (c) => {
+    const { date, partySize } = c.req.valid('query')
+    const { slots, reason } = await findAvailability(db, date, partySize, now())
+    return c.json(
+      {
+        date,
+        partySize,
+        slots: slots.map(({ time, startsAt }) => ({ time, startsAt: startsAt.toString() })),
+        reason,
+      },
+      200,
+    )
+  })
+
+  app.openapi(createBookingRoute, async (c) => {
+    const { booking, token } = await createBooking(db, c.req.valid('json'), now())
+    return c.json({ booking: view(booking, now()), manageToken: token }, 201)
+  })
+
+  app.openapi(getBookingRoute, async (c) =>
+    c.json(view(await getBooking(db, bearerToken(c)), now()), 200),
+  )
+
+  app.openapi(changeBookingRoute, async (c) => {
+    const booking = await changeBooking(db, bearerToken(c), c.req.valid('json'), now())
+    return c.json(view(booking, now()), 200)
+  })
+
+  app.openapi(cancelBookingRoute, async (c) =>
+    c.json(view(await cancelBooking(db, bearerToken(c), now()), now()), 200),
+  )
+}
+
+function bearerToken(c: Context) {
+  const token = c.req.header('Authorization')?.match(/^Bearer +(\S+)$/i)?.[1]
+  if (!token) throw new ApiError('booking_not_found')
+  return token
+}
+
+/** What the customer sees: no table, token hash or internal id. */
+function view(booking: BookingRow, now: Temporal.Instant): z.infer<typeof Booking> {
+  const { code, status, startsAt, endsAt, partySize, name, email, phone, notes, locale } = booking
+  return {
+    code,
+    status,
+    ...localParts(startsAt),
+    startsAt: startsAt.toString(),
+    endsAt: endsAt.toString(),
+    partySize,
+    name,
+    email,
+    phone,
+    notes,
+    locale,
+    canChange: canChange(booking, now),
+    changeDeadline: changeDeadline(booking).toString(),
+  }
+}

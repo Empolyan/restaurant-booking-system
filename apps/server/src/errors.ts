@@ -1,0 +1,32 @@
+/** Every error code of the API, with its HTTP status. Clients translate by code. */
+const errors = {
+  invalid_request: [400, 'The request could not be read.'],
+  not_found: [404, 'There is nothing at this address.'],
+  booking_not_found: [404, 'No booking matches this link.'],
+  slot_unavailable: [409, 'No table is free at this time.'],
+  booking_not_active: [409, 'The booking is no longer open to changes.'],
+  change_deadline_passed: [409, 'It is too late to change or cancel this booking.'],
+  body_too_large: [413, 'The request is too large.'],
+  unsupported_media_type: [415, 'Send the request as application/json.'],
+  validation_error: [422, 'Some fields are missing or invalid.'],
+  invalid_time: [422, 'Bookings for this party cannot start at this time.'],
+  closed: [422, 'The restaurant is closed on this day.'],
+  too_late: [422, 'This time has passed or is too soon to book.'],
+  too_far_ahead: [422, 'This date is too far ahead to book.'],
+  internal_error: [500, 'Something went wrong.'],
+} as const
+
+export type ErrorCode = keyof typeof errors
+export const errorCodes = Object.keys(errors) as [ErrorCode, ...ErrorCode[]]
+
+export class ApiError extends Error {
+  readonly status
+  readonly body
+
+  constructor(code: ErrorCode, details: object = {}) {
+    const [status, message] = errors[code]
+    super(message)
+    this.status = status
+    this.body = { error: code, message, ...details }
+  }
+}

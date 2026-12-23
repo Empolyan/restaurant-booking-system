@@ -49,6 +49,354 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the opening hours and booking rules */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The rules */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Config"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the free start times of a day */
+        get: {
+            parameters: {
+                query: {
+                    date: string;
+                    partySize: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Free times */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Availability"];
+                    };
+                };
+                /** @description `validation_error` */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book a table */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description The booking */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NewBooking"];
+                };
+            };
+            responses: {
+                /** @description Booked */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreatedBooking"];
+                    };
+                };
+                /** @description `invalid_request`: not valid JSON */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `slot_unavailable`, with suggestions */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `body_too_large` */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `unsupported_media_type` */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `validation_error`, `invalid_time`, `closed`, `too_late` or `too_far_ahead` */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/manage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a booking by its private token */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The booking */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Booking"];
+                    };
+                };
+                /** @description `booking_not_found`: missing or unknown token */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a booking, completely or not at all */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description The changes */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BookingChange"];
+                };
+            };
+            responses: {
+                /** @description The changed booking */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Booking"];
+                    };
+                };
+                /** @description `invalid_request`: not valid JSON */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `booking_not_found`: missing or unknown token */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `slot_unavailable` with suggestions, `booking_not_active` or `change_deadline_passed` */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `body_too_large` */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `unsupported_media_type` */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `validation_error`, `invalid_time`, `closed`, `too_late` or `too_far_ahead` */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/bookings/manage/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a booking */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The cancelled booking */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Booking"];
+                    };
+                };
+                /** @description `booking_not_found`: missing or unknown token */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `booking_not_active` or `change_deadline_passed` */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -56,6 +404,194 @@ export interface components {
         Health: {
             /** @enum {string} */
             status: "ok" | "unavailable";
+        };
+        Config: {
+            /** @example Europe/Lisbon */
+            timezone: string;
+            partySize: {
+                min: number;
+                max: number;
+            };
+            /** @description ISO weekdays: 1 is Monday, 7 is Sunday */
+            closedWeekdays: number[];
+            services: {
+                /** @enum {string} */
+                name: "lunch" | "dinner";
+                /**
+                 * @description Local time in the restaurant
+                 * @example 19:30
+                 */
+                opens: string;
+                /**
+                 * @description Local time in the restaurant
+                 * @example 19:30
+                 */
+                closes: string;
+            }[];
+            slotMinutes: number;
+            /** @description The first entry that covers the party applies */
+            durations: {
+                maxPartySize: number;
+                minutes: number;
+            }[];
+            bookingWindow: {
+                minNoticeHours: number;
+                maxDaysAhead: number;
+                /**
+                 * Format: date
+                 * @description Today in the restaurant
+                 * @example 2027-03-10
+                 */
+                firstDate: string;
+                /**
+                 * Format: date
+                 * @description Last bookable date
+                 * @example 2027-03-10
+                 */
+                lastDate: string;
+            };
+            changeNoticeHours: number;
+            maxLength: {
+                name: number;
+                email: number;
+                notes: number;
+            };
+        };
+        Availability: {
+            /**
+             * Format: date
+             * @example 2027-03-10
+             */
+            date: string;
+            /** @example 2 */
+            partySize: number;
+            slots: components["schemas"]["Slot"][];
+            /**
+             * @description Why there are no slots. Only present when `slots` is empty.
+             * @enum {string}
+             */
+            reason?: "closed" | "too_late" | "too_far_ahead" | "fully_booked";
+        };
+        Slot: {
+            /**
+             * @description Local time in the restaurant
+             * @example 19:30
+             */
+            time: string;
+            /**
+             * Format: date-time
+             * @example 2027-03-10T19:30:00Z
+             */
+            startsAt: string;
+        };
+        Error: {
+            /**
+             * @description Stable code. Translate by this.
+             * @enum {string}
+             */
+            error: "invalid_request" | "not_found" | "booking_not_found" | "slot_unavailable" | "booking_not_active" | "change_deadline_passed" | "body_too_large" | "unsupported_media_type" | "validation_error" | "invalid_time" | "closed" | "too_late" | "too_far_ahead" | "internal_error";
+            /** @description English text for developers */
+            message?: string;
+            /** @description The invalid fields, with `validation_error` */
+            issues?: {
+                path: string;
+                code: string;
+            }[];
+            /** @description Nearest free times that day, with `slot_unavailable` */
+            suggestions?: components["schemas"]["Slot"][];
+        };
+        CreatedBooking: {
+            booking: components["schemas"]["Booking"];
+            /** @description Secret for the private link. Returned only here and never again. */
+            manageToken: string;
+        };
+        Booking: {
+            /**
+             * @description For people to refer to the booking. It gives no access.
+             * @example K7PM4XRT
+             */
+            code: string;
+            /** @enum {string} */
+            status: "confirmed" | "seated" | "completed" | "cancelled" | "no_show";
+            /**
+             * Format: date
+             * @example 2027-03-10
+             */
+            date: string;
+            /**
+             * @description Local time in the restaurant
+             * @example 19:30
+             */
+            time: string;
+            /**
+             * Format: date-time
+             * @example 2027-03-10T19:30:00Z
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @example 2027-03-10T19:30:00Z
+             */
+            endsAt: string;
+            /** @example 2 */
+            partySize: number;
+            name: string;
+            email: string;
+            phone: string;
+            notes: string | null;
+            /** @enum {string} */
+            locale: "pt" | "en";
+            /** @description Whether it can be changed or cancelled now */
+            canChange: boolean;
+            /**
+             * Format: date-time
+             * @description Last moment to change or cancel
+             * @example 2027-03-10T19:30:00Z
+             */
+            changeDeadline: string;
+        };
+        NewBooking: {
+            /**
+             * Format: date
+             * @example 2027-03-10
+             */
+            date: string;
+            /**
+             * @description Local time in the restaurant
+             * @example 19:30
+             */
+            time: string;
+            /** @example 2 */
+            partySize: number;
+            name: string;
+            /** Format: email */
+            email: string;
+            /** @example +351 900 000 000 */
+            phone: string;
+            notes?: string | null;
+            /** @enum {string} */
+            locale: "pt" | "en";
+        };
+        /** @description At least one field. Missing fields stay as they are. */
+        BookingChange: {
+            /**
+             * Format: date
+             * @example 2027-03-10
+             */
+            date?: string;
+            /**
+             * @description Local time in the restaurant
+             * @example 19:30
+             */
+            time?: string;
+            /** @example 2 */
+            partySize?: number;
+            name?: string;
+            /** Format: email */
+            email?: string;
+            /** @example +351 900 000 000 */
+            phone?: string;
+            notes?: string | null;
         };
     };
     responses: never;
