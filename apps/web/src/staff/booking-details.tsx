@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro'
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from 'react-aria-components'
 import { intlLocale } from '../i18n'
 import type { Booking, Status } from './api'
@@ -8,6 +8,7 @@ import type { Shown } from './day-screen'
 import { Icon } from './icon'
 import { PanelLink } from './navigation'
 import { PanelFrame } from './panel'
+import { lastPress } from './press-guard'
 import { situationOf } from './service'
 import { useStatusChange } from './status-change'
 import { actionStyle } from './style'
@@ -180,6 +181,12 @@ function NextSteps({ booking, now }: { booking: Booking; now: number }) {
     if (status === 'seated') return now !== -Infinity
     return status !== 'no_show' || now >= start
   })
+
+  // The next steps come with the answer of the API, in the place of the one that was pressed.
+  const holdPress = useRef<() => void>(undefined)
+  const shown = `${asked} ${possible.join(' ')}`
+  useEffect(() => holdPress.current?.(), [shown])
+
   if (possible.length === 0) return null
 
   const isActive = current === 'confirmed' || current === 'seated'
@@ -196,6 +203,7 @@ function NextSteps({ booking, now }: { booking: Booking; now: number }) {
 
   function choose(status: Status) {
     if (change.isPending) return
+    holdPress.current = lastPress()
     if (isFinal(status) && asked !== status) return setAsked(status)
     goBack()
     change.mutate({ booking, status })

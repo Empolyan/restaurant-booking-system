@@ -44,6 +44,10 @@ msgid "{count, plural, one {# booking} other {# bookings}}"
 msgstr "{count, plural, one {# booking} other {# bookings}}"
 
 #: src/staff/words.ts
+msgid "{count, plural, one {# party} other {# parties}}"
+msgstr "{count, plural, one {# party} other {# parties}}"
+
+#: src/staff/words.ts
 msgid "{count, plural, one {# person} other {# people}}"
 msgstr "{count, plural, one {# person} other {# people}}"
 
@@ -239,6 +243,7 @@ msgid "Every table is taken at this time."
 msgstr "Every table is taken at this time."
 
 #: src/staff/booking-details.tsx
+#: src/staff/booking-form.tsx
 msgid "Expect again"
 msgstr "Expect again"
 
@@ -435,6 +440,10 @@ msgstr "Now"
 msgid "Or with a team account"
 msgstr "Or with a team account"
 
+#: src/staff/status-change.ts
+msgid "Others have this table by now, so there is no way back."
+msgstr "Others have this table by now, so there is no way back."
+
 #: src/staff/sign-in.tsx
 msgid "Password"
 msgstr "Password"
@@ -474,6 +483,10 @@ msgid "Room"
 msgstr "Room"
 
 #: src/staff/booking-form.tsx
+msgid "Save as a new one"
+msgstr "Save as a new one"
+
+#: src/staff/booking-form.tsx
 msgid "Save booking"
 msgstr "Save booking"
 
@@ -502,9 +515,21 @@ msgstr "Sign out"
 msgid "Some fields are not filled in correctly."
 msgstr "Some fields are not filled in correctly."
 
+#: src/staff/booking-form.tsx
+msgid "Someone cancelled this booking meanwhile."
+msgstr "Someone cancelled this booking meanwhile."
+
 #: src/staff/failure-text.ts
 msgid "Someone else has updated this booking. What you see now is up to date."
 msgstr "Someone else has updated this booking. What you see now is up to date."
+
+#: src/staff/booking-form.tsx
+msgid "Someone noted meanwhile that these guests did not come."
+msgstr "Someone noted meanwhile that these guests did not come."
+
+#: src/staff/booking-form.tsx
+msgid "Someone noted meanwhile that these guests have left."
+msgstr "Someone noted meanwhile that these guests have left."
 
 #: src/staff/failure-text.ts
 msgid "Something went wrong. Try again."
@@ -582,6 +607,10 @@ msgstr "The email or the password is not right."
 msgid "The restaurant is closed on this day."
 msgstr "The restaurant is closed on this day."
 
+#: src/staff/failure-text.ts
+msgid "The system took too long to answer. See whether it worked before you try again."
+msgstr "The system took too long to answer. See whether it worked before you try again."
+
 #: src/staff/booking-details.tsx
 msgid "The time of this booking is over, so this cannot be undone."
 msgstr "The time of this booking is over, so this cannot be undone."
@@ -589,6 +618,10 @@ msgstr "The time of this booking is over, so this cannot be undone."
 #: src/staff/booking-form.tsx
 msgid "There are no more times on this day."
 msgstr "There are no more times on this day."
+
+#: src/staff/booking-form.tsx
+msgid "This booking has moved to another day meanwhile. Saving brings it back to the day and time you see here."
+msgstr "This booking has moved to another day meanwhile. Saving brings it back to the day and time you see here."
 
 #: src/staff/failure-text.ts
 msgid "This booking is closed and cannot be changed."

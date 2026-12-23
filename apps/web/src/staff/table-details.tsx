@@ -8,7 +8,7 @@ import { shortestStay, startTimes, tableState } from './service'
 import { minutesOf, timeOf } from './time'
 import { useWords } from './words'
 
-/** A table that nobody has at the moment, and when it can be booked. */
+/** A table without a single party to show, and when it can be booked. */
 export function TableDetails({ table, shown }: { table: Table; shown: Shown }) {
   const words = useWords()
   const { momento } = dashboardRoute.useSearch()
@@ -23,6 +23,7 @@ export function TableDetails({ table, shown }: { table: Table; shown: Shown }) {
     <PanelFrame title={<Trans>Table {table.id}</Trans>}>
       <p className="text-lg tabular-nums">
         {words.seats(table.seats)}
+        {'others' in state && state.others.length > 0 && `, ${words.parties(state.others.length + 1)}`}
         {state.kind === 'free' && (at !== undefined || Number.isFinite(now)) && (
           <>
             {', '}

@@ -2,10 +2,9 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { Button } from 'react-aria-components'
-import { api } from '../api/client'
 import type { components } from '../api/schema'
 import { TextField } from '../components/text-field'
-import { read } from './api'
+import { api, read, sendNow } from './api'
 import { useFailureText } from './failure-text'
 import { actionStyle } from './style'
 
@@ -21,6 +20,7 @@ export function SignIn({ lastRole }: { lastRole?: Role }) {
   const queryClient = useQueryClient()
   const failureText = useFailureText()
   const signIn = useMutation({
+    ...sendNow,
     mutationFn: (credentials?: { email: string; password: string }) =>
       credentials
         ? read(api.POST('/api/auth/sign-in/email', { body: credentials }))

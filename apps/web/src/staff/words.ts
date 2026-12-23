@@ -21,6 +21,7 @@ export function useWords() {
     takenNow: (count: number) =>
       t`${plural(count, { one: '# table taken now', other: '# tables taken now' })}`,
     people: (count: number) => t`${plural(count, { one: '# person', other: '# people' })}`,
+    parties: (count: number) => t`${plural(count, { one: '# party', other: '# parties' })}`,
     seats: (count: number) => t`${plural(count, { one: '# seat', other: '# seats' })}`,
     service: (name: Service['name']) => (name === 'lunch' ? t`Lunch` : t`Dinner`),
 

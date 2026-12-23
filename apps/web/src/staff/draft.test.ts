@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { Booking } from './api'
-import { changesTo, contactProblems, draftOf, emptyDraft, newBooking, tableFor } from './draft'
+import {
+  changesTo,
+  contactProblems,
+  draftOf,
+  emptyDraft,
+  newBooking,
+  tableFor,
+  withContactOf,
+} from './draft'
 import { minutesOf } from './time'
 
 const booking = {
@@ -46,6 +54,13 @@ describe('changesTo', () => {
       tableId: 2,
       phone: null,
       notes: 'Aniversário',
+    })
+  })
+
+  it('leaves out a contact that is hidden, even when it became so meanwhile', () => {
+    const draft = { ...opened, name: 'Outra Pessoa', phone: '', partySize: 4 }
+    expect(changesTo(opened, withContactOf(draft, opened), booking.start, undefined)).toEqual({
+      partySize: 4,
     })
   })
 })

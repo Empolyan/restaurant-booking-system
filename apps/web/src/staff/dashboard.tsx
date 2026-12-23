@@ -21,7 +21,8 @@ export function Dashboard() {
   if (entered) {
     return (
       <>
-        <DayScreen />
+        {/* Another role starts anew, so that no open form shows what the team wrote. */}
+        <DayScreen key={entered} />
         <SignInAgain isOpen={session.data === null} lastRole={entered} />
       </>
     )

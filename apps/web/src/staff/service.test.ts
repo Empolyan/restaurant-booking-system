@@ -64,6 +64,16 @@ describe('tableState', () => {
     expect(stateOf(dayWith(seated, booking('confirmed', '20:30', '22:00')), '20:40')).toEqual({
       kind: 'over',
       booking: seated,
+      others: [],
+    })
+  })
+
+  it('shows both parties when a second one already sits there', () => {
+    const [first, second] = [booking('seated', '19:00', '20:30'), booking('seated', '20:30', '22:00')]
+    expect(stateOf(dayWith(first, second), '20:40')).toEqual({
+      kind: 'over',
+      booking: first,
+      others: [second],
     })
   })
 

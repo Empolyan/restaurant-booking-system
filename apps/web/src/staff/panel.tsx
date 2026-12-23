@@ -1,7 +1,8 @@
 import { Trans, useLingui } from '@lingui/react/macro'
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from 'react-aria-components'
 import type { Rules } from '../lib/restaurant'
+import type { Booking } from './api'
 import type { Shown } from './day-screen'
 import { BookingDetails } from './booking-details'
 import { BookingForm } from './booking-form'
@@ -35,27 +36,29 @@ export function Panel({ date, rules, shown }: PanelProps) {
       onKeyDown={(event) => {
         if (event.key === 'Escape' && !event.defaultPrevented) close()
       }}
-      className="z-30 overflow-y-auto overscroll-contain bg-night has-[form]:scroll-pb-44 outline-none max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:w-full max-xl:px-5 max-xl:pt-4 sm:max-xl:w-[27rem] sm:max-xl:border-l sm:max-xl:border-lime/20 sm:max-xl:px-7 sm:max-xl:pt-6 xl:sticky xl:top-6 xl:col-start-2 xl:row-start-1 xl:-mx-3 xl:max-h-[calc(100dvh-9.5rem)] xl:self-start xl:px-3"
+      className="z-30 overflow-y-auto overscroll-contain bg-night [@media(min-height:28rem)]:has-[form]:scroll-pb-56 outline-none max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:w-full max-xl:px-5 max-xl:pt-4 sm:max-xl:w-[27rem] sm:max-xl:border-l sm:max-xl:border-lime/20 sm:max-xl:px-7 sm:max-xl:pt-6 xl:sticky xl:top-6 xl:col-start-2 xl:row-start-1 xl:-mx-3 xl:max-h-[calc(100dvh-9.5rem)] xl:self-start xl:px-3"
     >
       {form === 'nova' && rules && <BookingForm date={date} rules={rules} />}
-      {form !== 'nova' && shown && <Content shown={shown} />}
+      {form === 'mudar' && <ChangeForm key={reserva} rules={rules} shown={shown} />}
+      {form === undefined && shown && <Content shown={shown} />}
     </aside>
   )
 }
 
+/** Once open, the form stays, even if a colleague cancels or moves its booking meanwhile. */
+function ChangeForm({ rules, shown }: Pick<PanelProps, 'rules' | 'shown'>) {
+  const { reserva } = dashboardRoute.useSearch()
+  const [opened, setOpened] = useState<Booking>()
+  const found = shown?.day.bookings.find(({ id }) => id === reserva)
+  if (!opened && found && isActive(found)) setOpened(found)
+
+  if (opened && rules) return <BookingForm date={opened.date} rules={rules} booking={opened} />
+  return shown && <Content shown={shown} />
+}
+
 function Content({ shown }: { shown: Shown }) {
-  const { reserva, mesa, form } = dashboardRoute.useSearch()
+  const { reserva, mesa } = dashboardRoute.useSearch()
   const booking = shown.day.bookings.find(({ id }) => id === reserva)
-  if (booking && form === 'mudar' && isActive(booking)) {
-    return (
-      <BookingForm
-        key={`change ${booking.id}`}
-        date={booking.date}
-        rules={shown.rules}
-        booking={booking}
-      />
-    )
-  }
   if (booking) return <BookingDetails key={booking.id} booking={booking} shown={shown} />
 
   const table = reserva === undefined && shown.day.tables.find(({ id }) => id === mesa)
