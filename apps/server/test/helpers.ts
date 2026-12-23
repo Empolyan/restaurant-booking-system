@@ -20,6 +20,7 @@ export const customer = {
 export const authSettings = {
   origin: 'http://localhost:5273',
   secret: 'only-for-tests'.repeat(3),
+  cronSecret: 'only-for-the-reset-in-tests-0000',
   limitAttempts: false,
 }
 

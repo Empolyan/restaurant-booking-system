@@ -6,6 +6,7 @@ import { createAuth, type AuthSettings } from './auth/auth.ts'
 import { addAuthRoutes, requireStaff, type StaffEnv } from './auth/routes.ts'
 import { addBookingRoutes } from './booking/routes.ts'
 import { config } from './config.ts'
+import { addCronRoutes } from './cron.ts'
 import type { Database } from './db/client.ts'
 import { ApiError } from './errors.ts'
 import { addStaffRoutes } from './staff/routes.ts'
@@ -76,7 +77,7 @@ export function createApp(
   })
   addBookingRoutes(app, db, now)
 
-  const { origin } = authSettings
+  const { origin, cronSecret } = authSettings
   const auth = createAuth(db, authSettings)
   addAuthRoutes(app, auth, origin)
 
@@ -84,6 +85,8 @@ export function createApp(
   staffApp.use(requireStaff(auth, origin))
   addStaffRoutes(staffApp, db, now)
   app.route('/staff', staffApp)
+
+  addCronRoutes(app, db, cronSecret, now)
 
   app.doc31('/openapi.json', openApiInfo)
   return app
