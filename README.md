@@ -17,10 +17,13 @@ pnpm install
 cp .env.example .env
 pnpm db:up
 pnpm db:setup
+pnpm db:demo
 pnpm dev
 ```
 
-Then open http://localhost:5273.
+Then open http://localhost:5273. The staff dashboard is at `/painel`, with a demo
+button. For a staff account of your own, set the `STAFF_` values in `.env` and run
+`pnpm --filter server db:staff`.
 
 To run the tests:
 

@@ -24,13 +24,38 @@ export function bookingWindow(now: Temporal.Instant) {
   return { firstDate: today, lastDate: today.add({ days: config.maxDaysAhead }) }
 }
 
+/** What someone can book, apart from the opening hours. */
+export interface Limits {
+  now: Temporal.Instant
+  firstDate: Temporal.PlainDate
+  lastDate?: Temporal.PlainDate
+  earliestStart: Temporal.Instant
+}
+
+export const customerLimits = (now: Temporal.Instant): Limits => ({
+  ...bookingWindow(now),
+  now,
+  earliestStart: now.add({ hours: config.minNoticeHours }),
+})
+
+/**
+ * Staff also enter people at the door, so the slot that is running now counts.
+ * It is over the moment the next one starts, hence the extra nanosecond.
+ */
+export const staffLimits = (now: Temporal.Instant): Limits => ({
+  firstDate: bookingWindow(now).firstDate,
+  now,
+  earliestStart: now.subtract({ minutes: config.slotMinutes }).add({ nanoseconds: 1 }),
+})
+
+export const isClosed = (day: Temporal.PlainDate) => config.closedWeekdays.includes(day.dayOfWeek)
+
 /** Why no booking can be made on this date at all, whatever the time. */
-export function dateProblem(date: string, now: Temporal.Instant) {
+export function dateProblem(date: string, { firstDate, lastDate }: Limits) {
   const day = Temporal.PlainDate.from(date)
-  const { firstDate, lastDate } = bookingWindow(now)
   if (Temporal.PlainDate.compare(day, firstDate) < 0) return 'too_late'
-  if (Temporal.PlainDate.compare(day, lastDate) > 0) return 'too_far_ahead'
-  if (config.closedWeekdays.includes(day.dayOfWeek)) return 'closed'
+  if (lastDate && Temporal.PlainDate.compare(day, lastDate) > 0) return 'too_far_ahead'
+  if (isClosed(day)) return 'closed'
   return undefined
 }
 
@@ -57,7 +82,5 @@ export function slotsOn(date: string, partySize: number): Slot[] {
   })
 }
 
-export function hasEnoughNotice(slot: Slot, now: Temporal.Instant) {
-  const earliest = now.add({ hours: config.minNoticeHours })
-  return Temporal.Instant.compare(slot.startsAt, earliest) >= 0
-}
+export const startsInTime = (slot: Slot, { earliestStart }: Limits) =>
+  Temporal.Instant.compare(slot.startsAt, earliestStart) >= 0

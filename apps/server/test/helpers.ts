@@ -17,6 +17,18 @@ export const customer = {
   locale: 'pt',
 }
 
+export const authSettings = {
+  origin: 'http://localhost:5273',
+  secret: 'only-for-tests'.repeat(3),
+  limitAttempts: false,
+}
+
+export const staffAccount = {
+  name: 'Sofia Example',
+  email: 'staff@example.com',
+  password: 'only-for-tests',
+}
+
 /** Made by the browser of the visitor. */
 export const newToken = () => randomBytes(32).toString('base64url')
 
@@ -24,7 +36,7 @@ export const newToken = () => randomBytes(32).toString('base64url')
 export function setupApp() {
   const { db, close } = connect(inject('databaseUrl'))
   const clock = { now: instant(defaultNow) }
-  const app = createApp(db, () => clock.now)
+  const app = createApp(db, authSettings, () => clock.now)
 
   beforeEach(async () => {
     await db.delete(bookings)
@@ -35,8 +47,32 @@ export function setupApp() {
   return { db, app, clock, ...client(app) }
 }
 
+type App = ReturnType<typeof createApp>
+
+/** The session cookie as a browser would send it back. */
+export const cookieOf = (response: Response) =>
+  response.headers
+    .getSetCookie()
+    .map((cookie) => cookie.split(';')[0])
+    .join('; ')
+
+/** Signs in and returns calls that carry the session, as if from the site. */
+export async function signIn(app: App, role: 'staff' | 'demo') {
+  const { origin } = authSettings
+  const { email, password } = staffAccount
+  const response =
+    role === 'demo'
+      ? await app.request('/api/staff/demo', { method: 'POST', headers: { Origin: origin } })
+      : await app.request('/api/auth/sign-in/email', {
+          method: 'POST',
+          headers: { Origin: origin, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        })
+  return client(app, { Origin: origin, Cookie: cookieOf(response) }).call
+}
+
 /** Short calls to the API. They return the status next to the parsed body. */
-export function client(app: ReturnType<typeof createApp>) {
+export function client(app: App, extraHeaders = {}) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tests check the shape
   async function call(method: string, path: string, body?: unknown, token?: string): Promise<any> {
     const response = await app.request(`/api${path}`, {
@@ -44,6 +80,7 @@ export function client(app: ReturnType<typeof createApp>) {
       headers: {
         ...(body !== undefined && { 'Content-Type': 'application/json' }),
         ...(token !== undefined && { Authorization: `Bearer ${token}` }),
+        ...extraHeaders,
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     })

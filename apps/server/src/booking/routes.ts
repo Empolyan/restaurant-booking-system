@@ -4,6 +4,7 @@ import { config } from '../config.ts'
 import type { Database } from '../db/client.ts'
 import type { Booking as BookingRow } from '../db/schema.ts'
 import { ApiError } from '../errors.ts'
+import { failure, json, unreadableBody } from '../responses.ts'
 import { findAvailability } from './availability.ts'
 import {
   canChange,
@@ -14,7 +15,6 @@ import {
   getBooking,
 } from './bookings.ts'
 import {
-  ApiErrorBody,
   Availability,
   AvailabilityQuery,
   Booking,
@@ -22,18 +22,10 @@ import {
   Config,
   NewBooking,
 } from './schemas.ts'
-import { bookingWindow, localParts } from './slots.ts'
-
-const json = <T extends z.ZodType>(schema: T, description: string) => ({
-  description,
-  content: { 'application/json': { schema } },
-})
-const failure = (description: string) => json(ApiErrorBody, description)
+import { bookingWindow, customerLimits, localParts } from './slots.ts'
 
 const bodyFailures = {
-  400: failure('`invalid_request`: not valid JSON'),
-  413: failure('`body_too_large`'),
-  415: failure('`unsupported_media_type`'),
+  ...unreadableBody,
   422: failure('`validation_error`, `invalid_time`, `closed`, `too_late` or `too_far_ahead`'),
 }
 const security = [{ manageToken: [] }]
@@ -145,7 +137,13 @@ export function addBookingRoutes(app: OpenAPIHono, db: Database, now: () => Temp
   app.openapi(availabilityRoute, async (c) => {
     const { date, partySize } = c.req.valid('query')
     const own = c.req.header('Authorization') ? await getBooking(db, bearerToken(c)) : undefined
-    const { slots, reason } = await findAvailability(db, date, partySize, now(), own?.id)
+    const { slots, reason } = await findAvailability(
+      db,
+      date,
+      partySize,
+      customerLimits(now()),
+      own?.id,
+    )
     return c.json(
       {
         date,
@@ -193,8 +191,9 @@ function view(booking: BookingRow, now: Temporal.Instant): z.infer<typeof Bookin
     endsAt: endsAt.toString(),
     partySize,
     name,
-    email,
-    phone,
+    // Only staff can leave these out, and their bookings have no private link.
+    email: email ?? '',
+    phone: phone ?? '',
     notes,
     locale,
     canChange: canChange(booking, now),

@@ -10,6 +10,12 @@
         "type": "http",
         "scheme": "bearer",
         "description": "The `manageToken` that made the booking"
+      },
+      "staffSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "better-auth.session_token",
+        "description": "Set by signing in. With https, the name starts with `__Secure-`."
       }
     },
     "schemas": {
@@ -241,10 +247,17 @@
             "type": "string",
             "enum": [
               "invalid_request",
+              "not_signed_in",
+              "wrong_credentials",
+              "invalid_origin",
+              "contact_hidden",
               "not_found",
               "booking_not_found",
               "slot_unavailable",
+              "table_taken",
+              "table_too_small",
               "booking_not_active",
+              "status_not_allowed",
               "change_deadline_passed",
               "body_too_large",
               "unsupported_media_type",
@@ -253,7 +266,9 @@
               "closed",
               "too_late",
               "too_far_ahead",
-              "internal_error"
+              "too_many_requests",
+              "internal_error",
+              "demo_unavailable"
             ],
             "description": "Stable code. Translate by this."
           },
@@ -499,6 +514,466 @@
         },
         "additionalProperties": false,
         "description": "At least one field. Missing fields stay as they are."
+      },
+      "StaffMember": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "demo"
+            ],
+            "description": "`demo` sees the contacts of real visitors masked"
+          }
+        },
+        "required": [
+          "name",
+          "role"
+        ]
+      },
+      "Credentials": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "Session": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "user": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "staff",
+                  "demo"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "email",
+              "role"
+            ]
+          },
+          "session": {
+            "type": "object",
+            "properties": {
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "expiresAt"
+            ]
+          }
+        },
+        "required": [
+          "user",
+          "session"
+        ]
+      },
+      "Day": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-03-10"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "enum": [
+                    "lunch",
+                    "dinner"
+                  ]
+                },
+                "opens": {
+                  "type": "string",
+                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                  "example": "19:30",
+                  "description": "Local time in the restaurant"
+                },
+                "closes": {
+                  "type": "string",
+                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                  "example": "19:30",
+                  "description": "Local time in the restaurant"
+                }
+              },
+              "required": [
+                "name",
+                "opens",
+                "closes"
+              ]
+            },
+            "description": "The opening hours of this day. Empty when closed."
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "seats": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "seats"
+              ]
+            }
+          },
+          "bookings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffBooking"
+            },
+            "description": "All bookings that start on this day, in order of time and table"
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "bookings": {
+                "type": "integer"
+              },
+              "guests": {
+                "type": "integer"
+              },
+              "tables": {
+                "type": "integer",
+                "description": "Tables with at least one booking"
+              },
+              "occupiedNow": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Tables where someone is seated right now. Null unless the date is today."
+              }
+            },
+            "required": [
+              "bookings",
+              "guests",
+              "tables",
+              "occupiedNow"
+            ],
+            "description": "Without cancelled bookings and no-shows"
+          }
+        },
+        "required": [
+          "date",
+          "closed",
+          "services",
+          "tables",
+          "bookings",
+          "totals"
+        ]
+      },
+      "StaffBooking": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string",
+            "example": "K7PM4XRT"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "seated",
+              "completed",
+              "cancelled",
+              "no_show"
+            ]
+          },
+          "tableId": {
+            "type": "integer"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-03-10"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "19:30",
+            "description": "Local time in the restaurant"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-03-10T19:30:00Z"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-03-10T19:30:00Z"
+          },
+          "partySize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "example": 2
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hasNotes": {
+            "type": "boolean",
+            "description": "Also true when there are notes that the demo account cannot see"
+          },
+          "contactHidden": {
+            "type": "boolean",
+            "description": "The name is reduced to initials, email and phone are masked and the notes are left out. The demo account gets this for bookings of real visitors and cannot change their contact."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pt",
+              "en"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-03-10T19:30:00Z"
+          },
+          "allowedStatuses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "confirmed",
+                "seated",
+                "completed",
+                "cancelled",
+                "no_show"
+              ]
+            },
+            "description": "What the status can change to now"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "status",
+          "tableId",
+          "date",
+          "time",
+          "startsAt",
+          "endsAt",
+          "partySize",
+          "name",
+          "email",
+          "phone",
+          "notes",
+          "hasNotes",
+          "contactHidden",
+          "locale",
+          "createdAt",
+          "allowedStatuses"
+        ]
+      },
+      "NewStaffBooking": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-03-10"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "19:30",
+            "description": "Local time in the restaurant"
+          },
+          "partySize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "example": 2
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 254,
+            "format": "email"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[+(]?\\d[\\d ().-]{5,28}$",
+            "example": "+351 900 000 000"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "tableId": {
+            "type": "integer",
+            "example": 7,
+            "description": "Without it, the smallest free table is chosen"
+          }
+        },
+        "required": [
+          "date",
+          "time",
+          "partySize",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "StaffBookingChange": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-03-10"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "19:30",
+            "description": "Local time in the restaurant"
+          },
+          "partySize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "example": 2
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 254,
+            "format": "email"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[+(]?\\d[\\d ().-]{5,28}$",
+            "example": "+351 900 000 000"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "tableId": {
+            "type": "integer",
+            "example": 7,
+            "description": "Without it, the booking stays on its table if possible, or else gets the smallest free one"
+          }
+        },
+        "additionalProperties": false,
+        "description": "At least one field. Missing fields stay as they are, and null clears a field."
+      },
+      "StatusChange": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "seated",
+              "completed",
+              "cancelled",
+              "no_show"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
       }
     },
     "parameters": {}
@@ -857,6 +1332,643 @@
           },
           "409": {
             "description": "`booking_not_active` or `change_deadline_passed`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/sign-in/email": {
+      "post": {
+        "summary": "Sign in with email and password",
+        "requestBody": {
+          "description": "The credentials",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in. Sets an httpOnly session cookie.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMember"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: not valid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`wrong_credentials`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`invalid_origin`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`body_too_large`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "`unsupported_media_type`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`validation_error`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/demo": {
+      "post": {
+        "summary": "Sign in to the shared demo account",
+        "responses": {
+          "200": {
+            "description": "Signed in. Sets an httpOnly session cookie.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMember"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`invalid_origin`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`demo_unavailable`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/sign-out": {
+      "post": {
+        "summary": "Sign out",
+        "responses": {
+          "200": {
+            "description": "Signed out, or was not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`invalid_origin`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/get-session": {
+      "get": {
+        "summary": "Get the session, or null",
+        "responses": {
+          "200": {
+            "description": "The session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/me": {
+      "get": {
+        "summary": "Get who is signed in",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The signed-in person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMember"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`not_signed_in`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/day": {
+      "get": {
+        "summary": "Get everything about one day",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2027-03-10"
+            },
+            "required": true,
+            "name": "date",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The day",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Day"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`not_signed_in`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`validation_error`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/bookings": {
+      "post": {
+        "summary": "Enter a booking for someone",
+        "description": "Without the notice and the 60 days that apply to customers. The slot that is running now can still be used, for people at the door.",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "requestBody": {
+          "description": "The booking",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewStaffBooking"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Booked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffBooking"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: not valid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`not_signed_in`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`invalid_origin`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`slot_unavailable` with suggestions, or `table_taken` or `table_too_small` for a chosen table",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`body_too_large`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "`unsupported_media_type`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`validation_error`, `invalid_time`, `closed` or `too_late`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/bookings/{id}": {
+      "patch": {
+        "summary": "Change a confirmed or seated booking, completely or not at all",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "example": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "The changes",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffBookingChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The changed booking",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffBooking"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: not valid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`not_signed_in`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`contact_hidden` or `invalid_origin`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`booking_not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`booking_not_active`, `slot_unavailable` with suggestions, or `table_taken` or `table_too_small` for a chosen table",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`body_too_large`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "`unsupported_media_type`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`validation_error`, `invalid_time`, `closed` or `too_late`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/bookings/{id}/status": {
+      "post": {
+        "summary": "Change the status of a booking to one of its `allowedStatuses`",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "example": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "The new status",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The changed booking",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffBooking"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: not valid JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`not_signed_in`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`invalid_origin`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`booking_not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`status_not_allowed`, or `table_taken` when undoing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`body_too_large`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "`unsupported_media_type`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`validation_error`",
             "content": {
               "application/json": {
                 "schema": {

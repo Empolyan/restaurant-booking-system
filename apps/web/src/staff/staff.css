@@ -1,0 +1,5 @@
+:root {
+  /* What fits below the header of the day: the whole room, or a row for each of 14 tables. */
+  --room-width: calc((100dvh - 15rem) * 1240 / 824);
+  --row: clamp(2.25rem, (100dvh - 15.5rem) / 14, 3.5rem);
+}

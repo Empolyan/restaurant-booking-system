@@ -1,15 +1,28 @@
 import { eq, sql } from 'drizzle-orm'
-import { afterAll, expect, inject, test } from 'vitest'
+import { afterAll, beforeAll, describe, expect, inject, test } from 'vitest'
 import { createApp } from '../src/app.ts'
 import { connect } from '../src/db/client.ts'
-import { bookings } from '../src/db/schema.ts'
-import { client, defaultNow, fill, instant, newToken, row, setupApp } from './helpers.ts'
+import { bookings, tables } from '../src/db/schema.ts'
+import {
+  authSettings,
+  client,
+  defaultNow,
+  fill,
+  instant,
+  newToken,
+  row,
+  setupApp,
+  signIn,
+} from './helpers.ts'
 
-const { db, call, book } = setupApp()
+const { db, app, call, book } = setupApp()
 
 // One app and pool per customer, as if every request reached another server.
 const servers = Array.from({ length: 12 }, () => connect(inject('databaseUrl')))
-const customers = servers.map((server) => client(createApp(server.db, () => instant(defaultNow))))
+const apps = servers.map((server) =>
+  createApp(server.db, authSettings, () => instant(defaultNow)),
+)
+const customers = apps.map((app) => client(app))
 afterAll(() => Promise.all(servers.map((server) => server.close())))
 
 const day = '2027-03-10'
@@ -113,4 +126,64 @@ test('a change that waits for a cancellation does not go through', async () => {
     await someoneWaits()
   })
   expect(await request).toMatchObject({ status: 409, body: { error: 'booking_not_active' } })
+})
+
+describe('staff and customers at the same time', () => {
+  type Call = (typeof customers)[number]['call']
+  let host: Call
+  let staff: Call[]
+  beforeAll(async () => {
+    host = await signIn(app, 'staff')
+    staff = await Promise.all(apps.slice(0, 6).map((app) => signIn(app, 'staff')))
+  })
+  const enter = (as: Call, extra = {}) =>
+    as('POST', '/staff/bookings', { date: day, time: '19:30', partySize: 2, name: 'Ana', ...extra })
+  const statusesOf = (results: { status: number }[]) => results.map(({ status }) => status).sort()
+
+  test('exactly one gets the last table', async () => {
+    await db.insert(bookings).values(fill('2027-03-10T19:00:00Z', '2027-03-10T23:00:00Z', 1, [14]))
+    const results = await Promise.all([
+      ...staff.map((as, i) => enter(as, i % 2 ? { tableId: 14 } : {})),
+      ...customers.slice(6).map((customer) => customer.book(day, '19:30')),
+    ])
+    expect(statusesOf(results)).toEqual([201, ...Array(11).fill(409)])
+  })
+
+  test('exactly one gets a table that was freed by mistake', async () => {
+    await db.insert(bookings).values(fill('2027-03-10T19:00:00Z', '2027-03-10T23:00:00Z', 1, [14]))
+    const { body } = await enter(host, { tableId: 14 })
+    await host('POST', `/staff/bookings/${body.id}/status`, { status: 'cancelled' })
+    const results = await Promise.all([
+      ...staff.map((as) => as('POST', `/staff/bookings/${body.id}/status`, { status: 'seated' })),
+      ...customers.slice(6).map((customer) => customer.book(day, '19:30')),
+    ])
+    expect(statusesOf(results).filter((status) => status !== 409)).toHaveLength(1)
+  })
+
+  test('making a booking active again queues for its table', async () => {
+    const { body } = await enter(host, { tableId: 1 })
+    await db.update(bookings).set({ status: 'no_show' })
+    let request
+    await db.transaction(async (tx) => {
+      await tx.select().from(tables).where(eq(tables.id, 1)).for('no key update')
+      request = host('POST', `/staff/bookings/${body.id}/status`, { status: 'seated' })
+      await someoneWaits()
+      await tx.insert(bookings).values(row(1, ...allDay))
+    })
+    expect(await request).toMatchObject({ status: 409, body: { error: 'table_taken' } })
+  })
+
+  test('changes of status, table and time never fail or overlap', async () => {
+    const made = await Promise.all(staff.map((as) => enter(as)))
+    const results = await Promise.all(
+      staff.flatMap((as, i) => [
+        as('POST', `/staff/bookings/${made[i]?.body.id}/status`, { status: 'seated' }),
+        as('PATCH', `/staff/bookings/${made[(i + 1) % 6]?.body.id}`, { tableId: 6 - i }),
+        as('PATCH', `/staff/bookings/${made[(i + 2) % 6]?.body.id}`, { time: '20:00' }),
+        enter(as, { tableId: i + 1, time: '21:00' }),
+        customers[i + 6]?.book(day, '20:30'),
+      ]),
+    )
+    expect(results.filter((result) => ![200, 201, 409].includes(result?.status))).toEqual([])
+  })
 })

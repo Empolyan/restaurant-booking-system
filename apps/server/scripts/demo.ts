@@ -1,0 +1,11 @@
+import { z } from 'zod'
+import { connect } from '../src/db/client.ts'
+import { resetDemo } from '../src/demo.ts'
+
+const { DATABASE_URL } = z.object({ DATABASE_URL: z.string().min(1) }).parse(process.env)
+const { db, close } = connect(DATABASE_URL)
+try {
+  console.log(`${await resetDemo(db)} invented bookings created`)
+} finally {
+  await close()
+}

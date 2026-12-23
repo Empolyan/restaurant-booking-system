@@ -92,15 +92,31 @@ export async function book(request: APIRequestContext, wish: Wish) {
   const contact = { name: 'Ana Exemplo', email: 'ana@example.com', phone: '+351 900 000 000' }
   const manageToken = randomBytes(32).toString('base64url')
   const data = { ...contact, locale: 'pt', manageToken, ...wish }
-  expect((await request.post('/api/bookings', { data })).status()).toBe(201)
+  expect((await quietly(request.post('/api/bookings', { data }))).status()).toBe(201)
   return manageToken
 }
 
 export const change = (request: APIRequestContext, token: string, data: object) =>
-  request.patch('/api/bookings/manage', { data, headers: { Authorization: `Bearer ${token}` } })
+  quietly(
+    request.patch('/api/bookings/manage', { data, headers: { Authorization: `Bearer ${token}` } }),
+  )
 
 export const cancel = (request: APIRequestContext, token: string) =>
-  request.post('/api/bookings/manage/cancel', { headers: { Authorization: `Bearer ${token}` } })
+  quietly(
+    request.post('/api/bookings/manage/cancel', { headers: { Authorization: `Bearer ${token}` } }),
+  )
+
+/**
+ * Lets go of requests that are still on their way when a test ends. Playwright
+ * would report them as errors, with their cookies, and the logs of CI are public.
+ */
+export const dropRequests = (page: Page) => page.unrouteAll({ behavior: 'ignoreErrors' })
+
+/** Says that a request failed, without the cookies and tokens that Playwright would print. */
+export const quietly = <T>(request: Promise<T>) =>
+  request.catch((error: Error): never => {
+    throw new Error(error.message.split('\n')[0])
+  })
 
 /** Gives the table back, so that the days do not fill up over many runs. */
 export async function cancelShownBooking(page: Page, request: APIRequestContext) {

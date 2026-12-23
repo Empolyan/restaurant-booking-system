@@ -37,9 +37,9 @@ the running app, tests pass, this file is current and the code is merged.
 
 ## Phase 4: staff dashboard
 
-- [ ] Login and demo access
-- [ ] Today, day timeline and floor plan
-- [ ] Create, change and cancel bookings, and update their status
+- [x] Login and demo access
+- [x] Today, day timeline and floor plan
+- [x] Create, change and cancel bookings, and update their status
 
 ## Phase 5: online
 
@@ -63,6 +63,13 @@ the running app, tests pass, this file is current and the code is merged.
 - The visitor's browser makes that token and sends it with the booking. The same token
   never books twice, so trying again after a lost answer is safe.
 - The private link is also the confirmation page, so a reload never books again.
+- Anyone can enter the demo, so it shows visitors' bookings only with initials and refuses
+  every contact field for them. Only bookings from the demo data are open.
+- There is one staff account, made from environment variables. Nobody can sign up.
+- Guests who stay past their time keep their table until someone marks that they left.
+  Both the API and the dashboard follow this, because the constraint cannot know it.
+- For a moment after a status change, a second press in the same place does nothing, so a
+  double click never reaches the next booking.
 - The restaurant is called Vagar, Portuguese for taking your time.
 - The first design, drawn as a house front, was rejected by the owner. The second is
   cinematic: dark, one large photo at a time, thin type and slow movement.

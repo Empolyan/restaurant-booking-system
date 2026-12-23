@@ -10,6 +10,7 @@ import {
   findDay,
   h1,
   openNavigation,
+  dropRequests,
   prepareFilm,
 } from '../helpers.ts'
 
@@ -32,6 +33,7 @@ async function open(page: Page, token: string) {
 }
 
 test.beforeEach(({ page }) => prepareFilm(page))
+test.afterEach(({ page }) => dropRequests(page))
 test.afterEach(({ page, request }) => cancelShownBooking(page, request))
 
 test('moves a booking to a time that overlaps it', async ({ page, request }) => {

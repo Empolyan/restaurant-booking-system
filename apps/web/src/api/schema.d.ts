@@ -418,6 +418,694 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/sign-in/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with email and password */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description The credentials */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["Credentials"];
+                };
+            };
+            responses: {
+                /** @description Signed in. Sets an httpOnly session cookie. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StaffMember"];
+                    };
+                };
+                /** @description `invalid_request`: not valid JSON */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `wrong_credentials` */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `invalid_origin` */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `body_too_large` */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `unsupported_media_type` */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `validation_error` */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `too_many_requests` */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in to the shared demo account */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Signed in. Sets an httpOnly session cookie. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StaffMember"];
+                    };
+                };
+                /** @description `invalid_origin` */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `too_many_requests` */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `demo_unavailable` */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign out */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Signed out, or was not signed in */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            success: boolean;
+                        };
+                    };
+                };
+                /** @description `invalid_origin` */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/get-session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the session, or null */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The session */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Session"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get who is signed in */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The signed-in person */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StaffMember"];
+                    };
+                };
+                /** @description `not_signed_in` */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get everything about one day */
+        get: {
+            parameters: {
+                query: {
+                    date: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The day */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Day"];
+                    };
+                };
+                /** @description `not_signed_in` */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `validation_error` */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enter a booking for someone
+         * @description Without the notice and the 60 days that apply to customers. The slot that is running now can still be used, for people at the door.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description The booking */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NewStaffBooking"];
+                };
+            };
+            responses: {
+                /** @description Booked */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StaffBooking"];
+                    };
+                };
+                /** @description `invalid_request`: not valid JSON */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `not_signed_in` */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `invalid_origin` */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `slot_unavailable` with suggestions, or `table_taken` or `table_too_small` for a chosen table */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `body_too_large` */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `unsupported_media_type` */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `validation_error`, `invalid_time`, `closed` or `too_late` */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/bookings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a confirmed or seated booking, completely or not at all */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            /** @description The changes */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StaffBookingChange"];
+                };
+            };
+            responses: {
+                /** @description The changed booking */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StaffBooking"];
+                    };
+                };
+                /** @description `invalid_request`: not valid JSON */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `not_signed_in` */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `contact_hidden` or `invalid_origin` */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `booking_not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `booking_not_active`, `slot_unavailable` with suggestions, or `table_taken` or `table_too_small` for a chosen table */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `body_too_large` */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `unsupported_media_type` */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `validation_error`, `invalid_time`, `closed` or `too_late` */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/staff/bookings/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the status of a booking to one of its `allowedStatuses` */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            /** @description The new status */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StatusChange"];
+                };
+            };
+            responses: {
+                /** @description The changed booking */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StaffBooking"];
+                    };
+                };
+                /** @description `invalid_request`: not valid JSON */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `not_signed_in` */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `invalid_origin` */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `booking_not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `status_not_allowed`, or `table_taken` when undoing */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `body_too_large` */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `unsupported_media_type` */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `validation_error` */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -510,7 +1198,7 @@ export interface components {
              * @description Stable code. Translate by this.
              * @enum {string}
              */
-            error: "invalid_request" | "not_found" | "booking_not_found" | "slot_unavailable" | "booking_not_active" | "change_deadline_passed" | "body_too_large" | "unsupported_media_type" | "validation_error" | "invalid_time" | "closed" | "too_late" | "too_far_ahead" | "internal_error";
+            error: "invalid_request" | "not_signed_in" | "wrong_credentials" | "invalid_origin" | "contact_hidden" | "not_found" | "booking_not_found" | "slot_unavailable" | "table_taken" | "table_too_small" | "booking_not_active" | "status_not_allowed" | "change_deadline_passed" | "body_too_large" | "unsupported_media_type" | "validation_error" | "invalid_time" | "closed" | "too_late" | "too_far_ahead" | "too_many_requests" | "internal_error" | "demo_unavailable";
             /** @description English text for developers */
             message?: string;
             /** @description The invalid fields, with `validation_error` */
@@ -610,6 +1298,171 @@ export interface components {
             /** @example +351 900 000 000 */
             phone?: string;
             notes?: string | null;
+        };
+        StaffMember: {
+            name: string;
+            /**
+             * @description `demo` sees the contacts of real visitors masked
+             * @enum {string}
+             */
+            role: "staff" | "demo";
+        };
+        Credentials: {
+            /** Format: email */
+            email: string;
+            password: string;
+        };
+        Session: {
+            user: {
+                name: string;
+                email: string;
+                /** @enum {string} */
+                role: "staff" | "demo";
+            };
+            session: {
+                /** Format: date-time */
+                expiresAt: string;
+            };
+        } | null;
+        Day: {
+            /**
+             * Format: date
+             * @example 2027-03-10
+             */
+            date: string;
+            closed: boolean;
+            /** @description The opening hours of this day. Empty when closed. */
+            services: {
+                /** @enum {string} */
+                name: "lunch" | "dinner";
+                /**
+                 * @description Local time in the restaurant
+                 * @example 19:30
+                 */
+                opens: string;
+                /**
+                 * @description Local time in the restaurant
+                 * @example 19:30
+                 */
+                closes: string;
+            }[];
+            tables: {
+                id: number;
+                seats: number;
+            }[];
+            /** @description All bookings that start on this day, in order of time and table */
+            bookings: components["schemas"]["StaffBooking"][];
+            /** @description Without cancelled bookings and no-shows */
+            totals: {
+                bookings: number;
+                guests: number;
+                /** @description Tables with at least one booking */
+                tables: number;
+                /** @description Tables where someone is seated right now. Null unless the date is today. */
+                occupiedNow: number | null;
+            };
+        };
+        StaffBooking: {
+            id: number;
+            /** @example K7PM4XRT */
+            code: string;
+            /** @enum {string} */
+            status: "confirmed" | "seated" | "completed" | "cancelled" | "no_show";
+            tableId: number;
+            /**
+             * Format: date
+             * @example 2027-03-10
+             */
+            date: string;
+            /**
+             * @description Local time in the restaurant
+             * @example 19:30
+             */
+            time: string;
+            /**
+             * Format: date-time
+             * @example 2027-03-10T19:30:00Z
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @example 2027-03-10T19:30:00Z
+             */
+            endsAt: string;
+            /** @example 2 */
+            partySize: number;
+            name: string;
+            email: string | null;
+            phone: string | null;
+            notes: string | null;
+            /** @description Also true when there are notes that the demo account cannot see */
+            hasNotes: boolean;
+            /** @description The name is reduced to initials, email and phone are masked and the notes are left out. The demo account gets this for bookings of real visitors and cannot change their contact. */
+            contactHidden: boolean;
+            /** @enum {string} */
+            locale: "pt" | "en";
+            /**
+             * Format: date-time
+             * @example 2027-03-10T19:30:00Z
+             */
+            createdAt: string;
+            /** @description What the status can change to now */
+            allowedStatuses: ("confirmed" | "seated" | "completed" | "cancelled" | "no_show")[];
+        };
+        NewStaffBooking: {
+            /**
+             * Format: date
+             * @example 2027-03-10
+             */
+            date: string;
+            /**
+             * @description Local time in the restaurant
+             * @example 19:30
+             */
+            time: string;
+            /** @example 2 */
+            partySize: number;
+            name: string;
+            /** Format: email */
+            email?: string | null;
+            /** @example +351 900 000 000 */
+            phone?: string | null;
+            notes?: string | null;
+            /**
+             * @description Without it, the smallest free table is chosen
+             * @example 7
+             */
+            tableId?: number;
+        };
+        /** @description At least one field. Missing fields stay as they are, and null clears a field. */
+        StaffBookingChange: {
+            /**
+             * Format: date
+             * @example 2027-03-10
+             */
+            date?: string;
+            /**
+             * @description Local time in the restaurant
+             * @example 19:30
+             */
+            time?: string;
+            /** @example 2 */
+            partySize?: number;
+            name?: string;
+            /** Format: email */
+            email?: string | null;
+            /** @example +351 900 000 000 */
+            phone?: string | null;
+            notes?: string | null;
+            /**
+             * @description Without it, the booking stays on its table if possible, or else gets the smallest free one
+             * @example 7
+             */
+            tableId?: number;
+        };
+        StatusChange: {
+            /** @enum {string} */
+            status: "confirmed" | "seated" | "completed" | "cancelled" | "no_show";
         };
     };
     responses: never;

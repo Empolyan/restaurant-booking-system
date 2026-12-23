@@ -1,18 +1,17 @@
 import { z } from '@hono/zod-openapi'
 import { config } from '../config.ts'
 import { bookingStatus, locale } from '../db/schema.ts'
-import { errorCodes } from '../errors.ts'
 
 const { min, max } = config.partySize
 const { maxLength } = config
 
-const date = z.iso.date().openapi({ example: '2027-03-10' })
-const time = z
+export const date = z.iso.date().openapi({ example: '2027-03-10' })
+export const time = z
   .string()
   .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
   .openapi({ example: '19:30', description: 'Local time in the restaurant' })
-const partySize = z.int().min(min).max(max).openapi({ example: 2 })
-const instant = z.iso.datetime().openapi({ example: '2027-03-10T19:30:00Z' })
+export const partySize = z.int().min(min).max(max).openapi({ example: 2 })
+export const instant = z.iso.datetime().openapi({ example: '2027-03-10T19:30:00Z' })
 
 // PostgreSQL cannot store the NUL character, and the others have no place here either.
 const noControls = (text: string) => !/\p{Cc}/u.test(text)
@@ -21,7 +20,7 @@ const onlyLineBreaks = (text: string) => noControls(text.replace(/[\r\n\t]/g, ''
 // Without this, a name of invisible characters would look blank to staff.
 const hasLetter = (text: string) => /\p{L}/u.test(text)
 
-const contact = {
+export const contact = {
   name: z.string().trim().min(1, { abort: true }).max(maxLength.name).refine(noControls).refine(hasLetter),
   email: z.email().max(maxLength.email),
   phone: z
@@ -67,7 +66,7 @@ export const BookingChange = z
   .refine((change) => Object.keys(change).length > 0)
   .openapi('BookingChange', { description: 'At least one field. Missing fields stay as they are.' })
 
-const Slot = z.object({ time, startsAt: instant }).openapi('Slot')
+export const Slot = z.object({ time, startsAt: instant }).openapi('Slot')
 
 export const Availability = z
   .object({
@@ -125,18 +124,3 @@ export const Config = z
     maxLength: z.object({ name: z.int(), email: z.int(), notes: z.int() }),
   })
   .openapi('Config')
-
-export const ApiErrorBody = z
-  .object({
-    error: z.enum(errorCodes).openapi({ description: 'Stable code. Translate by this.' }),
-    message: z.string().optional().openapi({ description: 'English text for developers' }),
-    issues: z
-      .array(z.object({ path: z.string(), code: z.string() }))
-      .optional()
-      .openapi({ description: 'The invalid fields, with `validation_error`' }),
-    suggestions: z
-      .array(Slot)
-      .optional()
-      .openapi({ description: 'Nearest free times that day, with `slot_unavailable`' }),
-  })
-  .openapi('Error')
