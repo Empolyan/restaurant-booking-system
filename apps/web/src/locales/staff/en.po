@@ -7,10 +7,522 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
-#: src/staff/layout.tsx
-msgid "Dashboard · Vagar"
-msgstr "Dashboard · Vagar"
+#. placeholder {0}: count / 60
+#: src/staff/words.ts
+msgid "{0} h"
+msgstr "{0} h"
 
-#: src/staff/layout.tsx
-msgid "The dashboard opens soon"
-msgstr "The dashboard opens soon"
+#. placeholder {0}: Math.floor(count / 60)
+#. placeholder {1}: count % 60
+#: src/staff/words.ts
+msgid "{0} h {1} min"
+msgstr "{0} h {1} min"
+
+#. placeholder {0}: minutes(now - start)
+#: src/staff/words.ts
+msgid "{0} late"
+msgstr "{0} late"
+
+#. placeholder {0}: timeOf(booking.start)
+#. placeholder {1}: timeOf(booking.end)
+#: src/staff/booking-details.tsx
+msgid "{0} to {1}"
+msgstr "{0} to {1}"
+
+#. placeholder {0}: words.table(kind)
+#: src/staff/floor-plan.tsx
+msgid "{0}: <0>{tables}</0>"
+msgstr "{0}: <0>{tables}</0>"
+
+#: src/staff/words.ts
+msgid "{count, plural, one {# booking} other {# bookings}}"
+msgstr "{count, plural, one {# booking} other {# bookings}}"
+
+#: src/staff/words.ts
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr "{count, plural, one {# person} other {# people}}"
+
+#: src/staff/words.ts
+msgid "{count, plural, one {# seat} other {# seats}}"
+msgstr "{count, plural, one {# seat} other {# seats}}"
+
+#: src/staff/words.ts
+msgid "{count, plural, one {# table taken now} other {# tables taken now}}"
+msgstr "{count, plural, one {# table taken now} other {# tables taken now}}"
+
+#: src/staff/words.ts
+msgid "{count, plural, one {# table} other {# tables}}"
+msgstr "{count, plural, one {# table} other {# tables}}"
+
+#: src/staff/words.ts
+msgid "{count} min"
+msgstr "{count} min"
+
+#: src/staff/status-change.ts
+msgid "{name} did not come"
+msgstr "{name} did not come"
+
+#: src/staff/status-change.ts
+msgid "{name} has arrived"
+msgstr "{name} has arrived"
+
+#: src/staff/status-change.ts
+msgid "{name} has left"
+msgstr "{name} has left"
+
+#: src/staff/status-change.ts
+msgid "{name} is expected again"
+msgstr "{name} is expected again"
+
+#: src/staff/day-header.tsx
+msgid "{title} · Vagar"
+msgstr "{title} · Vagar"
+
+#: src/staff/day-header.tsx
+msgid "{title}, choose another day"
+msgstr "{title}, choose another day"
+
+#: src/staff/failure-text.ts
+msgid "A stay of this length does not fit at this time."
+msgstr "A stay of this length does not fit at this time."
+
+#: src/staff/booking-details.tsx
+msgid "Also at table {table} on this day"
+msgstr "Also at table {table} on this day"
+
+#: src/staff/booking-details.tsx
+#: src/staff/booking-row.tsx
+msgid "Arrived"
+msgstr "Arrived"
+
+#: src/staff/day-list.tsx
+msgid "At the table"
+msgstr "At the table"
+
+#: src/staff/booking-details.tsx
+msgid "Back at the table"
+msgstr "Back at the table"
+
+#: src/staff/day-header.tsx
+msgid "Back to today"
+msgstr "Back to today"
+
+#. placeholder {0}: timeOf(start.time)
+#: src/staff/table-details.tsx
+msgid "Book from {0}"
+msgstr "Book from {0}"
+
+#: src/staff/booking-details.tsx
+msgid "Booked on"
+msgstr "Booked on"
+
+#: src/staff/status-change.ts
+msgid "Booking of {name} cancelled"
+msgstr "Booking of {name} cancelled"
+
+#: src/staff/booking-details.tsx
+msgid "Cancel booking"
+msgstr "Cancel booking"
+
+#: src/staff/words.ts
+msgid "Cancelled"
+msgstr "Cancelled"
+
+#: src/staff/booking-details.tsx
+msgid "Change booking"
+msgstr "Change booking"
+
+#: src/staff/day-header.tsx
+msgid "Choose a day"
+msgstr "Choose a day"
+
+#: src/staff/notices.tsx
+#: src/staff/panel.tsx
+msgid "Close"
+msgstr "Close"
+
+#: src/staff/day-header.tsx
+msgid "Closed"
+msgstr "Closed"
+
+#: src/staff/booking-details.tsx
+msgid "Code"
+msgstr "Code"
+
+#: src/staff/words.ts
+msgid "Confirmed"
+msgstr "Confirmed"
+
+#: src/staff/booking-details.tsx
+#: src/staff/words.ts
+msgid "Did not come"
+msgstr "Did not come"
+
+#: src/staff/words.ts
+msgid "Dinner"
+msgstr "Dinner"
+
+#: src/staff/day-list.tsx
+msgid "Done"
+msgstr "Done"
+
+#: src/staff/words.ts
+msgid "Due now"
+msgstr "Due now"
+
+#: src/staff/booking-details.tsx
+#: src/staff/sign-in.tsx
+msgid "Email"
+msgstr "Email"
+
+#: src/staff/booking-details.tsx
+msgid "English"
+msgstr "English"
+
+#: src/staff/sign-in.tsx
+msgid "Enter the demo"
+msgstr "Enter the demo"
+
+#: src/staff/room-drawing.tsx
+msgid "Entrance"
+msgstr "Entrance"
+
+#: src/staff/failure-text.ts
+msgid "Every table is taken at this time."
+msgstr "Every table is taken at this time."
+
+#: src/staff/booking-details.tsx
+msgid "Expect again"
+msgstr "Expect again"
+
+#: src/staff/words.ts
+msgid "Finished"
+msgstr "Finished"
+
+#: src/staff/words.ts
+msgid "Free"
+msgstr "Free"
+
+#. placeholder {0}: timeOf(state.next.start)
+#: src/staff/table-details.tsx
+msgid "free until {0}"
+msgstr "free until {0}"
+
+#: src/staff/table-details.tsx
+msgid "free until closing"
+msgstr "free until closing"
+
+#: src/staff/booking-details.tsx
+msgid "Go back"
+msgstr "Go back"
+
+#: src/staff/room-drawing.tsx
+msgid "Grill"
+msgstr "Grill"
+
+#: src/staff/words.ts
+msgid "Guests late"
+msgstr "Guests late"
+
+#: src/staff/booking-row.tsx
+msgid "Has notes"
+msgstr "Has notes"
+
+#: src/staff/sign-in-page.tsx
+msgid "Have a good shift"
+msgstr "Have a good shift"
+
+#: src/staff/booking-details.tsx
+msgid "Hidden"
+msgstr "Hidden"
+
+#. placeholder {0}: minutes(start - now)
+#: src/staff/words.ts
+msgid "In {0}"
+msgstr "In {0}"
+
+#: src/staff/booking-details.tsx
+msgid "Language"
+msgstr "Language"
+
+#: src/staff/booking-details.tsx
+#: src/staff/booking-row.tsx
+msgid "Left"
+msgstr "Left"
+
+#: src/staff/top-bar.tsx
+msgid "List"
+msgstr "List"
+
+#: src/staff/words.ts
+msgid "Lunch"
+msgstr "Lunch"
+
+#: src/staff/notices.tsx
+msgid "Messages"
+msgstr "Messages"
+
+#: src/staff/time-strip.tsx
+msgid "Moment"
+msgstr "Moment"
+
+#: src/staff/words.ts
+msgid "Never marked as arrived"
+msgstr "Never marked as arrived"
+
+#: src/staff/words.ts
+msgid "Never marked as finished"
+msgstr "Never marked as finished"
+
+#: src/staff/booking-row.tsx
+msgid "New"
+msgstr "New"
+
+#: src/staff/day-header.tsx
+#: src/staff/top-bar.tsx
+msgid "New booking"
+msgstr "New booking"
+
+#: src/staff/day-header.tsx
+msgid "Next day"
+msgstr "Next day"
+
+#: src/staff/day-header.tsx
+msgid "No bookings yet"
+msgstr "No bookings yet"
+
+#: src/staff/day-list.tsx
+msgid "No bookings yet."
+msgstr "No bookings yet."
+
+#: src/staff/failure-text.ts
+msgid "No connection to the restaurant's system. Check the network and try again."
+msgstr "No connection to the restaurant's system. Check the network and try again."
+
+#. placeholder {0}: formatTime(updatedAt, intlLocale(i18n.locale))
+#: src/staff/day-header.tsx
+msgid "No connection. This is how the day stood at {0}."
+msgstr "No connection. This is how the day stood at {0}."
+
+#: src/staff/day-list.tsx
+msgid "Nobody else is expected."
+msgstr "Nobody else is expected."
+
+#: src/staff/day-list.tsx
+msgid "Nobody is at the table."
+msgstr "Nobody is at the table."
+
+#: src/staff/booking-details.tsx
+msgid "None"
+msgstr "None"
+
+#: src/staff/booking-details.tsx
+msgid "Not here yet"
+msgstr "Not here yet"
+
+#: src/staff/booking-details.tsx
+msgid "Notes"
+msgstr "Notes"
+
+#: src/staff/panel.tsx
+msgid "Nothing here"
+msgstr "Nothing here"
+
+#: src/staff/day-list.tsx
+msgid "Nothing yet."
+msgstr "Nothing yet."
+
+#: src/staff/time-strip.tsx
+msgid "Now"
+msgstr "Now"
+
+#: src/staff/sign-in.tsx
+msgid "Or with a team account"
+msgstr "Or with a team account"
+
+#: src/staff/sign-in.tsx
+msgid "Password"
+msgstr "Password"
+
+#: src/staff/words.ts
+msgid "Past the time"
+msgstr "Past the time"
+
+#: src/staff/booking-details.tsx
+msgid "People"
+msgstr "People"
+
+#: src/staff/booking-details.tsx
+msgid "Phone"
+msgstr "Phone"
+
+#: src/staff/booking-details.tsx
+msgid "Portuguese"
+msgstr "Portuguese"
+
+#: src/staff/day-header.tsx
+msgid "Previous day"
+msgstr "Previous day"
+
+#: src/staff/words.ts
+msgid "Reserved next"
+msgstr "Reserved next"
+
+#: src/staff/floor-plan.tsx
+#: src/staff/top-bar.tsx
+msgid "Room"
+msgstr "Room"
+
+#: src/staff/words.ts
+msgid "Seated until {until}"
+msgstr "Seated until {until}"
+
+#: src/staff/sign-in.tsx
+msgid "Sign in"
+msgstr "Sign in"
+
+#: src/staff/sign-in-page.tsx
+msgid "Sign in to the dashboard · Vagar"
+msgstr "Sign in to the dashboard · Vagar"
+
+#: src/staff/top-bar.tsx
+msgid "Sign out"
+msgstr "Sign out"
+
+#: src/staff/failure-text.ts
+msgid "Some fields are not filled in correctly."
+msgstr "Some fields are not filled in correctly."
+
+#: src/staff/booking-details.tsx
+msgid "Someone booked this on the site. The demo shows only initials and hides contacts and notes."
+msgstr "Someone booked this on the site. The demo shows only initials and hides contacts and notes."
+
+#: src/staff/failure-text.ts
+msgid "Someone else has updated this booking. What you see now is up to date."
+msgstr "Someone else has updated this booking. What you see now is up to date."
+
+#: src/staff/failure-text.ts
+msgid "Something went wrong. Try again."
+msgstr "Something went wrong. Try again."
+
+#: src/staff/booking-details.tsx
+msgid "Table"
+msgstr "Table"
+
+#. placeholder {0}: table.id
+#: src/staff/floor-plan.tsx
+#: src/staff/table-details.tsx
+msgid "Table {0}"
+msgstr "Table {0}"
+
+#: src/staff/table-mark.tsx
+msgid "Table {table}"
+msgstr "Table {table}"
+
+#: src/staff/words.ts
+msgid "Taken"
+msgstr "Taken"
+
+#: src/staff/sign-in-page.tsx
+msgid "The dashboard of the team: bookings, tables and the dining room."
+msgstr "The dashboard of the team: bookings, tables and the dining room."
+
+#: src/staff/failure-text.ts
+msgid "The demo cannot change the contact details of real visitors."
+msgstr "The demo cannot change the contact details of real visitors."
+
+#: src/staff/failure-text.ts
+msgid "The demo is not available right now."
+msgstr "The demo is not available right now."
+
+#: src/staff/sign-in.tsx
+msgid "The demo is shared by every visitor and starts over regularly. The contact details of people who book on the site stay hidden."
+msgstr "The demo is shared by every visitor and starts over regularly. The contact details of people who book on the site stay hidden."
+
+#: src/staff/failure-text.ts
+msgid "The email or the password is not right."
+msgstr "The email or the password is not right."
+
+#: src/staff/day-screen.tsx
+#: src/staff/failure-text.ts
+msgid "The restaurant is closed on this day."
+msgstr "The restaurant is closed on this day."
+
+#: src/staff/booking-details.tsx
+msgid "The time of this booking is over, so this cannot be undone."
+msgstr "The time of this booking is over, so this cannot be undone."
+
+#: src/staff/failure-text.ts
+msgid "This booking is closed and cannot be changed."
+msgstr "This booking is closed and cannot be changed."
+
+#: src/staff/panel.tsx
+msgid "This booking is not on this day. It may have moved to another date."
+msgstr "This booking is not on this day. It may have moved to another date."
+
+#: src/staff/failure-text.ts
+msgid "This booking no longer exists."
+msgstr "This booking no longer exists."
+
+#: src/staff/failure-text.ts
+msgid "This table is taken at this time. Choose another."
+msgstr "This table is taken at this time. Choose another."
+
+#: src/staff/failure-text.ts
+msgid "This table is too small for so many people."
+msgstr "This table is too small for so many people."
+
+#: src/staff/failure-text.ts
+msgid "This time has already passed."
+msgstr "This time has already passed."
+
+#: src/staff/booking-details.tsx
+msgid "Time"
+msgstr "Time"
+
+#: src/staff/day-list.tsx
+msgid "To arrive"
+msgstr "To arrive"
+
+#: src/staff/day-list.tsx
+msgid "To arrive from {from}"
+msgstr "To arrive from {from}"
+
+#: src/staff/failure-text.ts
+msgid "Too many attempts. Wait a minute and try again."
+msgstr "Too many attempts. Wait a minute and try again."
+
+#: src/staff/trouble.tsx
+msgid "Try again"
+msgstr "Try again"
+
+#: src/staff/notices.tsx
+msgid "Undo"
+msgstr "Undo"
+
+#. placeholder {0}: timeOf(state.booking.end)
+#. placeholder {0}: timeOf(state.next.start)
+#: src/staff/floor-plan.tsx
+msgid "until {0}"
+msgstr "until {0}"
+
+#. placeholder {0}: minutes(now - end)
+#: src/staff/words.ts
+msgid "Until {until}, {0} over"
+msgstr "Until {until}, {0} over"
+
+#: src/staff/top-bar.tsx
+msgid "Vagar, today"
+msgstr "Vagar, today"
+
+#: src/staff/top-bar.tsx
+msgid "Views of the day"
+msgstr "Views of the day"
+
+#: src/staff/dashboard.tsx
+msgid "Your session has ended"
+msgstr "Your session has ended"
+
+#: src/staff/failure-text.ts
+msgid "Your session has ended. Sign in again."
+msgstr "Your session has ended. Sign in again."

@@ -14,6 +14,8 @@ import { Route as PainelRouteImport } from './routes/painel'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteEstiloRouteImport } from './routes/_site/estilo'
 import { Route as SiteReservarRouteImport } from './routes/_site/reservar'
+import { Route as PainelIndexRouteImport } from './routes/painel.index'
+import { Route as PainelEntrarRouteImport } from './routes/painel.entrar'
 
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
@@ -39,44 +41,62 @@ const SiteReservarRoute = SiteReservarRouteImport.update({
   path: '/reservar',
   getParentRoute: () => SiteRoute,
 } as any)
+const PainelIndexRoute = PainelIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelEntrarRoute = PainelEntrarRouteImport.update({
+  id: '/entrar',
+  path: '/entrar',
+  getParentRoute: () => PainelRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
-  '/painel': typeof PainelRoute
+  '/painel': typeof PainelRouteWithChildren
   '/estilo': typeof SiteEstiloRoute
   '/reservar': typeof SiteReservarRoute
+  '/painel/entrar': typeof PainelEntrarRoute
+  '/painel/': typeof PainelIndexRoute
 }
 export interface FileRoutesByTo {
-  '/painel': typeof PainelRoute
   '/estilo': typeof SiteEstiloRoute
   '/reservar': typeof SiteReservarRoute
+  '/painel/entrar': typeof PainelEntrarRoute
   '/': typeof SiteIndexRoute
+  '/painel': typeof PainelIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_site': typeof SiteRouteWithChildren
-  '/painel': typeof PainelRoute
+  '/painel': typeof PainelRouteWithChildren
   '/_site/estilo': typeof SiteEstiloRoute
   '/_site/reservar': typeof SiteReservarRoute
+  '/painel/entrar': typeof PainelEntrarRoute
   '/_site/': typeof SiteIndexRoute
+  '/painel/': typeof PainelIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/painel' | '/estilo' | '/reservar'
+  fullPaths:
+    '/' | '/painel' | '/estilo' | '/reservar' | '/painel/entrar' | '/painel/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/painel' | '/estilo' | '/reservar' | '/'
+  to: '/estilo' | '/reservar' | '/painel/entrar' | '/' | '/painel'
   id:
     | '__root__'
     | '/_site'
     | '/painel'
     | '/_site/estilo'
     | '/_site/reservar'
+    | '/painel/entrar'
     | '/_site/'
+    | '/painel/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   SiteRoute: typeof SiteRouteWithChildren
-  PainelRoute: typeof PainelRoute
+  PainelRoute: typeof PainelRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +136,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteReservarRouteImport
       parentRoute: typeof SiteRoute
     }
+    '/painel/': {
+      id: '/painel/'
+      path: '/'
+      fullPath: '/painel/'
+      preLoaderRoute: typeof PainelIndexRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/entrar': {
+      id: '/painel/entrar'
+      path: '/entrar'
+      fullPath: '/painel/entrar'
+      preLoaderRoute: typeof PainelEntrarRouteImport
+      parentRoute: typeof PainelRoute
+    }
   }
 }
 
@@ -133,9 +167,22 @@ const SiteRouteChildren: SiteRouteChildren = {
 
 const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
+interface PainelRouteChildren {
+  PainelEntrarRoute: typeof PainelEntrarRoute
+  PainelIndexRoute: typeof PainelIndexRoute
+}
+
+const PainelRouteChildren: PainelRouteChildren = {
+  PainelEntrarRoute: PainelEntrarRoute,
+  PainelIndexRoute: PainelIndexRoute,
+}
+
+const PainelRouteWithChildren =
+  PainelRoute._addFileChildren(PainelRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   SiteRoute: SiteRouteWithChildren,
-  PainelRoute: PainelRoute,
+  PainelRoute: PainelRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

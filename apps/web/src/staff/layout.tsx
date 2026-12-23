@@ -1,14 +1,14 @@
-import { Trans, useLingui } from '@lingui/react/macro'
+import { useLingui } from '@lingui/react/macro'
+import { Outlet } from '@tanstack/react-router'
+import { I18nProvider } from 'react-aria-components'
+import { intlLocale } from '../i18n'
 import './i18n'
 
 export function StaffLayout() {
-  const { t } = useLingui()
+  const { i18n } = useLingui()
   return (
-    <main className="wrap flex min-h-dvh flex-col justify-center gap-4 py-20">
-      <title>{t`Dashboard · Vagar`}</title>
-      <h1 className="text-title">
-        <Trans>The dashboard opens soon</Trans>
-      </h1>
-    </main>
+    <I18nProvider locale={intlLocale(i18n.locale)}>
+      <Outlet />
+    </I18nProvider>
   )
 }

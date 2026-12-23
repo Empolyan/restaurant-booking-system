@@ -1,0 +1,93 @@
+import { Trans, useLingui } from '@lingui/react/macro'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { Button } from 'react-aria-components'
+import type { Shown } from './day-screen'
+import { BookingDetails } from './booking-details'
+import { Icon } from './icon'
+import { dashboardRoute, usePanel } from './navigation'
+import { roundStyle } from './style'
+import { TableDetails } from './table-details'
+
+/**
+ * What someone opened: a column at the side on wide screens, a sheet over the
+ * side on smaller ones and the whole screen on phones. It is one element for
+ * all of them, so that a form keeps its text when a tablet is turned.
+ */
+export function Panel({ shown }: { shown: Shown | undefined }) {
+  const { reserva, mesa, form } = dashboardRoute.useSearch()
+  const { close } = usePanel()
+  const box = useFocusInside(`${reserva} ${mesa} ${form}`)
+
+  return (
+    <aside
+      ref={box}
+      tabIndex={-1}
+      aria-labelledby="panel-title"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !event.defaultPrevented) close()
+      }}
+      className="z-30 overflow-y-auto overscroll-contain bg-night outline-none max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:w-full max-xl:px-5 max-xl:pt-4 max-xl:pb-10 sm:max-xl:w-[27rem] sm:max-xl:border-l sm:max-xl:border-lime/20 sm:max-xl:px-7 sm:max-xl:pt-6 xl:sticky xl:top-6 xl:col-start-2 xl:row-start-1 xl:-mx-3 xl:max-h-[calc(100dvh-3rem)] xl:self-start xl:px-3 xl:pb-3"
+    >
+      {shown && <Content shown={shown} />}
+    </aside>
+  )
+}
+
+function Content({ shown }: { shown: Shown }) {
+  const { reserva, mesa } = dashboardRoute.useSearch()
+  const booking = shown.day.bookings.find(({ id }) => id === reserva)
+  if (booking) return <BookingDetails key={booking.id} booking={booking} shown={shown} />
+
+  const table = reserva === undefined && shown.day.tables.find(({ id }) => id === mesa)
+  if (table) return <TableDetails table={table} shown={shown} />
+
+  return (
+    <PanelFrame title={<Trans>Nothing here</Trans>}>
+      <p>
+        <Trans>This booking is not on this day. It may have moved to another date.</Trans>
+      </p>
+    </PanelFrame>
+  )
+}
+
+export function PanelFrame({ title, children }: { title: ReactNode; children: ReactNode }) {
+  const { t } = useLingui()
+  const { close } = usePanel()
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-start justify-between gap-3">
+        <h2
+          id="panel-title"
+          className="pt-1 text-[2rem] leading-[1.1] font-[300] tracking-[-0.02em] [overflow-wrap:anywhere]"
+        >
+          {title}
+        </h2>
+        <Button onPress={close} aria-label={t`Close`} className={`-mr-3 ${roundStyle}`}>
+          <Icon name="close" />
+        </Button>
+      </div>
+      {children}
+    </div>
+  )
+}
+
+/** Takes the focus when the content changes, and in the end gives it back to what opened it. */
+function useFocusInside(content: string) {
+  const box = useRef<HTMLElement>(null)
+  const opener = useRef<Element>(null)
+
+  useEffect(() => {
+    const active = document.activeElement
+    if (box.current?.contains(active)) return
+    opener.current = active
+    box.current?.focus({ preventScroll: true })
+  }, [content])
+
+  useEffect(
+    () => () => {
+      if (opener.current instanceof HTMLElement) opener.current.focus({ preventScroll: true })
+    },
+    [],
+  )
+  return box
+}
