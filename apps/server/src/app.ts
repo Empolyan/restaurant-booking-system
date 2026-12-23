@@ -2,10 +2,13 @@ import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
 import { sql } from 'drizzle-orm'
 import { bodyLimit } from 'hono/body-limit'
 import { HTTPException } from 'hono/http-exception'
+import { createAuth, type AuthSettings } from './auth/auth.ts'
+import { addAuthRoutes, requireStaff, type StaffEnv } from './auth/routes.ts'
 import { addBookingRoutes } from './booking/routes.ts'
 import { config } from './config.ts'
 import type { Database } from './db/client.ts'
 import { ApiError } from './errors.ts'
+import { addStaffRoutes } from './staff/routes.ts'
 
 const Health = z
   .object({ status: z.enum(['ok', 'unavailable']) })
@@ -29,16 +32,20 @@ export const openApiInfo = {
   info: { title: 'Restaurant booking API', version: '0.1.0' },
 }
 
+function defaultHook(result: { success: true } | { success: false; error: z.ZodError }) {
+  if (result.success) return
+  // Only the field and the rule: Zod's messages can repeat what was sent.
+  const issues = result.error.issues.map(({ path, code }) => ({ path: path.join('.'), code }))
+  throw new ApiError('validation_error', { issues })
+}
+
 /** Tests pass their own clock. */
-export function createApp(db: Database, now = () => Temporal.Now.instant()) {
-  const app = new OpenAPIHono({
-    defaultHook: (result) => {
-      if (result.success) return
-      // Only the field and the rule: Zod's messages can repeat what was sent.
-      const issues = result.error.issues.map(({ path, code }) => ({ path: path.join('.'), code }))
-      throw new ApiError('validation_error', { issues })
-    },
-  }).basePath('/api')
+export function createApp(
+  db: Database,
+  authSettings: AuthSettings,
+  now = () => Temporal.Now.instant(),
+) {
+  const app = new OpenAPIHono({ defaultHook }).basePath('/api')
 
   app.onError((error, c) => {
     const { status, body } = toApiError(error)
@@ -68,6 +75,15 @@ export function createApp(db: Database, now = () => Temporal.Now.instant()) {
     }
   })
   addBookingRoutes(app, db, now)
+
+  const { origin } = authSettings
+  const auth = createAuth(db, authSettings)
+  addAuthRoutes(app, auth, origin)
+
+  const staffApp = new OpenAPIHono<StaffEnv>({ defaultHook })
+  staffApp.use(requireStaff(auth, origin))
+  addStaffRoutes(staffApp, db, now)
+  app.route('/staff', staffApp)
 
   app.doc31('/openapi.json', openApiInfo)
   return app

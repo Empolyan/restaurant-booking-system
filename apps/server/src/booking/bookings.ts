@@ -28,9 +28,9 @@ export type BookingChange = { [K in keyof Details]?: Details[K] | undefined }
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')
 
 /** Without letters and digits that look alike. Long enough that collisions do not matter. */
-function randomCode() {
+export function randomCode(numberBelow: (max: number) => number = randomInt) {
   const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
-  return Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join('')
+  return Array.from({ length: 8 }, () => alphabet[numberBelow(alphabet.length)]).join('')
 }
 
 export async function createBooking(db: Database, input: NewBooking, now: Temporal.Instant) {

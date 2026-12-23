@@ -1,7 +1,9 @@
 import pg from 'pg'
 import type { TestProject } from 'vitest/node'
+import { saveDemoAccount, saveStaffAccount } from '../src/auth/accounts.ts'
 import { connect } from '../src/db/client.ts'
 import { runMigrations, seedTables } from '../src/db/setup.ts'
+import { staffAccount } from './helpers.ts'
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -27,6 +29,8 @@ export default async function setup(project: TestProject) {
   const { db, close } = connect(url.href)
   await runMigrations(db)
   await seedTables(db)
+  await saveStaffAccount(db, staffAccount)
+  await saveDemoAccount(db)
   await close()
 
   project.provide('databaseUrl', url.href)

@@ -24,6 +24,9 @@ export const config = {
   /** Changes and cancellations are allowed up to and including this moment. */
   changeNoticeHours: 2,
 
+  /** Attempts from one address, with the window in seconds. */
+  signInLimit: { window: 60, max: 5 },
+
   maxSuggestions: 4,
   maxBodyBytes: 10_000,
   maxLength: { name: 100, email: 254, notes: 500 },
