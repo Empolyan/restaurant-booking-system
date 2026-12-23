@@ -8,6 +8,8 @@ import { notify } from './notices'
 interface StatusChange {
   booking: Booking
   status: Status
+  /** It takes back a change, which needs no way back itself. */
+  isUndo?: boolean
 }
 
 /** Gives a booking its next status, and offers the way back for as long as there is one. */
@@ -52,12 +54,18 @@ export function useStatusChange() {
       )
       return () => queryClient.setQueryData(queryKey, before)
     },
-    onSuccess: ({ allowedStatuses }, { booking, status }) =>
+    onSuccess: ({ allowedStatuses }, { booking, status, isUndo }) =>
       notify({
         text: said(booking, status),
-        undo: allowedStatuses.includes(booking.status)
-          ? () => change.mutate({ booking: { ...booking, status }, status: booking.status })
-          : undefined,
+        undo:
+          !isUndo && allowedStatuses.includes(booking.status)
+            ? () =>
+                change.mutate({
+                  booking: { ...booking, status },
+                  status: booking.status,
+                  isUndo: true,
+                })
+            : undefined,
       }),
     onError: (error, _, takeBack) => {
       takeBack?.()

@@ -1,36 +1,40 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useMedia } from '../lib/motion'
 import type { Table } from './api'
+import { Arrivals, Done, Seated } from './day-list'
 import type { Shown } from './day-screen'
 import { PanelLink, dashboardRoute } from './navigation'
 import { room, tablePlaces, type TablePlace } from './room'
-import { RoomDrawing, TableDrawing } from './room-drawing'
+import { RoomDrawing, TableDrawing, lit } from './room-drawing'
 import { shortestStay, tableState, type TableState } from './service'
 import { minutesOf, timeOf } from './time'
 import { TimeStrip } from './time-strip'
 import { useWords } from './words'
 
+/** The moment that the room shows. Without one, it is the present. */
+function useMoment({ day, now }: Shown) {
+  const { momento } = dashboardRoute.useSearch()
+  if (momento !== undefined) return minutesOf(momento)
+  return Number.isFinite(now) ? undefined : day.services.at(-1)?.opens
+}
+
+const statesAt = ({ day, rules, now }: Shown, at: number | undefined) =>
+  day.tables.map((table) => ({ table, state: tableState(table, day, shortestStay(rules), now, at) }))
+
 /** The room at one moment of the day: the present, or a half hour that someone picks. */
 export function FloorPlan({ shown }: { shown: Shown }) {
   const { t } = useLingui()
-  const { day, rules, now } = shown
-  const { momento } = dashboardRoute.useSearch()
+  const at = useMoment(shown)
   const turned = useMedia('(max-width: 639px)')
-
-  const isToday = Number.isFinite(now)
-  const firstService = day.services.at(-1)
-  const picked = momento === undefined ? undefined : minutesOf(momento)
-  const at = picked ?? (isToday ? undefined : firstService?.opens)
-  const shortest = shortestStay(rules)
-  const tables = day.tables.flatMap((table) => {
+  const tables = statesAt(shown, at).flatMap(({ table, state }) => {
     const place = tablePlaces[table.id]
-    return place ? [{ table, place, state: tableState(table, day, shortest, now, at) }] : []
+    return place ? [{ table, state, place }] : []
   })
 
   return (
     <section aria-label={t`Room`} className="flex flex-col gap-5">
       <TimeStrip shown={shown} at={at} />
-      <div className="@container relative">
+      <div className="@container relative mx-auto w-full xl:max-w-(--room-width)">
         <RoomDrawing turned={turned}>
           {tables.map(({ table, place, state }) => (
             <TableDrawing
@@ -47,24 +51,23 @@ export function FloorPlan({ shown }: { shown: Shown }) {
               key={table.id}
               table={table}
               state={state}
-              now={now}
+              now={shown.now}
               position={positionOf(place, turned)}
             />
           ))}
         </ul>
       </div>
-      <Legend states={tables.map(({ state }) => state)} />
     </section>
   )
 }
 
-/** How a table looks. Taken tables are lit, and only what needs attention is warm. */
+/** How a table looks: lit when someone sits there, and in ochre when it needs attention. */
 const looks: Record<TableState['kind'], { tableClass: string; chairClass: string }> = {
   free: { tableClass: 'fill-night stroke-lime/45', chairClass: '' },
   held: { tableClass: 'fill-carob stroke-lime/70', chairClass: 'stroke-lime' },
-  late: { tableClass: 'fill-ochre stroke-ochre', chairClass: 'stroke-ochre' },
-  seated: { tableClass: 'fill-lime-dim stroke-lime-dim', chairClass: 'fill-lime-dim stroke-lime-dim' },
-  taken: { tableClass: 'fill-lime-dim stroke-lime-dim', chairClass: 'fill-lime-dim stroke-lime-dim' },
+  late: { tableClass: 'fill-carob stroke-ochre stroke-3', chairClass: 'stroke-ochre' },
+  seated: lit,
+  taken: lit,
   over: { tableClass: 'fill-ochre stroke-ochre', chairClass: 'fill-ochre stroke-ochre' },
 }
 
@@ -73,7 +76,7 @@ const onLight = 'text-carob'
 const textColour: Record<TableState['kind'], string> = {
   free: onDark,
   held: onDark,
-  late: onLight,
+  late: 'text-ochre',
   seated: onLight,
   taken: onLight,
   over: onLight,
@@ -137,17 +140,45 @@ function TableLink({ table, state, now, position }: TableLinkProps) {
     <li>
       <PanelLink
         panel={booking ? { reserva: booking.id } : { mesa: table.id }}
-        aria-label={label}
         style={position}
         className={`absolute grid -translate-1/2 place-content-center rounded-2xl text-center leading-tight tabular-nums outline-offset-0 hover:bg-lime/6 aria-[current=page]:outline-2 aria-[current=page]:outline-lime ${textColour[state.kind]}`}
       >
-        <span className="text-[0.9375rem] leading-tight font-semibold @3xl:text-lg @3xl:leading-tight">{table.id}</span>
-        {firstName && <span className="hidden text-sm leading-tight @3xl:block">{firstName}</span>}
-        <span className="mx-auto max-w-9 text-[0.6875rem] leading-none @3xl:max-w-none @3xl:text-[0.8125rem] @3xl:leading-tight">
+        <span className="sr-only">{label}</span>
+        <span
+          aria-hidden="true"
+          className="text-[0.9375rem] leading-tight font-semibold @3xl:text-lg @3xl:leading-tight @5xl:text-2xl"
+        >
+          {table.id}
+        </span>
+        {firstName && (
+          <span aria-hidden="true" className="hidden text-sm leading-tight @3xl:block @5xl:text-base">
+            {firstName}
+          </span>
+        )}
+        <span
+          aria-hidden="true"
+          className="mx-auto max-w-9 text-[0.6875rem] leading-none @3xl:max-w-none @3xl:text-[0.8125rem] @3xl:leading-tight @5xl:text-[0.9375rem]"
+        >
           {line()}
         </span>
       </PanelLink>
     </li>
+  )
+}
+
+/** The same in words: how many tables are free, and who comes and sits. */
+export function BesideThePlan({ shown }: { shown: Shown }) {
+  const at = useMoment(shown)
+  return (
+    <div className="flex flex-col gap-8">
+      <Legend states={statesAt(shown, at).map(({ state }) => state)} />
+      {shown.now === Infinity ? (
+        <Done shown={shown} />
+      ) : (
+        <Arrivals shown={shown} from={at === undefined ? undefined : timeOf(at)} />
+      )}
+      {at === undefined && <Seated shown={shown} />}
+    </div>
   )
 }
 
@@ -163,7 +194,7 @@ function Legend({ states }: { states: TableState[] }) {
     { kind: 'over' as const, tables: count('over') },
   ]
   return (
-    <ul className="flex flex-wrap gap-x-7 gap-y-2 text-sm text-lime-dim">
+    <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-lime-dim">
       {entries
         .filter(({ kind, tables }) => tables > 0 || kind === 'free')
         .map(({ kind, tables }) => (

@@ -15,6 +15,12 @@ export function RoomDrawing({ turned, children }: { turned?: boolean; children: 
       strokeLinecap="round"
       strokeLinejoin="round"
     >
+      <defs>
+        <radialGradient id="candle" r="0.75">
+          <stop stopColor="var(--candle)" />
+          <stop offset="1" stopColor="var(--candle-edge)" />
+        </radialGradient>
+      </defs>
       <g transform={turned ? `translate(${height} 0) rotate(90)` : undefined}>
         <Walls />
         <path
@@ -110,6 +116,12 @@ function Grill() {
   )
 }
 
+/** A table with guests. */
+export const lit = {
+  tableClass: 'fill-[url(#candle)] stroke-(--candle-edge)',
+  chairClass: 'fill-(--candle-edge) stroke-(--candle-edge)',
+}
+
 /** One table with its chairs. The first `guests` chairs are taken. */
 export function TableDrawing({
   place,
@@ -145,9 +157,36 @@ export function TableDrawing({
 export function EmptyRoom({ turned }: { turned?: boolean }) {
   return (
     <RoomDrawing turned={turned}>
-      {Object.entries(tablePlaces).map(([id, place]) => (
-        <TableDrawing key={id} place={place} />
-      ))}
+      <EmptyTables />
+    </RoomDrawing>
+  )
+}
+
+const EmptyTables = () =>
+  Object.entries(tablePlaces).map(([id, place]) => <TableDrawing key={id} place={place} />)
+
+/** Guests by table, on an evening like any other. */
+const evening = Object.entries({ 9: 3, 2: 2, 13: 5, 4: 2, 7: 4 })
+
+/** The room as a quiet picture. Its tables light up one after the other. */
+export function EveningRoom() {
+  return (
+    <RoomDrawing>
+      <EmptyTables />
+      {evening.map(([id, guests], i) => {
+        const place = tablePlaces[Number(id)]
+        return (
+          place && (
+            <g
+              key={id}
+              className="motion-safe:animate-appear"
+              style={{ animationDelay: `${500 + i * 450}ms` }}
+            >
+              <TableDrawing place={place} guests={guests} {...lit} />
+            </g>
+          )
+        )
+      })}
     </RoomDrawing>
   )
 }

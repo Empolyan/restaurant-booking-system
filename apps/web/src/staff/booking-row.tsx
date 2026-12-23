@@ -3,7 +3,7 @@ import { Button } from 'react-aria-components'
 import type { Booking } from './api'
 import { Icon } from './icon'
 import { PanelLink } from './navigation'
-import { situationOf, type Situation } from './service'
+import { isGone, situationOf, type Situation } from './service'
 import { useStatusChange } from './status-change'
 import { TableMark } from './table-mark'
 import { timeOf } from './time'
@@ -31,7 +31,7 @@ export function BookingRow({ booking, now, time }: BookingRowProps) {
   const words = useWords()
   const change = useStatusChange()
   const situation = situationOf(booking, now)
-  const isGone = situation === 'cancelled' || situation === 'no_show'
+  const gone = isGone(booking)
 
   // That a booking is confirmed goes without saying.
   const isFarOff = situation === 'confirmed' && booking.start - now >= 60
@@ -40,20 +40,20 @@ export function BookingRow({ booking, now, time }: BookingRowProps) {
 
   return (
     <li className="relative -mx-3 grid grid-cols-[3.25rem_2.25rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-3 py-2 transition-colors hover:bg-lime/6 has-aria-[current=page]:bg-lime/10">
-      <span className={`self-start pt-1.5 font-medium tabular-nums ${isGone ? 'text-lime-dim' : ''}`}>
+      <span className={`self-start pt-1.5 font-medium tabular-nums ${gone ? 'text-lime-dim' : ''}`}>
         {time !== undefined && timeOf(time)}
       </span>
       <TableMark table={booking.tableId} situation={situation} />
       <div className="min-w-0 leading-snug">
         <PanelLink
           panel={{ reserva: booking.id }}
-          className={`block truncate font-medium after:absolute after:inset-0 after:rounded-lg ${isGone ? 'text-lime-dim line-through' : ''}`}
+          className={`line-clamp-2 font-medium [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-lg ${gone ? 'text-lime-dim line-through' : ''}`}
         >
           {time === undefined && <span className="sr-only">{timeOf(booking.start)} </span>}
           {booking.name}
         </PanelLink>
         <p className="flex flex-wrap gap-x-3 text-[0.9375rem] text-lime-dim tabular-nums">
-          <span>{words.people(booking.partySize)}</span>
+          <span className="whitespace-nowrap">{words.people(booking.partySize)}</span>
           {!isFarOff && <span className={tone[situation]}>{words.situation(booking, now)}</span>}
           {booking.isNew && (
             <span className="font-medium text-ochre">
@@ -61,12 +61,6 @@ export function BookingRow({ booking, now, time }: BookingRowProps) {
             </span>
           )}
         </p>
-        {booking.hasNotes && !isGone && (
-          <p className="flex items-center gap-1.5 text-[0.9375rem]">
-            <Icon name="note" className="size-4 text-lime-dim" />
-            <span className="truncate">{booking.notes ?? t`Has notes`}</span>
-          </p>
-        )}
       </div>
       {arriving && booking.allowedStatuses.includes('seated') && (
         <QuickButton onPress={() => change.mutate({ booking, status: 'seated' })} name={booking.name}>
@@ -77,6 +71,14 @@ export function BookingRow({ booking, now, time }: BookingRowProps) {
         <QuickButton onPress={() => change.mutate({ booking, status: 'completed' })} name={booking.name}>
           <Trans>Left</Trans>
         </QuickButton>
+      )}
+      {booking.hasNotes && !gone && (
+        <p className="col-start-3 col-end-5 mt-1 flex w-fit max-w-full gap-1.5 rounded-md bg-lime/10 py-1 pr-2.5 pl-1.5 text-[0.9375rem] font-medium">
+          <Icon name="note" className="mt-0.5 size-4" />
+          <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]">
+            {booking.notes ?? t`Has notes`}
+          </span>
+        </p>
       )}
     </li>
   )
@@ -94,7 +96,7 @@ function QuickButton({
   return (
     <Button
       onPress={onPress}
-      className="relative min-h-11 cursor-pointer rounded-full border border-lime/45 px-4 font-medium transition-colors hover:border-lime hover:bg-lime hover:text-carob"
+      className="relative min-h-11 cursor-pointer max-[359px]:col-start-3 max-[359px]:mt-2 max-[359px]:justify-self-start rounded-full border border-lime/45 px-4 font-medium transition-colors hover:border-lime hover:bg-lime hover:text-carob"
     >
       {children}
       <span className="sr-only"> {name}</span>

@@ -4,14 +4,16 @@ import type { ReactNode } from 'react'
 import { useMedia } from '../lib/motion'
 import { rulesQuery, type Rules } from '../lib/restaurant'
 import type { DashboardSearch } from '../routes/painel.index'
-import { dayQuery, type Day } from './api'
+import { dayQuery, sessionQuery, type Day } from './api'
 import { DayHeader } from './day-header'
-import { Arrivals, DayList, Done } from './day-list'
-import { FloorPlan } from './floor-plan'
+import { DayList, Done } from './day-list'
+import { BesideThePlan, FloorPlan } from './floor-plan'
 import { dashboardRoute, usePanel } from './navigation'
+import { Loading } from './loading'
 import { Notices } from './notices'
 import { Panel } from './panel'
 import { nowOn, useClock } from './time'
+import { Timeline } from './timeline'
 import { TopBar, ViewBar } from './top-bar'
 import { Trouble } from './trouble'
 
@@ -30,6 +32,7 @@ export function DayScreen() {
   const date = search.dia ?? clock.date
   const day = useQuery(dayQuery(date))
   const rules = useQuery(rulesQuery)
+  const { data: session } = useQuery(sessionQuery)
   const panel = usePanel()
   const isPhone = useMedia(phone)
   const failed = day.error ?? rules.error
@@ -42,18 +45,21 @@ export function DayScreen() {
       <div inert={isCovered}>
         <TopBar />
       </div>
-      <main>
+      <main tabIndex={-1} className="outline-none">
         <div inert={isCovered}>
           <DayHeader
             date={date}
             clock={clock}
             day={day.data}
-            updatedAt={day.isError ? day.dataUpdatedAt : undefined}
+            updatedAt={day.isError && session ? day.dataUpdatedAt : undefined}
           />
         </div>
         <Views
+          date={date}
+          rules={rules.data}
           shown={shown}
           isCovered={isCovered}
+          isPhone={isPhone}
           trouble={
             failed && (
               <Trouble
@@ -76,15 +82,20 @@ export function DayScreen() {
 }
 
 interface ViewsProps {
+  date: string
+  rules: Rules | undefined
   shown: Shown | undefined
   isCovered: boolean
+  isPhone: boolean
   trouble: ReactNode
 }
 
-function Views({ shown, isCovered, trouble }: ViewsProps) {
-  const search = dashboardRoute.useSearch()
+function Views({ date, rules, shown, isCovered, isPhone, trouble }: ViewsProps) {
+  const { vista } = dashboardRoute.useSearch()
   const { isOpen } = usePanel()
-  const [main, beside] = shown ? viewOf(search, shown) : [trouble]
+  // The timeline needs width, so phones show the list instead.
+  const view = vista === 'linha' && isPhone ? undefined : vista
+  const [main, beside] = shown ? viewOf(view, shown) : [trouble ?? <Loading view={view} />]
 
   return (
     <div
@@ -99,13 +110,13 @@ function Views({ shown, isCovered, trouble }: ViewsProps) {
           {beside}
         </div>
       )}
-      {isOpen && <Panel shown={shown} />}
+      {isOpen && <Panel date={date} rules={rules} shown={shown} />}
     </div>
   )
 }
 
 /** A view of the day, and what stands beside it. */
-function viewOf({ vista, momento }: DashboardSearch, shown: Shown): [ReactNode, ReactNode?] {
+function viewOf(vista: DashboardSearch['vista'], shown: Shown): [ReactNode, ReactNode?] {
   if (shown.day.closed && shown.day.bookings.length === 0) {
     return [
       <p className="py-10 text-lg">
@@ -113,6 +124,7 @@ function viewOf({ vista, momento }: DashboardSearch, shown: Shown): [ReactNode, 
       </p>,
     ]
   }
-  if (vista === 'sala') return [<FloorPlan shown={shown} />, <Arrivals shown={shown} from={momento} />]
-  return [<DayList shown={shown} />, Number.isFinite(shown.now) && <Done shown={shown} />]
+  if (vista === 'linha') return [<Timeline shown={shown} />]
+  if (vista === 'sala') return [<FloorPlan shown={shown} />, <BesideThePlan shown={shown} />]
+  return [<DayList shown={shown} />, <Done shown={shown} />]
 }

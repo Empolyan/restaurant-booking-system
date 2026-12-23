@@ -1,6 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { SubmitEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Button } from 'react-aria-components'
 import { api } from '../api/client'
 import { TextField } from '../components/text-field'
@@ -20,6 +20,7 @@ export function SignIn() {
         : read(api.POST('/api/staff/demo')),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['staff'] }),
   })
+  const [missing, setMissing] = useState({ email: false, password: false })
   const asDemo = signIn.variables === undefined
   const problem = signIn.isError && (
     <p role="alert" className="font-medium text-danger">
@@ -29,8 +30,12 @@ export function SignIn() {
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    signIn.mutate({ email: String(fields.get('email')), password: String(fields.get('password')) })
+    const form = event.currentTarget
+    const fields = new FormData(form)
+    const [email, password] = [String(fields.get('email')), String(fields.get('password'))]
+    setMissing({ email: !email, password: !password })
+    if (email && password) return signIn.mutate({ email, password })
+    form.querySelector<HTMLElement>(`[name=${email ? 'password' : 'email'}]`)?.focus()
   }
 
   return (
@@ -51,17 +56,27 @@ export function SignIn() {
         </Button>
         {asDemo && problem}
       </section>
-      <form className="flex flex-col gap-4" onSubmit={submit}>
+      <form className="flex flex-col gap-4" noValidate onSubmit={submit}>
         <h2 className="font-sans text-base font-medium tracking-normal">
           <Trans>Or with a team account</Trans>
         </h2>
-        <TextField name="email" type="email" label={t`Email`} autoComplete="username" isRequired />
+        <TextField
+          name="email"
+          type="email"
+          label={t`Email`}
+          autoComplete="username"
+          validationBehavior="aria"
+          isRequired
+          error={missing.email ? t`Write the email of your account.` : undefined}
+        />
         <TextField
           name="password"
           type="password"
           label={t`Password`}
           autoComplete="current-password"
+          validationBehavior="aria"
           isRequired
+          error={missing.password ? t`Write the password.` : undefined}
         />
         {!asDemo && problem}
         <Button

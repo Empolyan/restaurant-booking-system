@@ -1,19 +1,28 @@
 import { Trans, useLingui } from '@lingui/react/macro'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Button } from 'react-aria-components'
+import type { Rules } from '../lib/restaurant'
 import type { Shown } from './day-screen'
 import { BookingDetails } from './booking-details'
+import { BookingForm } from './booking-form'
 import { Icon } from './icon'
 import { dashboardRoute, usePanel } from './navigation'
+import { isActive } from './service'
 import { roundStyle } from './style'
 import { TableDetails } from './table-details'
+
+interface PanelProps {
+  date: string
+  rules: Rules | undefined
+  shown: Shown | undefined
+}
 
 /**
  * What someone opened: a column at the side on wide screens, a sheet over the
  * side on smaller ones and the whole screen on phones. It is one element for
  * all of them, so that a form keeps its text when a tablet is turned.
  */
-export function Panel({ shown }: { shown: Shown | undefined }) {
+export function Panel({ date, rules, shown }: PanelProps) {
   const { reserva, mesa, form } = dashboardRoute.useSearch()
   const { close } = usePanel()
   const box = useFocusInside(`${reserva} ${mesa} ${form}`)
@@ -26,16 +35,27 @@ export function Panel({ shown }: { shown: Shown | undefined }) {
       onKeyDown={(event) => {
         if (event.key === 'Escape' && !event.defaultPrevented) close()
       }}
-      className="z-30 overflow-y-auto overscroll-contain bg-night outline-none max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:w-full max-xl:px-5 max-xl:pt-4 max-xl:pb-10 sm:max-xl:w-[27rem] sm:max-xl:border-l sm:max-xl:border-lime/20 sm:max-xl:px-7 sm:max-xl:pt-6 xl:sticky xl:top-6 xl:col-start-2 xl:row-start-1 xl:-mx-3 xl:max-h-[calc(100dvh-3rem)] xl:self-start xl:px-3 xl:pb-3"
+      className="z-30 overflow-y-auto overscroll-contain bg-night outline-none max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:w-full max-xl:px-5 max-xl:pt-4 sm:max-xl:w-[27rem] sm:max-xl:border-l sm:max-xl:border-lime/20 sm:max-xl:px-7 sm:max-xl:pt-6 xl:sticky xl:top-6 xl:col-start-2 xl:row-start-1 xl:-mx-3 xl:max-h-[calc(100dvh-9.5rem)] xl:self-start xl:px-3"
     >
-      {shown && <Content shown={shown} />}
+      {form === 'nova' && rules && <BookingForm date={date} rules={rules} />}
+      {form !== 'nova' && shown && <Content shown={shown} />}
     </aside>
   )
 }
 
 function Content({ shown }: { shown: Shown }) {
-  const { reserva, mesa } = dashboardRoute.useSearch()
+  const { reserva, mesa, form } = dashboardRoute.useSearch()
   const booking = shown.day.bookings.find(({ id }) => id === reserva)
+  if (booking && form === 'mudar' && isActive(booking)) {
+    return (
+      <BookingForm
+        key={`change ${booking.id}`}
+        date={booking.date}
+        rules={shown.rules}
+        booking={booking}
+      />
+    )
+  }
   if (booking) return <BookingDetails key={booking.id} booking={booking} shown={shown} />
 
   const table = reserva === undefined && shown.day.tables.find(({ id }) => id === mesa)
@@ -54,7 +74,7 @@ export function PanelFrame({ title, children }: { title: ReactNode; children: Re
   const { t } = useLingui()
   const { close } = usePanel()
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 pb-10 has-[form]:pb-0">
       <div className="flex items-start justify-between gap-3">
         <h2
           id="panel-title"
@@ -76,16 +96,22 @@ function useFocusInside(content: string) {
   const box = useRef<HTMLElement>(null)
   const opener = useRef<Element>(null)
 
-  useEffect(() => {
+  // Before a form in the panel takes the focus for its first field.
+  useLayoutEffect(() => {
     const active = document.activeElement
-    if (box.current?.contains(active)) return
-    opener.current = active
-    box.current?.focus({ preventScroll: true })
+    // When a form is done its focus is nowhere, and the first opener still counts.
+    if (active !== document.body && !box.current?.contains(active)) opener.current = active
+  }, [content])
+
+  useEffect(() => {
+    if (!box.current?.contains(document.activeElement)) box.current?.focus({ preventScroll: true })
   }, [content])
 
   useEffect(
     () => () => {
-      if (opener.current instanceof HTMLElement) opener.current.focus({ preventScroll: true })
+      // A booking that changed may stand elsewhere now, and its old row is gone.
+      const target = opener.current?.isConnected ? opener.current : document.querySelector('main')
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true })
     },
     [],
   )

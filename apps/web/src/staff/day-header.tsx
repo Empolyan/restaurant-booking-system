@@ -26,20 +26,23 @@ export function DayHeader({ date, clock, day, updatedAt }: DayHeaderProps) {
   const isToday = date === clock.date
 
   return (
-    <header className="flex flex-col gap-1 sm:gap-2 pt-2 pb-4 sm:pt-7 sm:pb-6">
+    <header className="flex flex-col gap-1 pt-2 pb-3 sm:pt-5 sm:pb-5 xl:pt-4 xl:pb-4">
       <title>{t`${title} · Vagar`}</title>
-      <div className="flex items-center gap-x-1">
-        <DayLink date={addDays(date, -1)} clock={clock} className={`-ml-3 ${roundStyle}`} label={t`Previous day`}>
-          <Icon name="back" />
-        </DayLink>
-        <h1 className="max-sm:mx-auto">
-          <DayPicker date={date} clock={clock} title={title} />
-        </h1>
-        <DayLink date={addDays(date, 1)} clock={clock} className={roundStyle} label={t`Next day`}>
-          <Icon name="forward" />
-        </DayLink>
+      <div className="flex flex-wrap items-center gap-x-5">
+        <div className="-mx-3 flex items-center gap-x-1 max-sm:basis-[calc(100%+1.5rem)]">
+          <DayLink date={addDays(date, -1)} clock={clock} className={roundStyle} label={t`Previous day`}>
+            <Icon name="back" />
+          </DayLink>
+          <h1 className="max-sm:mx-auto">
+            <DayPicker date={date} clock={clock} title={title} />
+          </h1>
+          <DayLink date={addDays(date, 1)} clock={clock} className={roundStyle} label={t`Next day`}>
+            <Icon name="forward" />
+          </DayLink>
+        </div>
+        <Totals day={day} updatedAt={updatedAt} />
         {!isToday && (
-          <DayLink date={clock.date} clock={clock} className={`${plainStyle} max-sm:hidden sm:ml-2`}>
+          <DayLink date={clock.date} clock={clock} className={plainStyle}>
             <Trans>Back to today</Trans>
           </DayLink>
         )}
@@ -47,14 +50,6 @@ export function DayHeader({ date, clock, day, updatedAt }: DayHeaderProps) {
           <Trans>New booking</Trans>
         </PanelLink>
       </div>
-      <Totals day={day} />
-      {updatedAt !== undefined && updatedAt > 0 && (
-        <p role="status" className="font-medium text-danger">
-          <Trans>
-            No connection. This is how the day stood at {formatTime(updatedAt, intlLocale(i18n.locale))}.
-          </Trans>
-        </p>
-      )}
     </header>
   )
 }
@@ -90,7 +85,7 @@ function DayPicker({ date, clock, title }: { date: string; clock: Clock; title: 
     <DialogTrigger isOpen={isOpen} onOpenChange={setOpen}>
       <Button
         aria-label={t`${title}, choose another day`}
-        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg font-display text-2xl leading-tight font-[300] tracking-[-0.02em] transition-colors sm:text-[2.5rem]"
+        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg font-display text-2xl leading-tight font-[300] tracking-[-0.02em] transition-colors sm:text-[2rem] xl:text-[2.5rem]"
       >
         <span className="first-letter:uppercase">{title}</span>
         <Icon name="down" className="size-4 text-lime-dim sm:mt-2 sm:size-5" />
@@ -115,17 +110,31 @@ function DayPicker({ date, clock, title }: { date: string; clock: Clock; title: 
   )
 }
 
-/** How the day stands, in one line. It keeps its height while the day loads. */
-function Totals({ day }: { day: Day | undefined }) {
+/** Next to the date where there is room, and below it elsewhere. */
+const totalsStyle =
+  'flex-1 text-lime-dim tabular-nums max-sm:min-h-11 max-sm:content-center max-sm:text-[0.9375rem] ' +
+  'sm:max-xl:order-last sm:max-xl:min-h-7 sm:max-xl:basis-full xl:ml-3 xl:flex-none'
+
+/** How the day stands, in one line, or since when nobody knows. It keeps its height. */
+function Totals({ day, updatedAt }: Pick<DayHeaderProps, 'day' | 'updatedAt'>) {
   const words = useWords()
-  const { t } = useLingui()
-  if (!day) return <p aria-hidden="true">&nbsp;</p>
+  const { t, i18n } = useLingui()
+  if (!day) return <p className={totalsStyle} />
+  if (updatedAt !== undefined) {
+    return (
+      <p role="status" className={`${totalsStyle} !text-danger font-medium`}>
+        <Trans>
+          No connection. This is how the day stood at {formatTime(updatedAt, intlLocale(i18n.locale))}.
+        </Trans>
+      </p>
+    )
+  }
   const { bookings, guests, tables, occupiedNow } = day.totals
   if (bookings === 0) {
-    return <p className="text-lime-dim">{day.closed ? t`Closed` : t`No bookings yet`}</p>
+    return <p className={totalsStyle}>{day.closed ? t`Closed` : t`No bookings yet`}</p>
   }
   return (
-    <p className="text-lime-dim tabular-nums max-sm:text-[0.9375rem]">
+    <p className={totalsStyle}>
       {words.bookings(bookings)}, {words.people(guests)}
       <span className="max-sm:hidden">, {words.tables(tables)}</span>
       {occupiedNow !== null && (

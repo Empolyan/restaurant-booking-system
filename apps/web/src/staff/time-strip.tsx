@@ -18,12 +18,12 @@ export function TimeStrip({ shown, at }: { shown: Shown; at: number | undefined 
   const isToday = Number.isFinite(now)
   const value = at === undefined ? present : String(at)
 
-  // On narrow screens the strip is longer than the screen.
+  // On narrow screens the strip is longer than the screen, so the chosen time comes to the middle.
   useEffect(() => {
-    strip.current
-      ?.querySelector('[data-selected]')
-      ?.scrollIntoView({ inline: 'center', block: 'nearest' })
-  }, [value])
+    const box = strip.current
+    const chosen = box?.querySelector<HTMLElement>('[data-selected]')
+    if (box && chosen) box.scrollLeft = chosen.offsetLeft - (box.clientWidth - chosen.offsetWidth) / 2
+  }, [value, day.date])
 
   const taken = (time: number) =>
     day.tables.filter(
@@ -47,7 +47,7 @@ export function TimeStrip({ shown, at }: { shown: Shown; at: number | undefined 
           resetScroll: false,
         })
       }
-      className="-mx-5 flex gap-x-1 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:mx-0 sm:gap-x-0 sm:px-0"
+      className="relative -mx-5 flex overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0"
     >
       {isToday && (
         <Moment value={present}>
@@ -55,7 +55,7 @@ export function TimeStrip({ shown, at }: { shown: Shown; at: number | undefined 
         </Moment>
       )}
       {day.services.map(({ name, opens, closes }) => (
-        <div key={name} className="flex flex-auto gap-x-1 not-first:ml-4 sm:gap-x-0">
+        <div key={name} className="flex flex-auto not-first:ml-4">
           {Array.from({ length: (closes - opens) / rules.slotMinutes }, (_, i) => {
             const time = opens + i * rules.slotMinutes
             return (
@@ -70,15 +70,18 @@ export function TimeStrip({ shown, at }: { shown: Shown; at: number | undefined 
   )
 }
 
+/** On phones five and a half fit, so that a time cut in half shows that there are more. */
 function Moment({ value, taken, children }: { value: string; taken?: number; children: React.ReactNode }) {
   const words = useWords()
   return (
     <Radio
       value={value}
-      className="flex min-h-12 min-w-14 flex-1 cursor-pointer flex-col items-center justify-center rounded-lg leading-tight tabular-nums transition-colors hover:bg-lime/8 data-selected:bg-lime data-selected:text-carob"
+      className={`flex min-h-12 min-w-[calc((100vw-2.25rem)/5.5)] cursor-pointer flex-col items-center justify-center rounded-lg leading-tight tabular-nums -outline-offset-2 transition-colors hover:bg-lime/8 data-focus-visible:outline-2 data-focus-visible:outline-ochre sm:min-w-13 data-selected:bg-lime data-selected:text-carob ${
+        taken === undefined ? 'px-2' : 'flex-1'
+      }`}
     >
       <span className="font-medium">{children}</span>
-      {taken !== undefined && <span className="text-xs opacity-75">{words.tables(taken)}</span>}
+      {taken !== undefined && <span className="text-xs whitespace-nowrap opacity-75">{words.tables(taken)}</span>}
     </Radio>
   )
 }

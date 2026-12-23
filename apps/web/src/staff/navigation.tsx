@@ -4,8 +4,8 @@ import type { DashboardSearch } from '../routes/painel.index'
 
 declare module '@tanstack/react-router' {
   interface HistoryState {
-    /** The panel was opened from the screen behind it, so going back closes it. */
-    fromDashboard?: boolean
+    /** What the screen showed before a panel opened on it. Going back leads there. */
+    behind?: Pick<DashboardSearch, 'vista' | 'momento'>
   }
 }
 
@@ -24,25 +24,25 @@ const isPanelOpen = ({ reserva, mesa, form }: DashboardSearch) =>
 export function usePanel() {
   const router = useRouter()
   const search = dashboardRoute.useSearch()
-  const fromDashboard = useLocation({ select: ({ state }) => state.fromDashboard })
+  const behind = useLocation({ select: ({ state }) => state.behind })
   const isOpen = isPanelOpen(search)
+  const { vista, momento } = search
 
   /** From one panel to the next the history does not grow, so going back always closes it. */
   const target = (panel: PanelSearch) => ({
     to: '/painel' as const,
     search: withPanel(panel),
     replace: isOpen,
-    state: { fromDashboard: isOpen ? fromDashboard : true },
+    state: { behind: isOpen ? behind : { vista, momento } },
     resetScroll: false,
   })
 
   return {
     isOpen,
     target,
-    open: (panel: PanelSearch) => router.navigate(target(panel)),
     close() {
-      if (fromDashboard) router.history.back()
-      else void router.navigate({ ...target({}), replace: true })
+      if (behind && behind.vista === vista && behind.momento === momento) router.history.back()
+      else void router.navigate({ ...target({}), replace: true, state: {} })
     },
   }
 }

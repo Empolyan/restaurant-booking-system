@@ -3,11 +3,9 @@ import type { ReactNode } from 'react'
 import type { Booking } from './api'
 import { BookingRow } from './booking-row'
 import type { Shown } from './day-screen'
-import { isActive } from './service'
+import { isActive, isGone } from './service'
 import { minutesOf } from './time'
 import { useWords } from './words'
-
-const byEnd = (a: Booking, b: Booking) => a.end - b.end
 
 /**
  * Today by what happens next: who is coming, who is here and who is done. Any
@@ -19,22 +17,27 @@ export function DayList({ shown }: { shown: Shown }) {
   const { day, now } = shown
 
   if (Number.isFinite(now)) {
-    const seated = day.bookings.filter(({ status }) => status === 'seated').toSorted(byEnd)
     return (
       <div className="grid gap-x-12 gap-y-9 md:grid-cols-2">
         <Arrivals shown={shown} />
-        <Group title={t`At the table`} count={seated.length} empty={t`Nobody is at the table.`}>
-          <Rows bookings={seated} now={now} />
-        </Group>
+        <Seated shown={shown} />
       </div>
     )
   }
   return (
     <div className="grid gap-x-12 gap-y-9 md:grid-cols-2">
       {day.services.map(({ name, opens, closes }) => {
-        const bookings = day.bookings.filter(({ start }) => start >= opens && start < closes)
+        const bookings = day.bookings.filter(
+          (booking) => !isGone(booking) && booking.start >= opens && booking.start < closes,
+        )
+        const guests = bookings.reduce((sum, { partySize }) => sum + partySize, 0)
         return (
-          <Group key={name} title={words.service(name)} count={bookings.length} empty={t`No bookings yet.`}>
+          <Group
+            key={name}
+            title={words.service(name)}
+            summary={guests > 0 && `${words.bookings(bookings.length)}, ${words.people(guests)}`}
+          >
+            {bookings.length === 0 && <Empty>{t`No bookings yet.`}</Empty>}
             <Rows bookings={bookings} now={now} />
           </Group>
         )
@@ -61,7 +64,10 @@ export function Arrivals({ shown: { day, now }, from }: { shown: Shown; from?: s
     .filter(({ bookings }) => bookings.length > 0)
 
   return (
-    <Group title={from ? t`To arrive from ${from}` : t`To arrive`} count={coming.length} empty={t`Nobody else is expected.`}>
+    <Group title={from ? t`To arrive from ${from}` : t`To arrive`} summary={coming.length}>
+      {coming.length === 0 && (
+        <Empty>{from ? t`No bookings from this time on.` : t`Nobody else is expected.`}</Empty>
+      )}
       {services.map(({ name, bookings }) => (
         <div key={name}>
           {services.length > 1 && <h3 className={`${smallTitle} pt-3`}>{words.service(name)}</h3>}
@@ -72,13 +78,29 @@ export function Arrivals({ shown: { day, now }, from }: { shown: Shown; from?: s
   )
 }
 
-/** Who has left, did not come or cancelled today. */
+/** Who is at a table now, in the order in which they leave. */
+export function Seated({ shown: { day, now } }: { shown: Shown }) {
+  const { t } = useLingui()
+  const seated = day.bookings
+    .filter(({ status }) => status === 'seated')
+    .toSorted((a, b) => a.end - b.end)
+  return (
+    <Group title={t`At the table`} summary={seated.length}>
+      {seated.length === 0 && <Empty>{t`Nobody is at the table.`}</Empty>}
+      <Rows bookings={seated} now={now} />
+    </Group>
+  )
+}
+
+/** Today, everyone who has left or will not come, the latest first. On other days, who does not come. */
 export function Done({ shown: { day, now } }: { shown: Shown }) {
   const { t } = useLingui()
-  const done = day.bookings.filter((booking) => !isActive(booking))
+  const isToday = Number.isFinite(now)
+  const done = day.bookings.filter((booking) => (isToday ? !isActive(booking) : isGone(booking)))
   return (
-    <Group title={t`Done`} count={done.length} empty={t`Nothing yet.`}>
-      <Rows bookings={done} now={now} />
+    <Group title={isToday ? t`Done` : t`Cancelled and missing`} summary={done.length}>
+      {done.length === 0 && <Empty>{isToday ? t`Nothing yet.` : t`None.`}</Empty>}
+      <Rows bookings={isToday ? done.reverse() : done} now={now} />
     </Group>
   )
 }
@@ -87,22 +109,23 @@ const smallTitle = 'font-sans text-[0.9375rem] font-medium tracking-normal text-
 
 interface GroupProps {
   title: string
-  count: number
-  empty: string
+  summary: ReactNode
   children: ReactNode
 }
 
-function Group({ title, count, empty, children }: GroupProps) {
+function Group({ title, summary, children }: GroupProps) {
   return (
     <section>
       <h2 className="flex items-baseline gap-2 border-b border-lime/15 pb-2 font-sans text-lg font-medium tracking-normal">
         {title}
-        <span className="font-normal text-lime-dim tabular-nums">{count}</span>
+        <span className="font-normal text-lime-dim tabular-nums">{summary}</span>
       </h2>
-      <div className="pt-2">{count > 0 ? children : <p className="py-2 text-lime-dim">{empty}</p>}</div>
+      <div className="pt-2">{children}</div>
     </section>
   )
 }
+
+const Empty = ({ children }: { children: string }) => <p className="py-2 text-lime-dim">{children}</p>
 
 function Rows({ bookings, now }: { bookings: Booking[]; now: number }) {
   return (

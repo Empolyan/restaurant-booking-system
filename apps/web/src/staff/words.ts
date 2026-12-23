@@ -48,7 +48,7 @@ export function useWords() {
         case 'late':
           return now === Infinity ? t`Never marked as arrived` : t`${minutes(now - start)} late`
         case 'over':
-          return now === Infinity ? t`Never marked as finished` : t`Until ${until}, ${minutes(now - end)} over`
+          return now === Infinity ? t`Never marked as finished` : t`${minutes(now - end)} past the time`
         case 'seated':
           return t`Seated until ${until}`
         case 'completed':

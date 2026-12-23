@@ -4,7 +4,7 @@ import { Link, getRouteApi, useRouter } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { sessionQuery } from './api'
 import { LanguageButton } from './language-button'
-import { EmptyRoom } from './room-drawing'
+import { EveningRoom } from './room-drawing'
 import { SignIn } from './sign-in'
 
 const route = getRouteApi('/painel/entrar')
@@ -37,8 +37,8 @@ export function SignInPage() {
         </div>
         <SignIn />
       </div>
-      <div aria-hidden="true" className="hidden self-center opacity-60 lg:block">
-        <EmptyRoom />
+      <div aria-hidden="true" className="hidden self-center opacity-85 lg:block">
+        <EveningRoom />
       </div>
     </main>
   )

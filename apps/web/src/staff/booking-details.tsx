@@ -5,6 +5,7 @@ import { intlLocale } from '../i18n'
 import type { Booking, Status } from './api'
 import { BookingRow } from './booking-row'
 import type { Shown } from './day-screen'
+import { Icon } from './icon'
 import { PanelLink } from './navigation'
 import { PanelFrame } from './panel'
 import { situationOf } from './service'
@@ -32,13 +33,21 @@ export function BookingDetails({ booking, shown }: { booking: Booking; shown: Sh
         {words.situation(booking, now)}
       </p>
 
+      {booking.hasNotes && (
+        <p className="flex gap-3 rounded-xl bg-lime/10 px-4 py-3 text-lg leading-snug font-medium">
+          <Icon name="note" className="mt-0.5 size-5" />
+          <span className="min-w-0 whitespace-pre-line [overflow-wrap:anywhere]">
+            {booking.notes ?? t`Has notes that the demo does not show`}
+          </span>
+        </p>
+      )}
+
       <NextSteps booking={booking} now={now} />
 
       {booking.contactHidden && (
         <p className="text-lime-dim">
           <Trans>
-            Someone booked this on the site. The demo shows only initials and hides contacts and
-            notes.
+            A visitor made this booking. The demo shows only the initials and hides the contacts.
           </Trans>
         </p>
       )}
@@ -62,14 +71,6 @@ export function BookingDetails({ booking, shown }: { booking: Booking; shown: Sh
         <dd className="tabular-nums">
           {booking.tableId}
           {seats !== undefined && <span className="text-lime-dim">, {words.seats(seats)}</span>}
-        </dd>
-        <dt>
-          <Trans>Notes</Trans>
-        </dt>
-        <dd className="whitespace-pre-line [overflow-wrap:anywhere]">
-          {booking.notes ?? (
-            <span className="text-lime-dim">{booking.hasNotes ? t`Hidden` : nothing}</span>
-          )}
         </dd>
         <dt>
           <Trans>Phone</Trans>
@@ -147,7 +148,11 @@ export function TableDay({ table, shown, except }: { table: number; shown: Shown
   return (
     <section className="border-t border-lime/15 pt-5">
       <h3 className="pb-1 font-sans text-base font-medium tracking-normal text-lime-dim">
-        <Trans>Also at table {table} on this day</Trans>
+        {except === undefined ? (
+          <Trans>Table {table} on this day</Trans>
+        ) : (
+          <Trans>Also at table {table} on this day</Trans>
+        )}
       </h3>
       <ul>
         {others.map((booking) => (

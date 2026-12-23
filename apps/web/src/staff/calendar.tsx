@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import type { CalendarDate } from '@internationalized/date'
-import { getDayOfWeek } from '@internationalized/date'
 import {
   Button,
   Calendar as AriaCalendar,
@@ -15,13 +14,12 @@ import {
 import { rulesQuery } from '../lib/restaurant'
 import { Icon } from './icon'
 import { roundStyle } from './style'
+import { weekdayNumber } from './time'
 
 /** One month, with the closed days dimmed. */
 export function Calendar(props: Omit<CalendarProps<CalendarDate>, 'children'>) {
   const { data: rules } = useQuery(rulesQuery)
-  // Monday is 0 here and 1 in the rules.
-  const isClosed = (day: CalendarDate) =>
-    rules?.closedWeekdays.includes(getDayOfWeek(day, 'pt-PT', 'mon') + 1)
+  const isClosed = (day: CalendarDate) => rules?.closedWeekdays.includes(weekdayNumber(day.toString()))
 
   return (
     <AriaCalendar firstDayOfWeek="mon" {...props}>

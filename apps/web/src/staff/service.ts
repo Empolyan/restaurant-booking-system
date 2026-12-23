@@ -16,6 +16,9 @@ export function situationOf({ status, start, end }: Booking, now: number): Situa
 /** Whether the booking still needs its table. */
 export const isActive = ({ status }: Booking) => status === 'confirmed' || status === 'seated'
 
+/** Whether its guests will not be there, so that it no longer counts. */
+export const isGone = ({ status }: Booking) => status === 'cancelled' || status === 'no_show'
+
 export const shortestStay = (rules: Rules) =>
   Math.min(...rules.durations.map(({ minutes }) => minutes))
 
@@ -79,7 +82,14 @@ export function startTimes(
 ): Start[] {
   const stay = rules.durations.find(({ maxPartySize }) => partySize <= maxPartySize)?.minutes
   if (stay === undefined) return []
-  const others = bookings.filter((booking) => isActive(booking) && booking.id !== moving?.id)
+  const others = bookings
+    .filter((booking) => isActive(booking) && booking.id !== moving?.id)
+    // Guests who stay longer than planned still have their table.
+    .map(({ tableId, status, start, end }) => ({
+      tableId,
+      start,
+      end: status === 'seated' && Number.isFinite(now) ? Math.max(end, now + 1) : end,
+    }))
   const suitable = tables
     .filter(({ seats }) => seats >= partySize)
     .toSorted((a, b) => a.seats - b.seats || a.id - b.id)

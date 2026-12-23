@@ -1,4 +1,4 @@
-import { fromDate, parseDate, toCalendarDate } from '@internationalized/date'
+import { fromDate, getDayOfWeek, parseDate, toCalendarDate } from '@internationalized/date'
 import { useEffect, useState } from 'react'
 
 /** Every time on the dashboard is the time in the restaurant, wherever the visitor is. */
@@ -50,6 +50,9 @@ export const nowOn = (date: string, clock: Clock) =>
   date === clock.date ? clock.minutes : date < clock.date ? Infinity : -Infinity
 
 export const addDays = (date: string, days: number) => parseDate(date).add({ days }).toString()
+
+/** 1 is Monday and 7 is Sunday, as in the rules. */
+export const weekdayNumber = (date: string) => getDayOfWeek(parseDate(date), 'pt-PT', 'mon') + 1
 
 /** An instant as the time in the restaurant. */
 export const formatTime = (instant: string | number, locale: string) =>
