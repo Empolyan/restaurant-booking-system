@@ -232,6 +232,15 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
+                /** @description `too_many_bookings`: the limit of new bookings from one address per day */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -868,6 +877,15 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
+                /** @description `too_many_bookings`: only in the demo, with the bookings made on the site */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -1198,7 +1216,7 @@ export interface components {
              * @description Stable code. Translate by this.
              * @enum {string}
              */
-            error: "invalid_request" | "not_signed_in" | "wrong_credentials" | "invalid_origin" | "contact_hidden" | "not_found" | "booking_not_found" | "slot_unavailable" | "table_taken" | "table_too_small" | "booking_not_active" | "status_not_allowed" | "change_deadline_passed" | "body_too_large" | "unsupported_media_type" | "validation_error" | "invalid_time" | "closed" | "too_late" | "too_far_ahead" | "too_many_requests" | "internal_error" | "demo_unavailable";
+            error: "invalid_request" | "not_signed_in" | "wrong_credentials" | "invalid_origin" | "contact_hidden" | "not_found" | "booking_not_found" | "slot_unavailable" | "table_taken" | "table_too_small" | "booking_not_active" | "status_not_allowed" | "change_deadline_passed" | "body_too_large" | "unsupported_media_type" | "validation_error" | "invalid_time" | "closed" | "too_late" | "too_far_ahead" | "too_many_requests" | "too_many_bookings" | "internal_error" | "demo_unavailable";
             /** @description English text for developers */
             message?: string;
             /** @description The invalid fields, with `validation_error` */

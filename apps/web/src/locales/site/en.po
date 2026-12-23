@@ -693,6 +693,10 @@ msgstr "This booking can no longer be changed."
 msgid "This booking is over"
 msgstr "This booking is over"
 
+#: src/components/problem.tsx
+msgid "This is a demonstration, so each internet connection can only make a few bookings a day. You can book again tomorrow."
+msgstr "This is a demonstration, so each internet connection can only make a few bookings a day. You can book again tomorrow."
+
 #: src/components/booked.tsx
 msgid "This is a demonstration, so nothing is sent. It would look like this:"
 msgstr "This is a demonstration, so nothing is sent. It would look like this:"

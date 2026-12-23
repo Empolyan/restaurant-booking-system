@@ -1,4 +1,5 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi'
+import type { Context } from 'hono'
 import { StaffMember, type StaffEnv } from '../auth/routes.ts'
 import type { Database } from '../db/client.ts'
 import { failure, json, unreadableBody } from '../responses.ts'
@@ -61,6 +62,7 @@ const createBookingRoute = createRoute({
     409: failure(
       '`slot_unavailable` with suggestions, or `table_taken` or `table_too_small` for a chosen table',
     ),
+    429: failure('`too_many_bookings`: only in the demo, with the bookings made on the site'),
   },
 })
 
@@ -109,6 +111,8 @@ export function addStaffRoutes(
   app: OpenAPIHono<StaffEnv>,
   db: Database,
   now: () => Temporal.Instant,
+  /** Whose new bookings are limited, or nobody. */
+  limitedVisitor: (c: Context) => string | undefined,
 ) {
   app.openAPIRegistry.registerComponent('securitySchemes', 'staffSession', {
     type: 'apiKey',
@@ -128,8 +132,10 @@ export function addStaffRoutes(
 
   app.openapi(createBookingRoute, async (c) => {
     const at = now()
-    const booking = await createStaffBooking(db, c.req.valid('json'), at)
-    return c.json(staffView(booking, c.var.staff.role, at), 201)
+    const { role } = c.var.staff
+    const visitor = role === 'staff' ? undefined : limitedVisitor(c)
+    const booking = await createStaffBooking(db, c.req.valid('json'), at, visitor)
+    return c.json(staffView(booking, role, at), 201)
   })
 
   app.openapi(changeBookingRoute, async (c) => {

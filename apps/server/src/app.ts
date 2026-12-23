@@ -1,5 +1,6 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
 import { sql } from 'drizzle-orm'
+import type { Context } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { HTTPException } from 'hono/http-exception'
 import { createAuth, type AuthSettings } from './auth/auth.ts'
@@ -10,6 +11,7 @@ import { addCronRoutes } from './cron.ts'
 import type { Database } from './db/client.ts'
 import { ApiError } from './errors.ts'
 import { addStaffRoutes } from './staff/routes.ts'
+import { visitorOf } from './visitors.ts'
 
 const Health = z
   .object({ status: z.enum(['ok', 'unavailable']) })
@@ -75,15 +77,17 @@ export function createApp(
       return c.json({ status: 'unavailable' as const }, 503)
     }
   })
-  addBookingRoutes(app, db, now)
 
-  const { origin, cronSecret } = authSettings
+  const { origin, secret, cronSecret, limitAttempts } = authSettings
+  const limitedVisitor = (c: Context) => (limitAttempts ? visitorOf(c, secret) : undefined)
+  addBookingRoutes(app, db, now, limitedVisitor)
+
   const auth = createAuth(db, authSettings)
-  addAuthRoutes(app, auth, origin)
+  addAuthRoutes(app, auth, authSettings)
 
   const staffApp = new OpenAPIHono<StaffEnv>({ defaultHook })
   staffApp.use(requireStaff(auth, origin))
-  addStaffRoutes(staffApp, db, now)
+  addStaffRoutes(staffApp, db, now, limitedVisitor)
   app.route('/staff', staffApp)
 
   addCronRoutes(app, db, cronSecret, now)

@@ -83,9 +83,9 @@ export async function resetDemo(
       .delete(sessions)
       .where(visitorsToo ? or(isExpired, eq(sessions.userId, demoId)) : isExpired)
 
-    const dayAgo = now.subtract({ hours: 24 })
-    await tx.delete(rateLimits).where(lte(rateLimits.lastRequest, dayAgo.epochMilliseconds))
-    await tx.delete(visitorBookings).where(lte(visitorBookings.madeAt, dayAgo))
+    const outdated = now.subtract({ hours: config.bookingLimit.hours })
+    await tx.delete(rateLimits).where(lte(rateLimits.lastRequest, outdated.epochMilliseconds))
+    await tx.delete(visitorBookings).where(lte(visitorBookings.madeAt, outdated))
     return created.length
   })
 }

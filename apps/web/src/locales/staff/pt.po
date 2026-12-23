@@ -602,6 +602,10 @@ msgid "The demo is shared by every visitor and starts over regularly. The contac
 msgstr "A demo é partilhada por todos os visitantes e recomeça com regularidade. Os contactos de quem reserva no site ficam escondidos."
 
 #: src/staff/failure-text.ts
+msgid "The demo takes only a few new bookings a day from each internet connection. Everything else still works."
+msgstr "A demo só aceita algumas reservas novas por dia de cada ligação à internet. Tudo o resto continua a funcionar."
+
+#: src/staff/failure-text.ts
 msgid "The email or the password is not right."
 msgstr "O email ou a palavra-passe não estão certos."
 

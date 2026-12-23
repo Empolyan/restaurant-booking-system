@@ -57,7 +57,8 @@ export const createStaffBooking = (
   db: Database,
   input: Omit<NewBooking, 'locale'>,
   now: Temporal.Instant,
-) => insertBooking(db, { ...input, locale: 'pt' }, staffLimits(now))
+  visitor: string | undefined,
+) => insertBooking(db, { ...input, locale: 'pt' }, staffLimits(now), visitor)
 
 export function changeStaffBooking(
   db: Database,

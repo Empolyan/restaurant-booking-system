@@ -4,7 +4,8 @@ import { createMiddleware } from 'hono/factory'
 import { userRole } from '../db/schema.ts'
 import { ApiError } from '../errors.ts'
 import { failure, json, unreadableBody } from '../responses.ts'
-import type { Auth } from './auth.ts'
+import { visitorOf } from '../visitors.ts'
+import type { Auth, AuthSettings } from './auth.ts'
 
 const role = z.enum(userRole.enumValues)
 
@@ -87,12 +88,18 @@ const sessionRoute = createRoute({
  * The only parts of better-auth that can be reached. Its other endpoints, such
  * as changing a password or listing sessions, do not exist for the outside.
  */
-export function addAuthRoutes(app: OpenAPIHono, auth: Auth, origin: string) {
+export function addAuthRoutes(
+  app: OpenAPIHono,
+  auth: Auth,
+  { origin, secret }: Pick<AuthSettings, 'origin' | 'secret'>,
+) {
   /** Hands a request to better-auth, which checks the origin and limits attempts. */
   async function post(c: Context, path: string, body: object) {
     const headers = new Headers(c.req.raw.headers)
     headers.set('Content-Type', 'application/json')
     headers.delete('Content-Length')
+    // It stores the address that it counts, so it gets one that only stands for the real one.
+    headers.set('X-Forwarded-For', asAddress(visitorOf(c, secret)))
     const url = `${origin}/api/auth${path}`
     const request = new Request(url, { method: 'POST', headers, body: JSON.stringify(body) })
 
@@ -130,6 +137,9 @@ export function addAuthRoutes(app: OpenAPIHono, auth: Auth, origin: string) {
     return c.json({ user: { name, email, role }, session: { expiresAt } }, 200)
   })
 }
+
+/** The first half of the hash, written as an IPv6 address. */
+const asAddress = (hash: string) => (hash.slice(0, 32).match(/.{4}/g) ?? []).join(':')
 
 /** Lets only signed-in people through, and only changes that come from the site itself. */
 export const requireStaff = (auth: Auth, origin: string) =>

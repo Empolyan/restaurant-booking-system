@@ -16,6 +16,8 @@ export function useFailureText() {
         return t`The email or the password is not right.`
       case 'too_many_requests':
         return t`Too many attempts. Wait a minute and try again.`
+      case 'too_many_bookings':
+        return t`The demo takes only a few new bookings a day from each internet connection. Everything else still works.`
       case 'demo_unavailable':
         return t`The demo is not available right now.`
       case 'contact_hidden':

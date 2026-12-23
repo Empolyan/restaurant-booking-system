@@ -4,6 +4,7 @@ import { config } from '../config.ts'
 import type { Database } from '../db/client.ts'
 import { bookings, type Booking } from '../db/schema.ts'
 import { ApiError } from '../errors.ts'
+import { limitBookings } from '../visitors.ts'
 import {
   found,
   keepOnTable,
@@ -42,11 +43,12 @@ export async function createBooking(
   db: Database,
   input: NewBooking & { manageToken: string },
   now: Temporal.Instant,
+  visitor: string | undefined,
 ) {
   const earlier = await findBooking(db, input.manageToken)
   if (earlier) return { booking: earlier, isNew: false }
   try {
-    return { booking: await insertBooking(db, input, customerLimits(now)), isNew: true }
+    return { booking: await insertBooking(db, input, customerLimits(now), visitor), isNew: true }
   } catch (error) {
     // The same request may have arrived twice at the same time.
     const twin = await findBooking(db, input.manageToken)
@@ -59,16 +61,20 @@ export function insertBooking(
   db: Database,
   { name, email, phone, notes, locale, tableId, manageToken, ...wish }: NewBooking,
   limits: Limits,
+  /** Whose bookings are limited. */
+  visitor: string | undefined,
 ) {
-  return placeOnTable(db, wish, { limits, tableId }, async (tx, placement) => {
-    const contact = { name, email, phone, notes: notes || null, locale }
-    const tokenHash = manageToken && hashToken(manageToken)
-    const [created] = await tx
-      .insert(bookings)
-      .values({ ...placement, ...contact, code: randomCode(), tokenHash })
-      .returning()
-    return found(created)
-  })
+  const contact = { name, email, phone, notes: notes || null, locale }
+  const tokenHash = manageToken && hashToken(manageToken)
+  return limitBookings(db, visitor, limits.now, (tx) =>
+    placeOnTable(tx, wish, { limits, tableId }, async (attempt, placement) => {
+      const [created] = await attempt
+        .insert(bookings)
+        .values({ ...placement, ...contact, code: randomCode(), tokenHash })
+        .returning()
+      return found(created)
+    }),
+  )
 }
 
 async function findBooking(db: Database, token: string) {
