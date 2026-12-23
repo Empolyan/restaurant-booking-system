@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomInt } from 'node:crypto'
+import { createHash, randomInt } from 'node:crypto'
 import { DrizzleQueryError, eq } from 'drizzle-orm'
 import pg from 'pg'
 import { config } from '../config.ts'
@@ -21,7 +21,7 @@ interface Wish {
   partySize: number
 }
 
-export type NewBooking = Wish & Contact & Pick<Booking, 'locale'>
+export type NewBooking = Wish & Contact & Pick<Booking, 'locale'> & { manageToken: string }
 export type BookingChange = { [K in keyof (Wish & Contact)]?: (Wish & Contact)[K] | undefined }
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')
@@ -32,17 +32,32 @@ function randomCode() {
   return Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join('')
 }
 
+/**
+ * Books once per token, because a visitor who got no answer tries again. Then
+ * the first booking counts, whatever the second request asks for.
+ */
 export async function createBooking(db: Database, input: NewBooking, now: Temporal.Instant) {
-  const { date, time, partySize, name, email, phone, notes, locale } = input
-  const token = randomBytes(32).toString('base64url')
+  const earlier = await findBooking(db, input.manageToken)
+  if (earlier) return { booking: earlier, isNew: false }
+  try {
+    return { booking: await insertBooking(db, input, now), isNew: true }
+  } catch (error) {
+    // The same request may have arrived twice at the same time.
+    const twin = await findBooking(db, input.manageToken)
+    if (twin) return { booking: twin, isNew: false }
+    throw error
+  }
+}
 
-  const booking = await placeOnTable(db, { date, time, partySize }, now, async (tx, placement) => {
+function insertBooking(db: Database, input: NewBooking, now: Temporal.Instant) {
+  const { date, time, partySize, name, email, phone, notes, locale, manageToken } = input
+  return placeOnTable(db, { date, time, partySize }, now, async (tx, placement) => {
     const [created] = await tx
       .insert(bookings)
       .values({
         ...placement,
         code: randomCode(),
-        tokenHash: hashToken(token),
+        tokenHash: hashToken(manageToken),
         name,
         email,
         phone,
@@ -52,11 +67,15 @@ export async function createBooking(db: Database, input: NewBooking, now: Tempor
       .returning()
     return created
   })
-  return { booking, token }
+}
+
+async function findBooking(db: Database, token: string) {
+  const [booking] = await db.select().from(bookings).where(eq(bookings.tokenHash, hashToken(token)))
+  return booking
 }
 
 export async function getBooking(db: Database, token: string) {
-  const [booking] = await db.select().from(bookings).where(eq(bookings.tokenHash, hashToken(token)))
+  const booking = await findBooking(db, token)
   if (!booking) throw new ApiError('booking_not_found')
   return booking
 }
