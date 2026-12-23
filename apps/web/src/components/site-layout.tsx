@@ -26,9 +26,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
   // The keyboard goes on from the new page, or from the part of it that a link leads to.
   useEffect(() => {
-    const id = location.hash || (page === pageBefore.current ? '' : 'content')
+    const isNew = page !== pageBefore.current
     pageBefore.current = page
-    document.getElementById(id)?.focus({ preventScroll: true })
+    const part = document.getElementById(location.hash)
+    const start = part ?? (isNew ? document.getElementById('content') : null)
+    start?.focus({ preventScroll: true })
   }, [location, page])
 
   return (

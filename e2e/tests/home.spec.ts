@@ -80,7 +80,7 @@ test('still leads to booking when the API is down', async ({ page }) => {
   await page.route(({ pathname }) => pathname.startsWith('/api/'), (route) => route.fulfill({ status: 503, json: {} }))
   await page.goto('/')
   await page.getByRole('main').getByRole('link', { name: 'Reservar mesa' }).first().click()
-  await expect(h1(page)).toHaveText('As reservas online abrem em breve')
+  await expect(h1(page)).toHaveText('Quando vens?')
 })
 
 test('shows the still photo without WebGL', async ({ page }) => {
@@ -193,7 +193,7 @@ test('keeps a booking button in reach after the opening', async ({ page }) => {
   await page.locator('#room').scrollIntoViewIfNeeded()
   await expect(book).toBeInViewport()
   await book.click()
-  await expect(h1(page)).toHaveText('As reservas online abrem em breve')
+  await expect(h1(page)).toHaveText('Quando vens?')
 })
 
 test('the navigation leads to each part of the page', async ({ page }) => {
@@ -295,8 +295,10 @@ test('stopped photos are lit, whole and the right ones', { tag: '@fire' }, async
 
   await page.evaluate(() => scrollTo(0, 0))
   await page.getByRole('main').getByRole('link', { name: 'Reservar mesa' }).first().click()
-  await expect(h1(page)).toHaveText('As reservas online abrem em breve')
-  await expect(page.getByRole('button', { name: 'Parar o movimento' })).toHaveCount(0)
+  await expect(h1(page)).toHaveText('Quando vens?')
+  // The photo of the next page is stopped too.
+  const toggle = page.getByRole('button', { name: 'Parar o movimento' })
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
   await page.goBack()
   await expect.poll(() => brightness(page, fish), { timeout: 20_000 }).toBeGreaterThan(30)
 })
