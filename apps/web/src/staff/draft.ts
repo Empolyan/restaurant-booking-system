@@ -50,6 +50,15 @@ export function tableFor({ tableId }: Draft, start: Start | undefined, moving?: 
   return free(tableId) ?? free(moving?.tableId) ?? start?.tables[0]
 }
 
+/** The draft as it opened in name, contacts and notes, for a booking that hides them. */
+export const withContactOf = (draft: Draft, { name, phone, email, notes }: Draft): Draft => ({
+  ...draft,
+  name,
+  phone,
+  email,
+  notes,
+})
+
 /** The contact fields that the API would refuse. */
 export function contactProblems({ name, phone, email }: Draft) {
   return {

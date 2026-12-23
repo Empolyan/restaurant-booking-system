@@ -100,6 +100,29 @@ test.describe('during service', () => {
     expect(await day.bookings()).toMatchObject([{ id, time: '21:00', partySize: 3, tableId: 9 }])
   })
 
+  test('saving a form keeps what a colleague changed meanwhile', async ({ page }) => {
+    const day = await emptyDay(page)
+    const { id } = await day.book({ time: '20:00', name: 'Ana Exemplo', tableId: 7 })
+    await page.goto(`/painel?dia=${day.date}&reserva=${id}&form=mudar`)
+    await choose(page, 'Hora', '21:00')
+    await day.change(id, { partySize: 4 })
+    const renewed = page.waitForResponse('**/api/staff/day?*')
+    await returnToTab(page)
+    await renewed
+    await save(page).click()
+    await expect(message(page)).toContainText('Guardada')
+    expect(await day.bookings()).toMatchObject([{ time: '21:00', partySize: 4 }])
+  })
+
+  test('the demo can move the booking of a visitor with a phone number', async ({ page }) => {
+    const day = await emptyDay(page)
+    const { id } = await day.book({ time: '20:00', name: 'Ana Exemplo', phone: '+351 900 000 077' })
+    await page.goto(`/painel?dia=${day.date}&reserva=${id}&form=mudar`)
+    await choose(page, 'Hora', '21:00')
+    await save(page).click()
+    await expect(message(page)).toContainText('Guardada')
+  })
+
   test('seats guests, cancels a booking and takes both back', async ({ page }) => {
     const day = await emptyDay(page)
     await day.book({ time: '20:00', name: 'Ana Exemplo' })
@@ -251,6 +274,18 @@ test.describe('during service', () => {
     await page.getByRole('button', { name: 'Chegou A. E.' }).click()
     await expect(message(page)).toContainText('Sem ligação ao sistema do restaurante.')
     await expect(list(page, 'Por chegar').getByRole('link', { name: 'A. E.' })).toBeVisible()
+  })
+
+  test('signing in never leads to another site', async ({ page, baseURL }) => {
+    await page.route('https://example.com/**', (route) => route.fulfill({ body: 'Another site' }))
+    await page.goto('/painel/entrar?volta=https://example.com/')
+    await page.waitForURL((url) => url.pathname !== '/painel/entrar')
+    expect(new URL(page.url()).origin).toBe(baseURL)
+  })
+
+  test('an address with a wrong date opens today', async ({ page }) => {
+    await page.goto('/painel?dia=2026-02-31')
+    await expect(page.getByRole('link', { name: 'Nova reserva' })).toBeVisible()
   })
 
   test('says that the restaurant is closed, and books the next open day', async ({ page }) => {

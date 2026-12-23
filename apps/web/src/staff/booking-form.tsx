@@ -36,6 +36,7 @@ import {
   emptyDraft,
   newBooking,
   tableFor,
+  withContactOf,
   type Draft,
 } from './draft'
 import { useFailureText } from './failure-text'
@@ -99,7 +100,9 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
   const start = starts.find(({ time }) => time === draft.time)
   const table = tableFor(draft, start, moving)
   const asked = table && table.id === draft.tableId ? table.id : undefined
-  const problems = contactProblems(draft)
+  // The demo sees a masked contact, which is neither right nor its to change.
+  const isHidden = booking?.contactHidden ?? false
+  const problems = isHidden ? undefined : contactProblems(draft)
   const locale = intlLocale(i18n.locale)
   const longDate = (value: string) => formatDate(value, locale, clock.date.slice(0, 4))
 
@@ -108,7 +111,8 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
       if (!booking) {
         return read(api.POST('/api/staff/bookings', { body: newBooking(draft, time, asked) }))
       }
-      const body = changesTo(initial, draft, time, asked)
+      const sent = isHidden ? withContactOf(draft, initial) : draft
+      const body = changesTo(initial, sent, time, asked)
       if (Object.keys(body).length === 0) return booking
       const params = { path: { id: booking.id } }
       return read(api.PATCH('/api/staff/bookings/{id}', { params, body }))
@@ -137,7 +141,7 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setTried(true)
-    const wrong = !table ? 'time' : (['name', 'phone', 'email'] as const).find((name) => problems[name])
+    const wrong = !table ? 'time' : (['name', 'phone', 'email'] as const).find((name) => problems?.[name])
     if (wrong === undefined && draft.time !== undefined) return save.mutate(draft.time)
     form.current?.querySelector<HTMLElement>(`[name=${wrong}]:not(:disabled)`)?.focus()
   }
@@ -302,7 +306,7 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
           </Select>
         )}
 
-        {booking?.contactHidden ? (
+        {isHidden ? (
           <p className="text-lime-dim">
             <Trans>
               The demo hides the name, contacts and notes of real visitors, so they stay as they are.
@@ -324,7 +328,7 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
               maxLength={rules.maxLength.name}
               value={draft.name}
               onChange={(name) => set({ name })}
-              error={tried && problems.name ? t`Write the name of the guest.` : undefined}
+              error={tried && problems?.name ? t`Write the name of the guest.` : undefined}
             />
             <TextField
               name="phone"
@@ -334,7 +338,7 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
               validationBehavior="aria"
               value={draft.phone}
               onChange={(phone) => set({ phone })}
-              error={tried && problems.phone ? t`Check the number.` : undefined}
+              error={tried && problems?.phone ? t`Check the number.` : undefined}
             />
             <TextField
               name="email"
@@ -345,7 +349,7 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
               maxLength={rules.maxLength.email}
               value={draft.email}
               onChange={(email) => set({ email })}
-              error={tried && problems.email ? t`Check the address.` : undefined}
+              error={tried && problems?.email ? t`Check the address.` : undefined}
             />
             <AriaTextField
               name="notes"
