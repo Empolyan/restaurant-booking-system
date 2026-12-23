@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - e2e
+
+engineStrict: true
+
+# esbuild ships its binary as an optional package, so its script is not needed.
+allowBuilds:
+  esbuild: false
+
+# openapi-typescript works with TypeScript 6 but still declares 5.x.
+peerDependencyRules:
+  allowedVersions:
+    openapi-typescript>typescript: "6"
