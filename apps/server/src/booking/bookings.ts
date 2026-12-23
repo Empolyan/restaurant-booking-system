@@ -1,28 +1,29 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto'
-import { DrizzleQueryError, eq } from 'drizzle-orm'
-import pg from 'pg'
+import { eq, type SQL } from 'drizzle-orm'
 import { config } from '../config.ts'
 import type { Database } from '../db/client.ts'
-import { bookings, tables, type Booking } from '../db/schema.ts'
+import { bookings, type Booking } from '../db/schema.ts'
 import { ApiError } from '../errors.ts'
-import { loadFreeTables, suggestSlots } from './availability.ts'
-import { dateProblem, hasEnoughNotice, localParts, slotsOn, type Slot } from './slots.ts'
+import {
+  found,
+  keepOnTable,
+  placeOnTable,
+  updateBooking,
+  type PlacementRules,
+  type Wish,
+} from './placement.ts'
+import { customerLimits, localParts, type Limits } from './slots.ts'
 
 interface Contact {
   name: string
-  email: string
-  phone: string
+  email?: string | null | undefined
+  phone?: string | null | undefined
   notes?: string | null | undefined
 }
 
-interface Wish {
-  date: string
-  time: string
-  partySize: number
-}
-
-export type NewBooking = Wish & Contact & Pick<Booking, 'locale'>
-export type BookingChange = { [K in keyof (Wish & Contact)]?: (Wish & Contact)[K] | undefined }
+type Details = Wish & Contact & Pick<PlacementRules, 'tableId'>
+export type NewBooking = Details & Pick<Booking, 'locale'>
+export type BookingChange = { [K in keyof Details]?: Details[K] | undefined }
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')
 
@@ -33,26 +34,25 @@ function randomCode() {
 }
 
 export async function createBooking(db: Database, input: NewBooking, now: Temporal.Instant) {
-  const { date, time, partySize, name, email, phone, notes, locale } = input
   const token = randomBytes(32).toString('base64url')
+  const booking = await insertBooking(db, input, customerLimits(now), hashToken(token))
+  return { booking, token }
+}
 
-  const booking = await placeOnTable(db, { date, time, partySize }, now, async (tx, placement) => {
+export function insertBooking(
+  db: Database,
+  { name, email, phone, notes, locale, tableId, ...wish }: NewBooking,
+  limits: Limits,
+  tokenHash?: string,
+) {
+  return placeOnTable(db, wish, { limits, tableId }, async (tx, placement) => {
+    const contact = { name, email, phone, notes: notes || null, locale }
     const [created] = await tx
       .insert(bookings)
-      .values({
-        ...placement,
-        code: randomCode(),
-        tokenHash: hashToken(token),
-        name,
-        email,
-        phone,
-        notes: notes || null,
-        locale,
-      })
+      .values({ ...placement, ...contact, code: randomCode(), tokenHash })
       .returning()
-    return created
+    return found(created)
   })
-  return { booking, token }
 }
 
 export async function getBooking(db: Database, token: string) {
@@ -69,52 +69,59 @@ export function changeBooking(
 ) {
   return db.transaction(async (tx) => {
     const booking = await lockChangeableBooking(tx, token, now)
-    const current = { ...localParts(booking.startsAt), partySize: booking.partySize }
-    const wish = {
-      date: change.date ?? current.date,
-      time: change.time ?? current.time,
-      partySize: change.partySize ?? current.partySize,
-    }
-    const contact = {
-      name: change.name ?? booking.name,
-      email: change.email ?? booking.email,
-      phone: change.phone ?? booking.phone,
-      notes: change.notes === undefined ? booking.notes : change.notes || null,
-    }
-    const update = async (on: Database, values: Partial<Booking>) => {
-      const [updated] = await on
-        .update(bookings)
-        .set(values)
-        .where(eq(bookings.id, booking.id))
-        .returning()
-      return updated
-    }
-
-    const sameTable =
-      wish.date === current.date &&
-      wish.time === current.time &&
-      wish.partySize === current.partySize
-    if (sameTable) return found(await update(tx, contact))
-
-    return placeOnTable(
-      tx,
-      wish,
-      now,
-      (attempt, placement) => update(attempt, { ...contact, ...placement }),
-      booking.id,
-    )
+    return applyChange(tx, booking, change, { limits: customerLimits(now) })
   })
+}
+
+/** Applies a change to a locked booking, completely or not at all. */
+export function applyChange(
+  tx: Database,
+  booking: Booking,
+  change: BookingChange,
+  rules: PlacementRules,
+) {
+  const current = localParts(booking.startsAt)
+  const { date = current.date, time = current.time, partySize = booking.partySize } = change
+  const values = {
+    ...mergeContact(booking, change),
+    invented: booking.invented && !changesContact(booking, change),
+  }
+
+  const staysPut =
+    date === current.date &&
+    time === current.time &&
+    partySize === booking.partySize &&
+    (change.tableId ?? booking.tableId) === booking.tableId
+  if (staysPut) return keepOnTable(tx, booking, values)
+
+  return placeOnTable(
+    tx,
+    { date, time, partySize },
+    { ...rules, tableId: change.tableId, moving: booking },
+    (attempt, placement) => updateBooking(attempt, booking, { ...values, ...placement }),
+  )
+}
+
+function mergeContact(booking: Booking, change: BookingChange) {
+  const { name = booking.name, email = booking.email, phone = booking.phone } = change
+  const notes = change.notes === undefined ? booking.notes : change.notes || null
+  return { name, email, phone, notes }
+}
+
+export function changesContact(booking: Booking, change: BookingChange) {
+  const { name, email, phone, notes } = mergeContact(booking, change)
+  return (
+    name !== booking.name ||
+    email !== booking.email ||
+    phone !== booking.phone ||
+    notes !== booking.notes
+  )
 }
 
 export function cancelBooking(db: Database, token: string, now: Temporal.Instant) {
   return db.transaction(async (tx) => {
     const booking = await lockChangeableBooking(tx, token, now)
-    const [cancelled] = await tx
-      .update(bookings)
-      .set({ status: 'cancelled' })
-      .where(eq(bookings.id, booking.id))
-      .returning()
-    return found(cancelled)
+    return updateBooking(tx, booking, { status: 'cancelled' })
   })
 }
 
@@ -124,72 +131,16 @@ export const changeDeadline = (booking: Booking) =>
 export const canChange = (booking: Booking, now: Temporal.Instant) =>
   booking.status === 'confirmed' && Temporal.Instant.compare(now, changeDeadline(booking)) <= 0
 
-/** Locks the row, so that two changes of one booking happen one after the other. */
 async function lockChangeableBooking(tx: Database, token: string, now: Temporal.Instant) {
-  const [booking] = await tx
-    .select()
-    .from(bookings)
-    .where(eq(bookings.tokenHash, hashToken(token)))
-    .for('update')
-  if (!booking) throw new ApiError('booking_not_found')
+  const booking = await lockBooking(tx, eq(bookings.tokenHash, hashToken(token)))
   if (booking.status !== 'confirmed') throw new ApiError('booking_not_active')
   if (!canChange(booking, now)) throw new ApiError('change_deadline_passed')
   return booking
 }
 
-type Placement = Pick<Booking, 'tableId' | 'startsAt' | 'endsAt' | 'partySize'>
-
-/**
- * Writes a booking on the smallest free table. The list of free tables may be
- * out of date by the time of writing. Then PostgreSQL rejects the overlap and
- * the next table is tried.
- */
-async function placeOnTable(
-  db: Database,
-  { date, time, partySize }: Wish,
-  now: Temporal.Instant,
-  write: (tx: Database, placement: Placement) => Promise<Booking | undefined>,
-  ignoredBookingId?: number,
-) {
-  const slot = findSlot({ date, time, partySize }, now)
-  const freeTables = await loadFreeTables(db, partySize, slot, ignoredBookingId)
-
-  for (const table of freeTables(slot)) {
-    try {
-      // Inside a change this is a savepoint, so a rejected attempt undoes only itself.
-      return await db.transaction(async (tx) => {
-        // Two overlapping writes can deadlock in the constraint check, each waiting
-        // for the other. Queueing for the table first prevents that.
-        await tx.select().from(tables).where(eq(tables.id, table.id)).for('no key update')
-        const { startsAt, endsAt } = slot
-        return found(await write(tx, { tableId: table.id, startsAt, endsAt, partySize }))
-      })
-    } catch (error) {
-      if (!isOverlap(error)) throw error
-    }
-  }
-
-  const suggestions = await suggestSlots(db, date, slot, partySize, now, ignoredBookingId)
-  throw new ApiError('slot_unavailable', {
-    suggestions: suggestions.map(({ time, startsAt }) => ({ time, startsAt })),
-  })
-}
-
-function findSlot({ date, time, partySize }: Wish, now: Temporal.Instant): Slot {
-  const problem = dateProblem(date, now)
-  if (problem) throw new ApiError(problem)
-  const slot = slotsOn(date, partySize).find((candidate) => candidate.time === time)
-  if (!slot) throw new ApiError('invalid_time')
-  if (!hasEnoughNotice(slot, now)) throw new ApiError('too_late')
-  return slot
-}
-
-const isOverlap = (error: unknown) =>
-  error instanceof DrizzleQueryError &&
-  error.cause instanceof pg.DatabaseError &&
-  error.cause.code === '23P01'
-
-function found(booking: Booking | undefined) {
-  if (!booking) throw new Error('The booking was not returned')
+/** Locks the row, so that two changes of one booking happen one after the other. */
+export async function lockBooking(tx: Database, where: SQL) {
+  const [booking] = await tx.select().from(bookings).where(where).for('update')
+  if (!booking) throw new ApiError('booking_not_found')
   return booking
 }

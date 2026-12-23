@@ -2,11 +2,12 @@ import { and, asc, gte, inArray, ne, sql } from 'drizzle-orm'
 import { config } from '../config.ts'
 import type { Database } from '../db/client.ts'
 import { bookings, tables } from '../db/schema.ts'
-import { dateProblem, hasEnoughNotice, slotsOn, type Slot } from './slots.ts'
+import { dateProblem, slotsOn, startsInTime, type Limits, type Slot } from './slots.ts'
+import { activeStatuses } from './statuses.ts'
 
 type Range = Pick<Slot, 'startsAt' | 'endsAt'>
 
-const overlaps = (a: Range, b: Range) =>
+export const overlaps = (a: Range, b: Range) =>
   Temporal.Instant.compare(a.startsAt, b.endsAt) < 0 &&
   Temporal.Instant.compare(b.startsAt, a.endsAt) < 0
 
@@ -33,7 +34,7 @@ export async function loadFreeTables(
     .from(bookings)
     .where(
       and(
-        inArray(bookings.status, ['confirmed', 'seated']),
+        inArray(bookings.status, activeStatuses),
         sql`tstzrange(${bookings.startsAt}, ${bookings.endsAt}, '[)')
           && tstzrange(${range.startsAt.toString()}, ${range.endsAt.toString()}, '[)')`,
         ignoredBookingId === undefined ? undefined : ne(bookings.id, ignoredBookingId),
@@ -56,13 +57,13 @@ export async function findAvailability(
   db: Database,
   date: string,
   partySize: number,
-  now: Temporal.Instant,
+  limits: Limits,
   ignoredBookingId?: number,
 ): Promise<AvailableSlots> {
-  const problem = dateProblem(date, now)
+  const problem = dateProblem(date, limits)
   if (problem) return { slots: [], reason: problem }
 
-  const slots = slotsOn(date, partySize).filter((slot) => hasEnoughNotice(slot, now))
+  const slots = slotsOn(date, partySize).filter((slot) => startsInTime(slot, limits))
   const [first, last] = [slots.at(0), slots.at(-1)]
   if (!first || !last) return { slots: [], reason: 'too_late' }
 
@@ -78,10 +79,10 @@ export async function suggestSlots(
   date: string,
   wanted: Slot,
   partySize: number,
-  now: Temporal.Instant,
+  limits: Limits,
   ignoredBookingId?: number,
 ) {
-  const { slots } = await findAvailability(db, date, partySize, now, ignoredBookingId)
+  const { slots } = await findAvailability(db, date, partySize, limits, ignoredBookingId)
   const distance = (slot: Slot) =>
     Math.abs(slot.startsAt.epochMilliseconds - wanted.startsAt.epochMilliseconds)
   return slots

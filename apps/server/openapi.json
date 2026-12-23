@@ -244,6 +244,8 @@
               "not_found",
               "booking_not_found",
               "slot_unavailable",
+              "table_taken",
+              "table_too_small",
               "booking_not_active",
               "change_deadline_passed",
               "body_too_large",

@@ -501,7 +501,7 @@ export interface components {
              * @description Stable code. Translate by this.
              * @enum {string}
              */
-            error: "invalid_request" | "not_found" | "booking_not_found" | "slot_unavailable" | "booking_not_active" | "change_deadline_passed" | "body_too_large" | "unsupported_media_type" | "validation_error" | "invalid_time" | "closed" | "too_late" | "too_far_ahead" | "internal_error";
+            error: "invalid_request" | "not_found" | "booking_not_found" | "slot_unavailable" | "table_taken" | "table_too_small" | "booking_not_active" | "change_deadline_passed" | "body_too_large" | "unsupported_media_type" | "validation_error" | "invalid_time" | "closed" | "too_late" | "too_far_ahead" | "internal_error";
             /** @description English text for developers */
             message?: string;
             /** @description The invalid fields, with `validation_error` */
