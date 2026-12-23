@@ -1,0 +1,56 @@
+# Roadmap
+
+One branch and one pull request per phase. A phase is done when it was tried in
+the running app, tests pass, this file is current and the code is merged.
+
+## Phase 0: foundation
+
+- [x] Repository connected, privacy checks on commit, push and CI
+- [x] Project docs and agent definitions
+- [x] Monorepo with API, site and local PostgreSQL
+- [x] CI: secret scan, types, lint, tests, build, end-to-end
+- [x] Simple page that talks to the API
+
+## Phase 1: visual design
+
+- [ ] Restaurant name and fictional contact details
+- [ ] Design tokens, fonts, buttons and form fields
+- [ ] Complete home page on mobile and desktop
+- [ ] Licensed photos recorded in `docs/credits.md`
+- [ ] Owner approval (blocks the screens of phases 3 and 4)
+
+## Phase 2: booking engine
+
+- [ ] Schema with the exclusion constraint and seed tables
+- [ ] Booking rules in one config module
+- [ ] Availability, including daylight saving changes
+- [ ] API to create, view, change and cancel a booking
+- [ ] Tests against real PostgreSQL, including simultaneous requests
+
+## Phase 3: booking site
+
+- [ ] Menu with prices and allergens
+- [ ] Booking flow and confirmation with `.ics` file
+- [ ] Manage a booking through the private link
+- [ ] Portuguese and English
+
+## Phase 4: staff dashboard
+
+- [ ] Login and demo access
+- [ ] Today, day timeline and floor plan
+- [ ] Create, change and cancel bookings, and update their status
+
+## Phase 5: online
+
+- [ ] Neon and Vercel
+- [ ] Demo data, daily reset, masked contacts and booking limits
+
+## Phase 6: showcase
+
+- [ ] README with screenshots, demo link and how double bookings are prevented
+- [ ] Final review of speed, accessibility and copy
+
+## Decisions
+
+- Local ports: site 5273, API 8887, PostgreSQL 55433.
+- Git hooks are plain shell scripts in `.githooks`, so they add no dependency.
