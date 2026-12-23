@@ -63,6 +63,7 @@ export function BookingForm(props: Props) {
   const [lost, setLost] = useState<LostWish>()
   const timeStep = useRef<HTMLElement>(null)
   const contactStep = useRef<HTMLElement>(null)
+  const form = useRef<HTMLFormElement>(null)
   const button = useRef<HTMLButtonElement>(null)
 
   const availability = useQuery({
@@ -74,6 +75,14 @@ export function BookingForm(props: Props) {
   const slots = (!availability.isPlaceholderData && availability.data?.slots) || []
   const slot = slots.find((slot) => slot.time === time)
 
+  // Someone quick can send before the times of the last choice are there.
+  const [waiting, setWaiting] = useState(false)
+  const isLoading =
+    availability.isFetching && (availability.isPlaceholderData || availability.isPending)
+  useEffect(() => {
+    if (waiting && !isLoading) form.current?.requestSubmit()
+  }, [waiting, isLoading])
+
   const mutation = useMutation({
     mutationKey: sending,
     mutationFn: ({ wish }: { wish: Wish; slot: Slot }) => send(wish),
@@ -82,8 +91,6 @@ export function BookingForm(props: Props) {
     onError: (error, { wish: { date, partySize }, slot }) => {
       if (isAnswerLost(error)) setLost({ date, partySize, slot })
       void queryClient.invalidateQueries({ queryKey: ['availability'] })
-      // A change whose answer was lost may be in place already.
-      if (token) void queryClient.invalidateQueries({ queryKey: ['booking', token] })
       if (error instanceof Problem) setRefused(error.fields)
     },
   })
@@ -91,6 +98,7 @@ export function BookingForm(props: Props) {
   const change = (part: Partial<Draft>) => {
     // While it is being sent, the answer still has to show up here.
     if (!mutation.isPending) mutation.reset()
+    setWaiting(false)
     onChange({ ...draft, ...part })
   }
   const shownDay = availability.isPlaceholderData ? undefined : availability.data?.date
@@ -105,6 +113,8 @@ export function BookingForm(props: Props) {
     event.preventDefault()
     // Asked here and not from the last render, so that two quick presses send only once.
     if (queryClient.isMutating({ mutationKey: sending })) return
+    setWaiting(isLoading)
+    if (isLoading) return
     const times = slots.map(({ time }) => time)
     const open = openPart(draft, max, times)
     // Its explanation is already there.
@@ -144,6 +154,7 @@ export function BookingForm(props: Props) {
   const until = leave && localParts(leave, rules.timezone).time
   const locale = intlLocale(i18n.locale)
   const { error } = mutation
+  const isSending = mutation.isPending || waiting
   const suggestions = error instanceof Problem ? error.suggestions : []
 
   return (
@@ -230,6 +241,7 @@ export function BookingForm(props: Props) {
             // Only the contact is a form. Enter would otherwise also submit from the choices
             // above, and turn the page of the calendar, whose hidden button comes first.
             <Form
+              ref={form}
               onSubmit={submit}
               validationBehavior="aria"
               className="transition-[opacity,translate] duration-700 ease-calm motion-reduce:transition-none starting:translate-y-4 starting:opacity-0"
@@ -325,10 +337,10 @@ export function BookingForm(props: Props) {
                 <Button
                   ref={button}
                   type="submit"
-                  isPending={mutation.isPending}
+                  isPending={isSending}
                   className={buttonStyle()}
                 >
-                  {mutation.isPending ? pendingAction : action}
+                  {isSending ? pendingAction : action}
                 </Button>
                 {children}
               </div>
