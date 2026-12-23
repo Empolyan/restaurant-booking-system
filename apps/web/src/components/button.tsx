@@ -6,7 +6,7 @@ const base =
 
 const variants = {
   primary: 'bg-ochre text-carob hover:bg-ochre-soft',
-  quiet: 'border border-lime/35 text-lime hover:border-lime hover:bg-lime hover:text-carob',
+  quiet: 'border border-lime/45 text-lime hover:border-lime hover:bg-lime hover:text-carob',
 }
 
 export const buttonStyle = (variant: keyof typeof variants = 'primary') =>

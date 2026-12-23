@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro'
-import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle, type MotionValue } from 'motion/react'
+import { motion, useScroll, useTransform, type MotionStyle, type MotionValue } from 'motion/react'
 import { useRef } from 'react'
 import { intlLocale } from '../i18n'
+import { useMedia } from '../lib/motion'
 import { FullPhoto } from './photo'
 
 interface Dish {
@@ -12,6 +13,8 @@ interface Dish {
   price: number
   /** Where the photo is dark enough for words on a wide screen. */
   words: string
+  /** The side of the photo that a small wide screen darkens for the words. */
+  shade: string
   /** Which part of the photo stays when a wide screen cuts it. */
   crop: string
 }
@@ -25,7 +28,8 @@ function useDishes(): Dish[] {
       name: t`Clams with garlic and herbs`,
       text: t`Olive oil, white wine and lemon. The bread is for the sauce.`,
       price: 18,
-      words: 'items-end justify-end [&>div]:w-[38%]',
+      words: 'items-end justify-end sm:[&>div]:w-[38%]',
+      shade: 'bg-linear-to-l from-30% to-60%',
       crop: 'object-left',
     },
     {
@@ -34,7 +38,8 @@ function useDishes(): Dish[] {
       name: t`Prawns off the grill`,
       text: t`Garlic butter, lemon, and a plate that is still hot.`,
       price: 21,
-      words: 'items-end justify-start [&>div]:w-[36%]',
+      words: 'items-end justify-start sm:[&>div]:w-[36%]',
+      shade: 'bg-linear-to-r from-10% to-60%',
       crop: 'object-right',
     },
     {
@@ -43,7 +48,8 @@ function useDishes(): Dish[] {
       name: t`The pot of the day`,
       text: t`Rice or bread stew, depending on the market. It simmers all morning.`,
       price: 16,
-      words: 'items-center justify-end [&>div]:w-[38%]',
+      words: 'items-center justify-end sm:[&>div]:w-[38%]',
+      shade: 'bg-linear-to-l from-30% to-60%',
       crop: 'object-left',
     },
     {
@@ -52,7 +58,8 @@ function useDishes(): Dish[] {
       name: t`Figs, almonds and honey`,
       text: t`From late summer until the tree says otherwise.`,
       price: 7,
-      words: 'items-start justify-start pt-20 lg:pt-[15vh] [&>div]:w-[60%]',
+      words: 'items-start justify-start lg:pt-[15vh] sm:[&>div]:w-[60%]',
+      shade: 'bg-linear-to-b from-45% to-75%',
       crop: 'object-center',
     },
   ]
@@ -63,12 +70,13 @@ const change = 0.6
 
 /**
  * One dish at a time. While the visitor scrolls, the screen stays: the light goes down
- * on one dish and comes up on the next. With reduced motion they follow each other.
+ * on one dish and comes up on the next. Otherwise they follow each other as sections.
  */
 export function Dishes() {
   const { t } = useLingui()
   const dishes = useDishes()
-  const still = useReducedMotion()
+  // On very low screens, such as at a high zoom, the words need more than one screen.
+  const stacked = useMedia('(prefers-reduced-motion: reduce), (max-height: 22rem)')
   const section = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] })
   // Counted in dishes: 0 is the first, 1 the second, and halfway between them 0.5.
@@ -78,16 +86,15 @@ export function Dishes() {
     <section
       ref={section}
       id="menu"
-      className="relative scroll-mt-0"
-      style={still ? undefined : { height: `${dishes.length * 125}svh` }}
+      tabIndex={-1}
+      className="relative outline-none"
+      style={stacked ? undefined : { height: `${dishes.length * 125}svh` }}
     >
       <h2 className="sr-only">{t`From the menu`}</h2>
-      <div className={still ? '' : 'sticky top-0 h-svh overflow-hidden'}>
+      <div className={stacked ? '' : 'sticky top-0 h-svh overflow-hidden'}>
         {dishes.map((dish, index) =>
-          still ? (
-            <div key={dish.photo} className="relative h-svh overflow-hidden">
-              <DishView dish={dish} />
-            </div>
+          stacked ? (
+            <DishView key={dish.photo} dish={dish} />
           ) : (
             <LitDish
               key={dish.photo}
@@ -141,12 +148,14 @@ function DishView({ dish, photoStyle, wordsStyle }: DishViewProps) {
   }).format(dish.price)
 
   return (
-    <article className="absolute inset-0">
+    <article className="relative flex min-h-svh overflow-hidden">
       <motion.div style={photoStyle} className="absolute inset-0">
         <FullPhoto name={dish.photo} alt={dish.alt} className={`${dish.crop} upright:object-top`} />
+        {/* Small wide screens leave less dark room for the words. */}
+        <div className={`absolute inset-0 from-night/90 to-transparent lg:hidden upright:hidden ${dish.shade}`} />
       </motion.div>
       <div
-        className={`wrap absolute inset-0 flex py-10 lg:py-16 ${dish.words} upright:items-end upright:justify-start upright:pt-0 upright:[&>div]:w-full`}
+        className={`wrap relative flex pt-24 pb-10 lg:py-16 ${dish.words} upright:items-end upright:justify-start upright:[&>div]:w-full`}
       >
         <motion.div style={wordsStyle}>
           <h3 className="text-title">{dish.name}</h3>

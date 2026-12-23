@@ -1,18 +1,20 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useRef } from 'react'
+import { useMotionPaused } from '../lib/motion'
 import { Photo } from './photo'
 
 /** The dining room. Its light comes up as the photo enters the screen. */
 export function Room() {
   const { t } = useLingui()
   const still = useReducedMotion()
+  const paused = useMotionPaused()
   const room = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: room, offset: ['start end', 'end end'] })
   const dark = useTransform(scrollYProgress, [0.45, 1], [0.92, 0])
 
   return (
-    <section id="room">
+    <section id="room" tabIndex={-1} className="outline-none">
       <div ref={room} className="relative flex h-svh min-h-[34rem] items-end overflow-hidden">
         {/* This box has the shape of the photo and covers the screen, so the glow stays on the candle. */}
         <div className="absolute top-1/2 left-[42.3%] aspect-[3/2] h-full min-w-full -translate-x-[42.3%] -translate-y-1/2 upright:left-1/2">
@@ -25,6 +27,7 @@ export function Room() {
           />
           <div
             aria-hidden="true"
+            style={{ animationPlayState: paused ? 'paused' : undefined }}
             className="absolute inset-0 animate-flicker bg-[radial-gradient(circle_at_40.6%_54%,rgb(255_150_60/0.5),rgb(255_110_30/0.16)_7%,transparent_22%)] mix-blend-screen motion-reduce:animate-none motion-reduce:opacity-60"
           />
         </div>
@@ -41,7 +44,7 @@ export function Room() {
       <div className="wrap grid items-center gap-x-6 gap-y-8 pb-24 md:grid-cols-[1fr_1.35fr] lg:pb-32">
         <p className="max-w-[32ch] text-lead text-balance">
           <Trans>
-            For two to eight people. Bread and olive oil come first, and the rest comes without a rush.
+            Each seats two to eight. Bread and olive oil come first, and the rest comes without a rush.
           </Trans>
         </p>
         <Photo

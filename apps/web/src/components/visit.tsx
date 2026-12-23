@@ -10,30 +10,35 @@ import { NextTable } from './next-table'
 
 /** Hours, address and the last invitation, beside coals that are burning down. */
 export function Visit() {
-  const { data: rules, isError, isFetching, refetch } = useQuery(rulesQuery)
+  const { data: rules, errorUpdateCount, isFetching, refetch } = useQuery(rulesQuery)
   return (
     <section
       id="visit"
-      className="relative isolate flex min-h-[max(100svh,44rem)] items-center upright:min-h-[max(150svh,72rem)] upright:items-start"
+      tabIndex={-1}
+      className="relative isolate outline-none flex min-h-[max(100svh,44rem)] items-center upright:min-h-[max(150svh,72rem)] upright:items-start"
     >
       <EmberPhoto scene="coals" alt="" />
       {/* On a phone held sideways the coals reach under the words. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-linear-to-l from-night from-50% to-transparent lg:hidden upright:hidden"
+        className="absolute inset-0 bg-linear-to-l from-night from-50% to-transparent max-sm:from-90% lg:hidden upright:hidden"
       />
       <div className="wrap relative py-24">
-        <div className="ml-auto w-[50%] upright:ml-0 upright:w-full">
+        <div className="ml-auto sm:w-[50%] upright:ml-0 upright:w-full">
           {rules ? (
             <Hours rules={rules} />
           ) : (
             <div role="status" className="flex min-h-80 flex-col items-start justify-end gap-6">
-              {isError && !isFetching ? (
+              {errorUpdateCount > 0 ? (
                 <>
                   <p className="text-xl">
                     <Trans>We could not load the opening hours.</Trans>
                   </p>
-                  <Button className={buttonStyle('quiet')} onPress={() => refetch()}>
+                  <Button
+                    className={buttonStyle('quiet')}
+                    isPending={isFetching}
+                    onPress={() => refetch()}
+                  >
                     <Trans>Try again</Trans>
                   </Button>
                 </>

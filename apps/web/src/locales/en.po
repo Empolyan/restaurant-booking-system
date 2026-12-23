@@ -7,6 +7,7 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: src/routes/__root.tsx
 #: src/routes/reservar.tsx
 msgid "Back to the opening page"
 msgstr "Back to the opening page"
@@ -38,6 +39,10 @@ msgstr "Check the address."
 msgid "Clams with garlic and herbs"
 msgstr "Clams with garlic and herbs"
 
+#: src/components/header.tsx
+msgid "Close the navigation"
+msgstr "Close the navigation"
+
 #: src/components/visit.tsx
 msgid "Day off: {closed}."
 msgstr "Day off: {closed}."
@@ -45,6 +50,10 @@ msgstr "Day off: {closed}."
 #: src/components/visit.tsx
 msgid "Dinner"
 msgstr "Dinner"
+
+#: src/components/room.tsx
+msgid "Each seats two to eight. Bread and olive oil come first, and the rest comes without a rush."
+msgstr "Each seats two to eight. Bread and olive oil come first, and the rest comes without a rush."
 
 #: src/routes/estilo.tsx
 msgid "Email"
@@ -61,10 +70,6 @@ msgstr "Fish over charcoal and slow clay pots, in the Algarve."
 #: src/routes/estilo.tsx
 msgid "For the table, when you arrive."
 msgstr "For the table, when you arrive."
-
-#: src/components/room.tsx
-msgid "For two to eight people. Bread and olive oil come first, and the rest comes without a rush."
-msgstr "For two to eight people. Bread and olive oil come first, and the rest comes without a rush."
 
 #: src/routes/index.tsx
 msgid "Four whole mackerel grilling over glowing charcoal"
@@ -114,6 +119,10 @@ msgstr "Menu"
 msgid "Name"
 msgstr "Name"
 
+#: src/components/header.tsx
+msgid "Navigation"
+msgstr "Navigation"
+
 #. placeholder {0}: next.time
 #: src/components/next-table.tsx
 msgid "Next table for two: {day}, {0}"
@@ -136,6 +145,14 @@ msgstr "Open {0} to {1}."
 #: src/components/visit.tsx
 msgid "Open on {open}."
 msgstr "Open on {open}."
+
+#: src/components/header.tsx
+msgid "Open the navigation"
+msgstr "Open the navigation"
+
+#: src/routes/__root.tsx
+msgid "Page not found · Vagar"
+msgstr "Page not found · Vagar"
 
 #: src/components/dishes.tsx
 msgid "Prawns off the grill"
@@ -165,10 +182,18 @@ msgstr "Sliced bread beside a glass jug of olive oil"
 msgid "Source code on GitHub"
 msgstr "Source code on GitHub"
 
+#: src/components/motion-toggle.tsx
+msgid "Stop the movement"
+msgstr "Stop the movement"
+
 #. First line of the headline: Take your / time.
 #: src/routes/index.tsx
 msgid "Take your"
 msgstr "Take your"
+
+#: src/routes/__root.tsx
+msgid "The page does not exist, or it has moved."
+msgstr "The page does not exist, or it has moved."
 
 #: src/components/dishes.tsx
 msgid "The pot of the day"
@@ -177,6 +202,10 @@ msgstr "The pot of the day"
 #: src/components/header.tsx
 msgid "The room"
 msgstr "The room"
+
+#: src/routes/__root.tsx
+msgid "There is nothing on this table"
+msgstr "There is nothing on this table"
 
 #: src/routes/reservar.tsx
 msgid "This page is still being built."

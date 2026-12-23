@@ -7,6 +7,7 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: pt\n"
 
+#: src/routes/__root.tsx
 #: src/routes/reservar.tsx
 msgid "Back to the opening page"
 msgstr "Voltar à página inicial"
@@ -38,6 +39,10 @@ msgstr "Confirma o endereço."
 msgid "Clams with garlic and herbs"
 msgstr "Amêijoas com alho e ervas"
 
+#: src/components/header.tsx
+msgid "Close the navigation"
+msgstr "Fechar a navegação"
+
 #: src/components/visit.tsx
 msgid "Day off: {closed}."
 msgstr "Folga: {closed}."
@@ -45,6 +50,10 @@ msgstr "Folga: {closed}."
 #: src/components/visit.tsx
 msgid "Dinner"
 msgstr "Jantar"
+
+#: src/components/room.tsx
+msgid "Each seats two to eight. Bread and olive oil come first, and the rest comes without a rush."
+msgstr "De dois a oito lugares cada. O pão e o azeite chegam primeiro, e o resto vem sem pressa."
 
 #: src/routes/estilo.tsx
 msgid "Email"
@@ -61,10 +70,6 @@ msgstr "Peixe na brasa e tachos de barro ao lume, no Algarve."
 #: src/routes/estilo.tsx
 msgid "For the table, when you arrive."
 msgstr "Para a mesa, quando chegares."
-
-#: src/components/room.tsx
-msgid "For two to eight people. Bread and olive oil come first, and the rest comes without a rush."
-msgstr "Para duas a oito pessoas. O pão e o azeite chegam primeiro, e o resto vem sem pressa."
 
 #: src/routes/index.tsx
 msgid "Four whole mackerel grilling over glowing charcoal"
@@ -114,6 +119,10 @@ msgstr "Ementa"
 msgid "Name"
 msgstr "Nome"
 
+#: src/components/header.tsx
+msgid "Navigation"
+msgstr "Navegação"
+
 #. placeholder {0}: next.time
 #: src/components/next-table.tsx
 msgid "Next table for two: {day}, {0}"
@@ -136,6 +145,14 @@ msgstr "Abrimos de {0} a {1}."
 #: src/components/visit.tsx
 msgid "Open on {open}."
 msgstr "Abrimos: {open}."
+
+#: src/components/header.tsx
+msgid "Open the navigation"
+msgstr "Abrir a navegação"
+
+#: src/routes/__root.tsx
+msgid "Page not found · Vagar"
+msgstr "Página não encontrada · Vagar"
 
 #: src/components/dishes.tsx
 msgid "Prawns off the grill"
@@ -165,10 +182,18 @@ msgstr "Pão fatiado ao lado de um jarro de azeite"
 msgid "Source code on GitHub"
 msgstr "Código no GitHub"
 
+#: src/components/motion-toggle.tsx
+msgid "Stop the movement"
+msgstr "Parar o movimento"
+
 #. First line of the headline: Take your / time.
 #: src/routes/index.tsx
 msgid "Take your"
 msgstr "Come com"
+
+#: src/routes/__root.tsx
+msgid "The page does not exist, or it has moved."
+msgstr "A página não existe ou mudou de sítio."
 
 #: src/components/dishes.tsx
 msgid "The pot of the day"
@@ -177,6 +202,10 @@ msgstr "O tacho do dia"
 #: src/components/header.tsx
 msgid "The room"
 msgstr "A sala"
+
+#: src/routes/__root.tsx
+msgid "There is nothing on this table"
+msgstr "Não há nada nesta mesa"
 
 #: src/routes/reservar.tsx
 msgid "This page is still being built."

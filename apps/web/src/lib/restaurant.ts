@@ -1,4 +1,4 @@
-import { queryOptions } from '@tanstack/react-query'
+import { queryOptions, skipToken } from '@tanstack/react-query'
 import { api } from '../api/client'
 
 export const repositoryUrl = 'https://github.com/Empolyan/restaurant-booking-system'
@@ -25,33 +25,35 @@ export type Rules = Awaited<ReturnType<NonNullable<typeof rulesQuery.queryFn>>>
 const daysToLook = 7
 
 /** The first free time for a party in the coming days, or null when all is full. */
-export const nextTableQuery = (partySize: number) =>
+export const nextTableQuery = (partySize: number, rules: Rules | undefined) =>
   queryOptions({
-    queryKey: ['next-table', partySize],
-    queryFn: async ({ client }) => {
-      const rules = await client.fetchQuery(rulesQuery)
-      const day = new Date(`${rules.bookingWindow.firstDate}T12:00:00Z`)
-      for (let daysAhead = 0; daysAhead < daysToLook; daysAhead++) {
-        const date = day.toISOString().slice(0, 10)
-        const { data } = await api.GET('/api/availability', { params: { query: { date, partySize } } })
-        if (!data) throw new Error('Availability unavailable')
-        const [slot] = data.slots
-        if (slot) return { date, daysAhead, time: slot.time }
-        day.setUTCDate(day.getUTCDate() + 1)
-      }
-      return null
-    },
+    queryKey: ['next-table', partySize, rules?.bookingWindow.firstDate],
+    queryFn: rules
+      ? async () => {
+          const day = new Date(`${rules.bookingWindow.firstDate}T12:00:00Z`)
+          for (let looked = 0; looked < daysToLook; looked++) {
+            const date = day.toISOString().slice(0, 10)
+            const query = { date, partySize }
+            const { data } = await api.GET('/api/availability', { params: { query } })
+            if (!data) throw new Error('Availability unavailable')
+            const [slot] = data.slots
+            if (slot) return { date, time: slot.time }
+            day.setUTCDate(day.getUTCDate() + 1)
+          }
+          return null
+        }
+      : skipToken,
     staleTime: 60_000,
   })
 
-/** "today", "tomorrow", or the weekday. */
-export function dayName(date: string, daysAhead: number, locale: string) {
-  if (daysAhead < 2) {
-    return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(daysAhead, 'day')
-  }
-  return new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(
-    new Date(`${date}T12:00:00Z`),
-  )
+/** "today" or "tomorrow" by the visitor's own calendar, otherwise the weekday. */
+export function dayName(date: string, locale: string, now = new Date()) {
+  const day = new Date(`${date}T00:00:00Z`)
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  const daysAhead = (day.getTime() - today) / 86_400_000
+  return daysAhead === 0 || daysAhead === 1
+    ? new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(daysAhead, 'day')
+    : new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(day)
 }
 
 /** The weekdays the restaurant opens and closes, by name. */

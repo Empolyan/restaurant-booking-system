@@ -3,12 +3,21 @@ import { expect, test, type Page } from '@playwright/test'
 
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
 const photo = (page: Page) => page.getByRole('img', { name: 'Quatro cavalas' })
+const fire = (page: Page) => page.locator('canvas').first()
+
+/** Phones keep the links and the language behind a button. */
+async function openNavigation(page: Page) {
+  await expect(h1(page)).toBeVisible()
+  const button = page.getByRole('button', { name: /Abrir a navegação|Open the navigation/ })
+  if (await button.isVisible()) await button.click()
+}
 
 test('switches language and remembers it', async ({ page }) => {
   await page.goto('/')
   await expect(h1(page)).toHaveText('Come com vagar.')
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT')
 
+  await openNavigation(page)
   await page.getByRole('button', { name: 'English' }).press('Enter')
   await expect(h1(page)).toHaveText('Take your time.')
   await expect(page).toHaveTitle(/over charcoal/)
@@ -53,7 +62,8 @@ test('shows the still photo to visitors who prefer less motion', async ({ page }
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await expect(photo(page)).toHaveCSS('opacity', '1')
-  await expect(page.locator('canvas').first()).toBeHidden()
+  await expect(fire(page)).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Parar o movimento' })).toHaveCount(0)
 })
 
 test('lights one dish at a time while scrolling', async ({ page }) => {
@@ -103,19 +113,135 @@ test('keeps a booking button in reach after the opening', async ({ page }) => {
   await expect(h1(page)).toHaveText('As reservas online abrem em breve')
 })
 
-test('the menu at the top leads to each part of the page', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'Phones scroll one short page without this menu')
+test('the navigation leads to each part of the page', async ({ page }) => {
   await page.goto('/')
   for (const [link, id] of [
     ['Ementa', 'menu'],
     ['A sala', 'room'],
     ['Horário', 'visit'],
   ] as const) {
+    await openNavigation(page)
     await page.getByRole('navigation').getByRole('link', { name: link }).click()
+    const part = page.locator(`#${id}`)
     await expect
-      .poll(() => page.locator(`#${id}`).evaluate((part) => Math.abs(part.getBoundingClientRect().top)))
+      .poll(() => part.evaluate((element) => Math.abs(element.getBoundingClientRect().top)))
       .toBeLessThan(5)
+    // The keyboard goes on from the section, not from the header.
+    await expect(part).toBeFocused()
   }
+})
+
+test('closes the phone navigation with Escape', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Wide screens show the links')
+  await page.goto('/')
+  await openNavigation(page)
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Abrir a navegação' })).toBeFocused()
+})
+
+test('the fire survives a turned screen and a lost graphics context', async ({ page }) => {
+  const upright = { width: 600, height: 900 }
+  const sideways = { width: 900, height: 600 }
+  // Counts how often each canvas draws.
+  await page.addInitScript(() => {
+    const draws = new WeakMap<object, number>()
+    const original = WebGL2RenderingContext.prototype.drawArrays
+    WebGL2RenderingContext.prototype.drawArrays = function (...args) {
+      draws.set(this.canvas, (draws.get(this.canvas) ?? 0) + 1)
+      original.apply(this, args)
+    }
+    Object.assign(window, { drawsOf: (canvas: object) => draws.get(canvas) ?? 0 })
+  })
+  await page.setViewportSize(sideways)
+  await page.goto('/')
+  await expect(fire(page)).toBeVisible()
+  for (const size of [upright, sideways, upright, sideways]) {
+    await page.setViewportSize(size)
+    await page.waitForTimeout(60)
+  }
+  await page.waitForTimeout(500)
+
+  const perFrame = await fire(page).evaluate(async (canvas) => {
+    const drawsOf = (window as unknown as { drawsOf: (canvas: Element) => number }).drawsOf
+    const before = drawsOf(canvas)
+    for (let i = 0; i < 20; i++) await new Promise(requestAnimationFrame)
+    return (drawsOf(canvas) - before) / 20
+  })
+  expect(perFrame).toBeGreaterThan(0)
+  expect(perFrame).toBeLessThan(1.3)
+
+  await fire(page).evaluate((canvas) => {
+    const gl = (canvas as HTMLCanvasElement).getContext('webgl2')
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+  })
+  await expect(photo(page)).toHaveCSS('opacity', '1')
+})
+
+test('the visitor can stop the movement', async ({ page }) => {
+  await page.goto('/')
+  await expect(fire(page)).toBeVisible()
+  const toggle = page.getByRole('main').getByRole('button', { name: 'Parar o movimento' })
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+
+  const picture = () => fire(page).screenshot({ animations: 'disabled' })
+  const before = await picture()
+  await page.waitForTimeout(400)
+  expect((await picture()).equals(before)).toBe(true)
+})
+
+test('says when a page does not exist', async ({ page }) => {
+  await page.goto('/nada')
+  await expect(h1(page)).toHaveText('Não há nada nesta mesa')
+  await page.getByRole('main').getByRole('link').click()
+  await expect(h1(page)).toHaveText('Come com vagar.')
+})
+
+test('nothing is cut off on very small screens or at a high zoom', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 256 })
+  await page.goto('/')
+  const heading = page.getByRole('heading', { name: 'Amêijoas com alho e ervas' })
+  await heading.scrollIntoViewIfNeeded()
+  const cut = await page.evaluate(() =>
+    [...document.querySelectorAll('h1, h2, h3, p, a, button')]
+      .filter((element) => element.getClientRects().length > 0 && !element.closest('.sr-only'))
+      .filter((element) => {
+        const { left, right } = element.getBoundingClientRect()
+        return left < -1 || right > innerWidth + 1
+      })
+      .map((element) => element.textContent),
+  )
+  expect(cut).toEqual([])
+  const article = page.getByRole('article').first()
+  const [box, title] = [await article.boundingBox(), await heading.boundingBox()]
+  expect(title?.y).toBeGreaterThan(box?.y ?? Infinity)
+})
+
+test('"today" follows the calendar of the visitor', async ({ browser }) => {
+  // Early on 15 January in Lisbon, and still the 14th in New York.
+  const context = await browser.newContext({ locale: 'en-US', timezoneId: 'America/New_York' })
+  const page = await context.newPage()
+  await page.clock.setFixedTime('2027-01-15T02:00:00Z')
+  await page.route('**/api/config', async (route) => {
+    const response = await route.fetch()
+    const rules = await response.json()
+    rules.bookingWindow.firstDate = '2027-01-15'
+    await route.fulfill({ json: rules })
+  })
+  await page.route('**/api/availability?*', (route) =>
+    route.fulfill({
+      json: {
+        date: '2027-01-15',
+        partySize: 2,
+        slots: [{ time: '12:00', startsAt: '2027-01-15T12:00:00Z' }],
+      },
+    }),
+  )
+  await page.goto('/')
+  await expect(page.getByText('Next table for two: tomorrow, 12:00').first()).toBeVisible()
+  await context.close()
 })
 
 test('works when the browser blocks storage', async ({ page }) => {

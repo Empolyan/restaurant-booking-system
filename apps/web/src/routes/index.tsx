@@ -3,6 +3,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { buttonStyle } from '../components/button'
 import { Dishes } from '../components/dishes'
 import { EmberPhoto } from '../components/ember-photo'
+import { MotionToggle } from '../components/motion-toggle'
 import { NextTable } from '../components/next-table'
 import { Room } from '../components/room'
 import { Visit } from '../components/visit'
@@ -52,6 +53,7 @@ function Opening() {
           </Link>
           <NextTable />
         </div>
+        <MotionToggle className="absolute right-[clamp(0.5rem,3.6vw,4rem)] bottom-6 lg:bottom-14" />
       </div>
     </section>
   )
