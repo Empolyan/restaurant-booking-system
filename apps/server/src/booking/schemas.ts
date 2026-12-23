@@ -22,7 +22,7 @@ const onlyLineBreaks = (text: string) => noControls(text.replace(/[\r\n\t]/g, ''
 const hasLetter = (text: string) => /\p{L}/u.test(text)
 
 const contact = {
-  name: z.string().trim().min(1).max(maxLength.name).refine(noControls).refine(hasLetter),
+  name: z.string().trim().min(1, { abort: true }).max(maxLength.name).refine(noControls).refine(hasLetter),
   email: z.email().max(maxLength.email),
   phone: z
     .string()
