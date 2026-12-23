@@ -1,0 +1,31 @@
+{
+  "name": "restaurant-booking-system",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "prepare": "git config --local core.hooksPath .githooks || true",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "dev": "pnpm --parallel --filter ./apps/* dev",
+    "api:types": "pnpm --filter server openapi && pnpm --filter web api:types",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint . --max-warnings 0",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "e2e": "pnpm --filter e2e e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

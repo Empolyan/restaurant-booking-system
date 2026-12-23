@@ -1,0 +1,32 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-23 12:56+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: pt\n"
+
+#: src/routes/index.tsx
+msgid "A table in the Algarve"
+msgstr "Uma mesa no Algarve"
+
+#: src/routes/index.tsx
+msgid "Bookings"
+msgstr "Reservas"
+
+#: src/routes/index.tsx
+msgid "Checking the connection…"
+msgstr "A verificar a ligação…"
+
+#: src/routes/index.tsx
+msgid "Site, server and database are connected."
+msgstr "Site, servidor e base de dados ligados."
+
+#: src/routes/index.tsx
+msgid "The booking site is being built."
+msgstr "O site de reservas está em construção."
+
+#: src/routes/index.tsx
+msgid "The server is not answering. Try again in a moment."
+msgstr "O servidor não está a responder. Tenta de novo daqui a pouco."

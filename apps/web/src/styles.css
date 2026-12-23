@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-lime: #f7f8f5;
+  --color-carob: #2b1b17;
+  --color-indigo: #1f4e8c;
+  --color-ochre: #d9982b;
+  --color-fig: #5e7f4e;
+}
+
+body {
+  background: var(--color-lime);
+  color: var(--color-carob);
+}
