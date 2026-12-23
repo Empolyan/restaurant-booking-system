@@ -29,6 +29,8 @@ without_ordinary() {
 
 check_words() {
   [ -s "$words" ] || return 0
+  # A broken command would leave nothing to check, which looks like nothing found.
+  if [ -s "$ordinary" ] && ! sed -f "$ordinary" </dev/null; then fail "$ordinary does not work"; fi
   if without_ordinary | grep -aqiFf "$words"; then fail "private word found in $1"; fi
 }
 
