@@ -12,6 +12,22 @@ async function openNavigation(page: Page) {
   if (await button.isVisible()) await button.click()
 }
 
+/** How bright a part of the screen is, from 0 to 255. Black photos give about 4. */
+async function brightness(page: Page, clip: { x: number; y: number; width: number; height: number }) {
+  const picture = (await page.screenshot({ clip })).toString('base64')
+  return page.evaluate(async (picture) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${picture}`)).blob())
+    const canvas = new OffscreenCanvas(image.width, image.height)
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('No canvas')
+    context.drawImage(image, 0, 0)
+    const { data } = context.getImageData(0, 0, image.width, image.height)
+    let sum = 0
+    for (let i = 0; i < data.length; i += 4) sum += Math.max(data[i] ?? 0, data[i + 1] ?? 0)
+    return sum / (data.length / 4)
+  }, picture)
+}
+
 /**
  * Test machines often have no graphics card, and drawing the fire then slows down
  * everything else. Only the tests about the fire light it, on a small screen.
@@ -125,7 +141,7 @@ test('the words of every scene fit on the screen', async ({ page, isMobile }) =>
       await expect(scene).toHaveAttribute('data-state', 'now')
       const cut = () =>
         scene.evaluate((element) =>
-          [...element.querySelectorAll('h1, h2:not(.sr-only), h3, p, dl, a, button')]
+          [...element.querySelectorAll('h1, h2:not(.sr-only), h3, p, dt, dd, a, button')]
             .filter((word) => word.getClientRects().length > 0)
             .filter((word) => {
               const { top, right, bottom } = word.getBoundingClientRect()
@@ -248,6 +264,61 @@ test('the fire survives a turned screen and a lost graphics context', { tag: '@f
   await expect(photo(page)).toHaveCSS('opacity', '1')
 })
 
+// Without words in the way: the coals on the left, and the fish on the right.
+const coals = { x: 0, y: 150, width: 260, height: 300 }
+const fish = { x: 340, y: 100, width: 280, height: 380 }
+
+for (const start of ['/#visit', '/reservar']) {
+  test(`shows the photos when a visit starts at ${start}`, { tag: '@fire' }, async ({ page }) => {
+    test.slow()
+    await page.goto(start)
+    if (start === '/reservar') {
+      await openNavigation(page)
+      await page.getByRole('navigation').getByRole('link', { name: 'Horário' }).click()
+    }
+    await expect(page.locator('[data-state]').last()).toHaveAttribute('data-state', 'now')
+    await expect.poll(() => brightness(page, coals), { timeout: 20_000 }).toBeGreaterThan(20)
+
+    await page.evaluate(() => scrollTo(0, 0))
+    await expect.poll(() => brightness(page, fish), { timeout: 20_000 }).toBeGreaterThan(30)
+  })
+}
+
+test('stopped photos are lit, whole and the right ones', { tag: '@fire' }, async ({ page }) => {
+  test.slow()
+  await page.goto('/')
+  // Right after loading, when the fire has only just begun.
+  await page.getByRole('main').getByRole('button', { name: 'Parar o movimento' }).click()
+  await expect.poll(() => brightness(page, fish)).toBeGreaterThan(30)
+
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  await expect.poll(() => brightness(page, coals), { timeout: 20_000 }).toBeGreaterThan(20)
+
+  await page.evaluate(() => scrollTo(0, 0))
+  await page.getByRole('main').getByRole('link', { name: 'Reservar mesa' }).first().click()
+  await expect(h1(page)).toHaveText('As reservas online abrem em breve')
+  await expect(page.getByRole('button', { name: 'Parar o movimento' })).toHaveCount(0)
+  await page.goBack()
+  await expect.poll(() => brightness(page, fish), { timeout: 20_000 }).toBeGreaterThan(30)
+})
+
+test('keeps the scene when a phone is turned', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await expect(h1(page)).toBeVisible()
+  await page.evaluate(() => scrollTo(0, 3 * 0.8 * innerHeight))
+  const pot = page.getByRole('heading', { name: 'O tacho do dia' })
+  await expect(page.locator('[data-state=now]')).toContainText('O tacho do dia')
+  await page.setViewportSize({ width: 844, height: 390 })
+  // Sideways there is no room for the film, and all scenes are normal sections.
+  await expect(page.locator('[data-state=now]')).toHaveCount(8)
+  await expect(pot).toBeInViewport()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('[data-state=now]')).toHaveCount(1)
+  await expect(page.locator('[data-state=now]')).toContainText('O tacho do dia')
+  await expect(page.locator('[data-state]')).toHaveCount(8)
+})
+
 test('the visitor can stop the movement', { tag: '@fire' }, async ({ page }) => {
   test.slow()
   await page.goto('/')
@@ -275,7 +346,7 @@ test('nothing is cut off on very small screens or at a high zoom', async ({ page
   const heading = page.getByRole('heading', { name: 'Amêijoas com alho e ervas' })
   await heading.scrollIntoViewIfNeeded()
   const cut = await page.evaluate(() =>
-    [...document.querySelectorAll('h1, h2, h3, p, a, button')]
+    [...document.querySelectorAll('h1, h2, h3, p, dt, dd, a, button')]
       .filter((element) => element.getClientRects().length > 0 && !element.closest('.sr-only'))
       .filter((element) => {
         const { left, right } = element.getBoundingClientRect()

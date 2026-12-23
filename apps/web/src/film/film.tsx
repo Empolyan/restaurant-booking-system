@@ -1,6 +1,6 @@
 import type { MotionValue } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
-import { isMotionPaused, prefersStill, useMotionPaused } from '../lib/motion'
+import { filmStarted, isMotionPaused, useMotionPaused } from '../lib/motion'
 import { photoFile, photoSrcSet } from '../lib/photos'
 import { createProjector, type Projector } from './projector'
 import type { Scene } from './scenes'
@@ -19,7 +19,14 @@ interface ScenePictureProps {
 }
 
 /** A scene as a normal image that fills its box. */
-export function ScenePicture({ scene, alt, eager, visible = true, onLoad, ref }: ScenePictureProps) {
+export function ScenePicture({
+  scene,
+  alt,
+  eager,
+  visible = true,
+  onLoad,
+  ref,
+}: ScenePictureProps) {
   const { photo, wide, tall } = scene
   return (
     <picture>
@@ -77,25 +84,25 @@ export function Film({ scenes, alts, active, position, eager }: FilmProps) {
   const loaders = useRef<Loader[]>([])
   const activeNow = useRef(active)
   const paused = useMotionPaused()
-  const [state, setState] = useState<'waiting' | 'alive' | 'still'>(() =>
-    prefersStill() ? 'still' : 'waiting',
-  )
+  const [state, setState] = useState<'waiting' | 'alive' | 'still'>('waiting')
 
   useEffect(() => {
     const surface = canvas.current
-    if (!surface || prefersStill()) return
+    if (!surface) return
+
+    const release = () => {
+      loaders.current.forEach(({ stop }) => stop())
+      loaders.current = []
+      projector.current = undefined
+    }
+    const giveUp = () => {
+      release()
+      setState('still')
+    }
 
     let film: Projector
     try {
-      film = createProjector(
-        surface,
-        activeNow.current,
-        () => setState('alive'),
-        () => {
-          projector.current = undefined
-          setState('still')
-        },
-      )
+      film = createProjector(surface, activeNow.current, () => setState('alive'), giveUp)
     } catch {
       // Not during the effect, so that React can finish this render first.
       const later = setTimeout(() => setState('still'))
@@ -107,6 +114,7 @@ export function Film({ scenes, alts, active, position, eager }: FilmProps) {
     loaders.current = scenes.map((scene, index) => {
       let latest = 0
       let loaded = false
+      let file = ''
       const load = async () => {
         const photo = images.current[index]
         if (!photo) return
@@ -114,6 +122,7 @@ export function Film({ scenes, alts, active, position, eager }: FilmProps) {
         loaded = true
         try {
           await photo.decode()
+          file = photo.currentSrc
           // The loaded photo decides, because the browser swaps it when the screen turns.
           const shape = photo.naturalWidth < photo.naturalHeight ? 'tall' : 'wide'
           // Bitmaps are decoded in the background, so that scrolling stays smooth.
@@ -126,8 +135,10 @@ export function Film({ scenes, alts, active, position, eager }: FilmProps) {
           bitmap.close()
           embers?.close()
         } catch {
-          // The projector skips photos that do not load. A new file starts another try.
-          if (turn === latest) loaded = false
+          // Without all photos there is no film. The images show what they have.
+          if (turn !== latest) return
+          film.stop()
+          giveUp()
         }
       }
       return {
@@ -140,7 +151,7 @@ export function Film({ scenes, alts, active, position, eager }: FilmProps) {
         },
         // The browser has a new file for this photo, for example after the screen turned.
         changed: () => {
-          if (loaded || Math.abs(index - activeNow.current) <= near) void load()
+          if (loaded && images.current[index]?.currentSrc !== file) void load()
         },
         stop: () => {
           latest = -1
@@ -150,10 +161,8 @@ export function Film({ scenes, alts, active, position, eager }: FilmProps) {
     loaders.current.forEach(({ want }, index) => want(Math.abs(index - activeNow.current) <= near))
 
     return () => {
-      loaders.current.forEach(({ stop }) => stop())
-      loaders.current = []
+      release()
       film.stop()
-      if (projector.current === film) projector.current = undefined
     }
   }, [scenes])
 
@@ -163,10 +172,8 @@ export function Film({ scenes, alts, active, position, eager }: FilmProps) {
     loaders.current.forEach(({ want }, index) => want(Math.abs(index - active) <= near))
   }, [active])
   useEffect(() => projector.current?.pause(paused), [paused])
-  useEffect(
-    () => position?.on('change', (value) => projector.current?.scroll(value)),
-    [position],
-  )
+  useEffect(() => (state === 'alive' ? filmStarted() : undefined), [state])
+  useEffect(() => position?.on('change', (value) => projector.current?.scroll(value)), [position])
 
   return (
     <div className="absolute inset-0 overflow-hidden">

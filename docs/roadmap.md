@@ -18,7 +18,7 @@ the running app, tests pass, this file is current and the code is merged.
 - [x] New opening approved by the owner
 - [x] Rest of the home page: dishes, dining room, hours and contact
 - [x] Licensed photos recorded in `docs/credits.md`
-- [ ] Owner approval (blocks the screens of phases 3 and 4)
+- [x] Owner approval (blocks the screens of phases 3 and 4)
 
 ## Phase 2: booking engine
 

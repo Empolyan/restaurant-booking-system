@@ -50,7 +50,13 @@ export function Header() {
         </Link>
         <nav aria-label={t`Main`} className="hidden gap-x-7 md:flex">
           {parts.map(({ id, name }) => (
-            <Link key={id} to="/" hash={id} className={`py-2 ${quietLink}`}>
+            <Link
+              key={id}
+              to="/"
+              hash={id}
+              activeOptions={{ includeHash: true }}
+              className={`py-2 ${quietLink}`}
+            >
               {name}
             </Link>
           ))}
@@ -103,7 +109,10 @@ function PhoneMenu() {
         className="fixed inset-0 z-30 bg-night transition-opacity duration-300 ease-out entering:opacity-0 exiting:opacity-0 motion-reduce:duration-0"
       >
         <Modal className="h-full overflow-y-auto">
-          <Dialog aria-label={t`Navigation`} className="wrap flex min-h-full flex-col pt-4 pb-10 outline-none">
+          <Dialog
+            aria-label={t`Navigation`}
+            className="wrap flex min-h-full flex-col pt-4 pb-10 outline-none"
+          >
             {({ close }) => (
               <>
                 <Button
@@ -119,6 +128,7 @@ function PhoneMenu() {
                       key={id}
                       to="/"
                       hash={id}
+                      activeOptions={{ includeHash: true }}
                       onClick={close}
                       className="py-1 font-display text-title font-[260] tracking-[-0.03em]"
                     >

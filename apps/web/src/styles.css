@@ -21,7 +21,7 @@
   --text-hero--line-height: 0.86;
   --text-title: clamp(2.75rem, min(6.2vw, 11.5svh), 7rem);
   --text-title--line-height: 0.94;
-  --text-hours: clamp(2.5rem, min(5vw, 9svh), 5.5rem);
+  --text-hours: clamp(2.125rem, min(5vw, 9svh), 5.5rem);
   --text-hours--line-height: 1;
   --text-lead: clamp(1.25rem, 1.5vw, 1.875rem);
   --text-lead--line-height: 1.375;
@@ -87,13 +87,14 @@
 
 /* Upright screens get their own composition of the opening photo. */
 @custom-variant upright (@media (max-aspect-ratio: 1/1));
+@custom-variant very-wide (@media (min-aspect-ratio: 8/5));
 
 @layer base {
   @variant upright {
     :root {
       --text-hero: clamp(3.75rem, 15.5vw, 10rem);
       --text-title: clamp(2.75rem, 9vw, 6rem);
-      --text-hours: clamp(2.5rem, 8vw, 5.5rem);
+      --text-hours: clamp(2.125rem, 10vw, 5.5rem);
       --text-lead: clamp(1.25rem, 2.7vw, 1.75rem);
     }
   }

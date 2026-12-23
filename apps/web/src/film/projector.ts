@@ -167,6 +167,20 @@ export function createProjector(
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
 
+  /** Shows the wanted photo at once and fully lit, without a change. */
+  const settle = () => {
+    if (slides.has(wanted)) {
+      const before = [current, next]
+      current = wanted
+      next = undefined
+      progress = 0
+      before.forEach((index) => index !== undefined && leaving.has(index) && unload(index))
+    }
+    since = Math.max(since, 5)
+    smoothPosition = position
+    render()
+  }
+
   /** Moves the change on, or starts the next one. */
   const advance = (seconds: number) => {
     if (next !== undefined) {
@@ -226,7 +240,8 @@ export function createProjector(
     advance(seconds)
     render()
     frame = requestAnimationFrame(draw)
-    watchPace(passed)
+    // A gap without frames, such as a hidden tab, says little about the device.
+    watchPace(Math.min(passed, 200))
   }
 
   let inView = false
@@ -255,6 +270,7 @@ export function createProjector(
   watching.observe(canvas)
   addEventListener('pointermove', blow, { passive: true })
 
+  let ready = false
   let stopped = false
   const stop = () => {
     stopped = true
@@ -286,29 +302,28 @@ export function createProjector(
         map: embers ? upload(embers) : null,
       })
       if (old) forget(old)
-      if (index === current) {
-        if (!old) onReady()
-        render()
-      }
+      // The visitor may have started anywhere on the page, so the first photo that is
+      // wanted opens the film. While the movement is stopped, photos change at once.
+      if (index === wanted && !slides.has(current)) current = index
+      if (index === wanted && paused) settle()
+      if (index !== current) return
+      if (!ready) onReady()
+      ready = true
+      render()
     },
     unload,
     show: (index) => {
       wanted = index
-      if (!paused) return
-      // While the movement is stopped, photos change at once.
-      if (!slides.has(index)) return
-      current = index
-      next = undefined
-      progress = 0
-      smoothPosition = position
-      since = Math.max(since, 5)
-      render()
+      if (slides.has(index) && !slides.has(current)) current = index
+      if (paused) settle()
     },
     scroll: (value) => {
       position = value
     },
     pause: (value) => {
       paused = value
+      // Never stop halfway between two photos.
+      if (paused) settle()
       update()
     },
     stop,
