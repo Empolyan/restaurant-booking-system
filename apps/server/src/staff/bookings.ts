@@ -1,13 +1,12 @@
 import { and, asc, eq, gte, lt } from 'drizzle-orm'
 import {
   applyChange,
-  changesContact,
   insertBooking,
   lockBooking,
   type BookingChange,
   type NewBooking,
 } from '../booking/bookings.ts'
-import { keepOnTable, updateBooking } from '../booking/placement.ts'
+import { keepOnTable, lockTable, updateBooking } from '../booking/placement.ts'
 import { isClosed, staffLimits, toLocal } from '../booking/slots.ts'
 import { allowedStatuses, isActive } from '../booking/statuses.ts'
 import { config } from '../config.ts'
@@ -68,10 +67,10 @@ export function changeStaffBooking(
   return db.transaction(async (tx) => {
     const booking = await lockBooking(tx, eq(bookings.id, id))
     if (!isActive(booking.status)) throw new ApiError('booking_not_active')
-    // Otherwise the masked name could be saved over the real one.
-    if (isContactHidden(booking, role) && changesContact(booking, change)) {
-      throw new ApiError('contact_hidden')
-    }
+    // Not even the right ones, or the answer would tell whether a guess is right.
+    const { name, email, phone, notes } = change
+    const hasContact = [name, email, phone, notes].some((value) => value !== undefined)
+    if (hasContact && isContactHidden(booking, role)) throw new ApiError('contact_hidden')
     const rules = { limits: staffLimits(now), preferredTableId: booking.tableId }
     return applyChange(tx, booking, change, rules)
   })
@@ -86,8 +85,26 @@ export function changeStatus(
   return db.transaction(async (tx) => {
     const booking = await lockBooking(tx, eq(bookings.id, id))
     if (!allowedStatuses(booking, now).includes(status)) throw new ApiError('status_not_allowed')
+    if (status === 'seated' && !isActive(booking.status)) await refuseSecondParty(tx, booking)
     return isActive(status)
       ? keepOnTable(tx, booking, { status })
       : updateBooking(tx, booking, { status })
   })
+}
+
+/** Parties come early and leave late, so the times of the bookings do not tell who sits there. */
+async function refuseSecondParty(tx: Database, { tableId, startsAt }: Booking) {
+  await lockTable(tx, tableId)
+  const [other] = await tx
+    .select()
+    .from(bookings)
+    .where(
+      and(
+        eq(bookings.tableId, tableId),
+        eq(bookings.status, 'seated'),
+        gte(bookings.startsAt, toLocal(startsAt).startOfDay().toInstant()),
+      ),
+    )
+    .limit(1)
+  if (other) throw new ApiError('table_taken')
 }

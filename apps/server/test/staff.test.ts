@@ -403,6 +403,20 @@ describe('status', () => {
     expect(bookingsNow.map((b: { status: string }) => b.status)).toEqual(['cancelled', 'confirmed'])
   })
 
+  test('cannot undo onto a table where the next party sits, even if the times do not overlap', async () => {
+    const id = await insert(row(1, ...dinner, { status: 'completed' }))
+    const next = row(1, dinner[1], '2027-03-10T22:00:00Z', { status: 'confirmed' })
+    const nextId = await insert(next)
+    for (const now of ['2027-03-10T20:20:00Z', '2027-03-10T20:40:00Z']) {
+      clock.now = instant(now)
+      await setStatus(nextId, 'seated')
+      expect(await setStatus(id, 'seated')).toMatchObject(refused(409, 'table_taken'))
+      await setStatus(nextId, 'confirmed')
+      expect((await setStatus(id, 'seated')).status).toBe(200)
+      await setStatus(id, 'completed')
+    }
+  })
+
   test('cancelling frees the table', async () => {
     await insert(...fill(...allDay, 1, [14]))
     const { body } = await enter('19:30')
@@ -483,6 +497,15 @@ describe('contacts in the demo', () => {
       expect(await change(id, patch, demo)).toMatchObject(refused(403, 'contact_hidden'))
     }
     expect((await dayOf(day)).bookings[0]).toMatchObject({ ...open, time: '19:00' })
+  })
+
+  test('cannot be guessed: a right one gets the same answer as a wrong one', async () => {
+    const wrong = { name: 'Eva', email: 'eva@example.com', phone: '+351 900 000 009', notes: null }
+    for (const guess of [...Object.entries(real), ...Object.entries(wrong)]) {
+      const result = await change(id, Object.fromEntries([guess]), demo)
+      expect([guess, result]).toMatchObject([guess, refused(403, 'contact_hidden')])
+    }
+    expect((await change(id, { partySize: 1 }, demo)).status).toBe(200)
   })
 
   test('that someone types over an invented one are hidden again', async () => {

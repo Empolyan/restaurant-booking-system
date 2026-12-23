@@ -96,7 +96,7 @@ export async function updateBooking(tx: Database, booking: Booking, values: Part
  * Two overlapping writes can deadlock in the constraint check, each waiting for
  * the other. Queueing for the table first prevents that.
  */
-const lockTable = (tx: Database, id: number) =>
+export const lockTable = (tx: Database, id: number) =>
   tx.select().from(tables).where(eq(tables.id, id)).for('no key update')
 
 function findSlot({ date, time, partySize }: Wish, limits: Limits, moving?: Booking): Slot {

@@ -108,7 +108,7 @@ function mergeContact(booking: Booking, change: BookingChange) {
   return { name, email, phone, notes }
 }
 
-export function changesContact(booking: Booking, change: BookingChange) {
+function changesContact(booking: Booking, change: BookingChange) {
   const { name, email, phone, notes } = mergeContact(booking, change)
   return (
     name !== booking.name ||
