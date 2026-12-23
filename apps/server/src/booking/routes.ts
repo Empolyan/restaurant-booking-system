@@ -193,8 +193,9 @@ function view(booking: BookingRow, now: Temporal.Instant): z.infer<typeof Bookin
     endsAt: endsAt.toString(),
     partySize,
     name,
-    email,
-    phone,
+    // Only staff can leave these out, and their bookings have no private link.
+    email: email ?? '',
+    phone: phone ?? '',
     notes,
     locale,
     canChange: canChange(booking, now),

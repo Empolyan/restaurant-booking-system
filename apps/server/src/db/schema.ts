@@ -1,5 +1,13 @@
 import { sql } from 'drizzle-orm'
-import { check, customType, integer, pgEnum, pgTable, text } from 'drizzle-orm/pg-core'
+import {
+  boolean,
+  check,
+  customType,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+} from 'drizzle-orm/pg-core'
 
 const instant = customType<{ data: Temporal.Instant; driverData: string }>({
   dataType: () => 'timestamptz',
@@ -30,7 +38,8 @@ export const bookings = pgTable(
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     code: text().notNull().unique(),
-    tokenHash: text('token_hash').notNull().unique(),
+    /** Only bookings made on the site have a private link. */
+    tokenHash: text('token_hash').unique(),
     tableId: integer('table_id')
       .notNull()
       .references(() => tables.id),
@@ -39,10 +48,13 @@ export const bookings = pgTable(
     partySize: integer('party_size').notNull(),
     status: bookingStatus().notNull().default('confirmed'),
     name: text().notNull(),
-    email: text().notNull(),
-    phone: text().notNull(),
+    /** Staff can leave these out, such as for people at the door. */
+    email: text(),
+    phone: text(),
     notes: text(),
     locale: locale().notNull(),
+    /** The contact details come from the demo data, so anyone may see them. */
+    invented: boolean().notNull().default(false),
     createdAt: instant('created_at').notNull().default(sql`now()`),
   },
   // An empty range overlaps nothing, so it would slip past the exclusion constraint.
