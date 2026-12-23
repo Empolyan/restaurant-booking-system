@@ -11,6 +11,8 @@ msgstr ""
 msgid "Back to the opening page"
 msgstr "Back to the opening page"
 
+#: src/components/header.tsx
+#: src/components/visit.tsx
 #: src/routes/estilo.tsx
 #: src/routes/index.tsx
 msgid "Book a table"
@@ -20,6 +22,10 @@ msgstr "Book a table"
 msgid "Book a table · Vagar"
 msgstr "Book a table · Vagar"
 
+#: src/components/dishes.tsx
+msgid "Bowl of open clams with fresh herbs"
+msgstr "Bowl of open clams with fresh herbs"
+
 #: src/routes/estilo.tsx
 msgid "Building blocks"
 msgstr "Building blocks"
@@ -28,9 +34,25 @@ msgstr "Building blocks"
 msgid "Check the address."
 msgstr "Check the address."
 
+#: src/components/dishes.tsx
+msgid "Clams with garlic and herbs"
+msgstr "Clams with garlic and herbs"
+
+#: src/components/visit.tsx
+msgid "Day off: {closed}."
+msgstr "Day off: {closed}."
+
+#: src/components/visit.tsx
+msgid "Dinner"
+msgstr "Dinner"
+
 #: src/routes/estilo.tsx
 msgid "Email"
 msgstr "Email"
+
+#: src/components/dishes.tsx
+msgid "Figs, almonds and honey"
+msgstr "Figs, almonds and honey"
 
 #: src/routes/index.tsx
 msgid "Fish over charcoal and slow clay pots, in the Algarve."
@@ -40,26 +62,104 @@ msgstr "Fish over charcoal and slow clay pots, in the Algarve."
 msgid "For the table, when you arrive."
 msgstr "For the table, when you arrive."
 
+#: src/components/room.tsx
+msgid "For two to eight people. Bread and olive oil come first, and the rest comes without a rush."
+msgstr "For two to eight people. Bread and olive oil come first, and the rest comes without a rush."
+
 #: src/routes/index.tsx
 msgid "Four whole mackerel grilling over glowing charcoal"
 msgstr "Four whole mackerel grilling over glowing charcoal"
+
+#: src/components/room.tsx
+msgid "Fourteen tables, a candle on each."
+msgstr "Fourteen tables, a candle on each."
+
+#: src/components/dishes.tsx
+msgid "From late summer until the tree says otherwise."
+msgstr "From late summer until the tree says otherwise."
+
+#: src/components/dishes.tsx
+msgid "From the menu"
+msgstr "From the menu"
+
+#: src/components/dishes.tsx
+msgid "Garlic butter, lemon, and a plate that is still hot."
+msgstr "Garlic butter, lemon, and a plate that is still hot."
+
+#: src/components/dishes.tsx
+msgid "Grilled prawns with garlic butter on a dark plate"
+msgstr "Grilled prawns with garlic butter on a dark plate"
+
+#: src/components/header.tsx
+msgid "Hours"
+msgstr "Hours"
+
+#: src/components/visit.tsx
+msgid "Loading the opening hours…"
+msgstr "Loading the opening hours…"
+
+#: src/components/visit.tsx
+msgid "Lunch"
+msgstr "Lunch"
+
+#: src/components/header.tsx
+msgid "Main"
+msgstr "Main"
+
+#: src/components/header.tsx
+msgid "Menu"
+msgstr "Menu"
 
 #: src/routes/estilo.tsx
 msgid "Name"
 msgstr "Name"
 
 #. placeholder {0}: next.time
-#: src/routes/index.tsx
+#: src/components/next-table.tsx
 msgid "Next table for two: {day}, {0}"
 msgstr "Next table for two: {day}, {0}"
+
+#: src/components/dishes.tsx
+msgid "Olive oil, white wine and lemon. The bread is for the sauce."
+msgstr "Olive oil, white wine and lemon. The bread is for the sauce."
 
 #: src/routes/reservar.tsx
 msgid "Online booking opens soon"
 msgstr "Online booking opens soon"
 
+#. placeholder {0}: range.first
+#. placeholder {1}: range.last
+#: src/components/visit.tsx
+msgid "Open {0} to {1}."
+msgstr "Open {0} to {1}."
+
+#: src/components/visit.tsx
+msgid "Open on {open}."
+msgstr "Open on {open}."
+
+#: src/components/dishes.tsx
+msgid "Prawns off the grill"
+msgstr "Prawns off the grill"
+
+#: src/components/dishes.tsx
+msgid "Rice or bread stew, depending on the market. It simmers all morning."
+msgstr "Rice or bread stew, depending on the market. It simmers all morning."
+
+#: src/components/dishes.tsx
+msgid "Ripe figs on a linen cloth, one cut open"
+msgstr "Ripe figs on a linen cloth, one cut open"
+
+#: src/components/room.tsx
+msgid "Round wooden table with a lit candle in a dim dining room"
+msgstr "Round wooden table with a lit candle in a dim dining room"
+
 #: src/components/header.tsx
 msgid "Skip to content"
 msgstr "Skip to content"
+
+#: src/components/room.tsx
+msgid "Sliced bread beside a glass jug of olive oil"
+msgstr "Sliced bread beside a glass jug of olive oil"
 
 #: src/components/footer.tsx
 msgid "Source code on GitHub"
@@ -70,6 +170,14 @@ msgstr "Source code on GitHub"
 msgid "Take your"
 msgstr "Take your"
 
+#: src/components/dishes.tsx
+msgid "The pot of the day"
+msgstr "The pot of the day"
+
+#: src/components/header.tsx
+msgid "The room"
+msgstr "The room"
+
 #: src/routes/reservar.tsx
 msgid "This page is still being built."
 msgstr "This page is still being built."
@@ -79,9 +187,14 @@ msgstr "This page is still being built."
 msgid "time."
 msgstr "time."
 
+#: src/components/visit.tsx
 #: src/routes/estilo.tsx
 msgid "Try again"
 msgstr "Try again"
+
+#: src/components/dishes.tsx
+msgid "Two pots steaming on a dark stove"
+msgstr "Two pots steaming on a dark stove"
 
 #: src/routes/estilo.tsx
 msgid "Unavailable"
@@ -98,3 +211,7 @@ msgstr "Vagar is a fictional restaurant, made as a demonstration project."
 #: src/components/header.tsx
 msgid "Vagar, home page"
 msgstr "Vagar, home page"
+
+#: src/components/visit.tsx
+msgid "We could not load the opening hours."
+msgstr "We could not load the opening hours."

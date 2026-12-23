@@ -2,14 +2,22 @@
 
 ## Photos
 
-The photo comes from Unsplash under the [Unsplash License](https://unsplash.com/license),
-which allows free use without permission. It was graded, recomposed for wide and
-upright screens with more of the grill, and stripped of metadata. The files are in
-`apps/web/src/assets/hero`, next to maps that mark where its embers are.
+All photos come from Unsplash under the [Unsplash License](https://unsplash.com/license),
+which allows free use without permission. They were graded into one light, recomposed
+for wide and upright screens, and stripped of metadata. The files are in
+`apps/web/src/assets/hero` and `apps/web/src/assets/photos`. The `embers` files are maps
+that mark where a photo glows.
 
 | File | Photographer | Source |
 |---|---|---|
 | `grill` | Clint Bustrillos | https://unsplash.com/photos/3_M4NxDo89A |
+| `clams` | Paul Einerhand | https://unsplash.com/photos/D3O4wRPbIyE |
+| `prawns` | Huzaifa Bukhari | https://unsplash.com/photos/IgjJEe6Tqls |
+| `pot` | Sunder Muthukumaran | https://unsplash.com/photos/BwA_aAx8dV0 |
+| `figs` | Heather Newsom | https://unsplash.com/photos/iW5MaQKTU6w |
+| `room` | Yosuke Ota | https://unsplash.com/photos/5Hmmadtt-tc |
+| `bread` | Mila | https://unsplash.com/photos/-yfnxkAHMxM |
+| `coals` | Marcos Assis | https://unsplash.com/photos/FR24wE03tz8 |
 
 ## Fonts
 

@@ -15,8 +15,8 @@ the running app, tests pass, this file is current and the code is merged.
 
 - [x] Restaurant name and fictional contact details
 - [x] Design tokens, fonts, buttons and form fields
-- [ ] New opening approved by the owner
-- [ ] Rest of the home page: dishes, dining room, hours and contact
+- [x] New opening approved by the owner
+- [x] Rest of the home page: dishes, dining room, hours and contact
 - [x] Licensed photos recorded in `docs/credits.md`
 - [ ] Owner approval (blocks the screens of phases 3 and 4)
 
@@ -62,7 +62,9 @@ the running app, tests pass, this file is current and the code is merged.
 - The restaurant is called Vagar, Portuguese for taking your time.
 - The first design, drawn as a house front, was rejected by the owner. The second is
   cinematic: dark, one large photo at a time, thin type and slow movement.
-- The opening photo is drawn alive by a small WebGL shader. Without WebGL or with
-  reduced motion the still photo shows.
+- The opening grill and the closing coals are photos drawn alive by a small WebGL
+  shader. Without WebGL or with reduced motion the still photo shows.
+- The dishes share one fixed screen that goes dark and lights up again while
+  scrolling. With reduced motion they follow each other as normal sections.
 - Fonts: Ysabeau for titles, Hanken Grotesk for text, both bundled with the site.
 - `/estilo` shows the shared buttons, fields and colours, only in development.

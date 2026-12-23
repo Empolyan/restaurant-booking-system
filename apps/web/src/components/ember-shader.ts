@@ -21,6 +21,8 @@ uniform sampler2D embers;
 uniform vec2 crop;      // share of the photo that is visible
 uniform vec2 offset;    // where the visible part starts
 uniform float aspect;   // of the canvas
+uniform vec2 focus;     // the point the camera moves towards
+uniform vec2 span;      // where sparks and smoke rise, from left to right
 uniform float time;     // seconds
 uniform vec2 breath;    // pointer on the canvas
 uniform float blowing;  // 0 to 1, how much the pointer feeds the embers
@@ -61,7 +63,6 @@ void main() {
 
   // A very slow approach.
   float nearer = 1.0 - 0.035 * (1.0 - exp(-time * 0.09));
-  vec2 focus = vec2(aspect < 1.0 ? 0.5 : 0.82, 0.4);
   vec2 uv = offset + (focus + (at - focus) * nearer) * crop;
 
   // Hot air bends what lies close to the embers.
@@ -93,7 +94,7 @@ void main() {
   vec2 rise = vec2(room.x * 1.5, room.y * 1.05 + time * 0.045);
   float curl = cloud(rise + vec2(time * 0.012, 0.0));
   float smoke = smoothstep(0.44, 0.8, cloud(rise * 1.7 + curl * 1.9 + vec2(0.0, time * 0.05)));
-  float place = smoothstep(0.12, 0.6, at.x + (aspect < 1.0 ? 0.4 : 0.0)) * smoothstep(1.05, 0.2, at.y);
+  float place = smoothstep(span.x - 0.3, span.x + 0.15, at.x) * smoothstep(span.y + 0.3, span.y - 0.15, at.x) * smoothstep(1.05, 0.2, at.y);
   light += vec3(0.62, 0.57, 0.52) * smoke * place * 0.42 * seen;
 
   // A few sparks.
@@ -103,7 +104,7 @@ void main() {
     float age = time / life + hash(vec2(id, 8.7));
     float turn = floor(age);
     age = fract(age);
-    float startX = mix(aspect < 1.0 ? 0.1 : 0.42, 1.0, hash(vec2(id, turn))) * aspect;
+    float startX = mix(span.x, span.y, hash(vec2(id, turn))) * aspect;
     vec2 spark = vec2(
       startX + 0.05 * sin(age * 9.0 + id * 2.0) * age + 0.04 * age,
       0.95 - age * (0.55 + 0.5 * hash(vec2(turn, id)))

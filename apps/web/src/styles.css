@@ -18,14 +18,17 @@
 
   --text-hero: clamp(3.75rem, 9vw, 10.5rem);
   --text-hero--line-height: 0.86;
-  --text-hero-upright: clamp(3.75rem, 15.5vw, 10rem);
-  --text-hero-upright--line-height: 0.86;
-  --text-title: clamp(2.5rem, 5vw, 4.5rem);
-  --text-title--line-height: 1;
+  --text-title: clamp(2.75rem, 6.2vw, 7rem);
+  --text-title--line-height: 0.94;
+  --text-hours: clamp(2.5rem, 5vw, 5.5rem);
+  --text-hours--line-height: 1;
+  --text-lead: clamp(1.25rem, 1.5vw, 1.875rem);
+  --text-lead--line-height: 1.375;
 
   --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
   --animate-surface: surface 1.5s var(--ease-calm) both;
   --animate-appear: appear 1.2s ease-out both;
+  --animate-flicker: flicker 4.3s ease-in-out infinite;
 
   /* Words come up slowly, as if the room got used to the dark. */
   @keyframes surface {
@@ -33,6 +36,29 @@
       opacity: 0;
       filter: blur(10px);
       transform: translateY(0.18em);
+    }
+  }
+
+  /* A candle: mostly calm, now and then a draught. */
+  @keyframes flicker {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    18% {
+      opacity: 0.8;
+    }
+    31% {
+      opacity: 0.5;
+    }
+    38% {
+      opacity: 0.95;
+    }
+    61% {
+      opacity: 0.6;
+    }
+    74% {
+      opacity: 0.85;
     }
   }
 
@@ -84,6 +110,17 @@
 
 /* Upright screens get their own composition of the opening photo. */
 @custom-variant upright (@media (max-aspect-ratio: 1/1));
+
+@layer base {
+  @variant upright {
+    :root {
+      --text-hero: clamp(3.75rem, 15.5vw, 10rem);
+      --text-title: clamp(2.75rem, 9vw, 6rem);
+      --text-hours: clamp(2.5rem, 8vw, 5.5rem);
+      --text-lead: clamp(1.25rem, 2.7vw, 1.75rem);
+    }
+  }
+}
 
 /* Side margins, shared by every section. */
 @utility wrap {
