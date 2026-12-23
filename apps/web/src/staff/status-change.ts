@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useLingui } from '@lingui/react/macro'
-import { api, dayKey, dayQuery, read, sendNow, type Booking, type Status } from './api'
+import { Failure, api, dayKey, dayQuery, read, sendNow, type Booking, type Status } from './api'
 import { useFailureText } from './failure-text'
 import { notify } from './notices'
 import { holdPress } from './press-guard'
@@ -74,7 +74,12 @@ export function useStatusChange() {
     onError: (error, _, context) => {
       context?.holdAgain()
       context?.takeBack?.()
-      notify({ text: failureText(error), isProblem: true })
+      // Only going back to a table can meet other guests there.
+      const isTaken = error instanceof Failure && error.code === 'table_taken'
+      notify({
+        text: isTaken ? t`Others have this table by now, so there is no way back.` : failureText(error),
+        isProblem: true,
+      })
     },
     onSettled: () => {
       // Asking while another change is under way would show that one as not made.

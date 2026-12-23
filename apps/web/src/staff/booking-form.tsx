@@ -44,7 +44,8 @@ import { dashboardRoute, usePanel } from './navigation'
 import { notify } from './notices'
 import { PanelFrame } from './panel'
 import { holdPress } from './press-guard'
-import { startTimes } from './service'
+import { isActive, startTimes } from './service'
+import { useStatusChange } from './status-change'
 import { actionStyle, plainStyle } from './style'
 import { addDays, formatDate, minutesOf, nowOn, timeOf, useClock, weekdayNumber } from './time'
 import { useWords } from './words'
@@ -56,7 +57,7 @@ interface BookingFormProps {
   /** The day on screen, where a new booking starts. */
   date: string
   rules: Rules
-  /** The booking to change. Without it, the form makes a new one. */
+  /** The booking to change, as it was when the form opened. Without it, the form makes a new one. */
   booking?: Booking
 }
 
@@ -95,13 +96,24 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
     ...dayQuery(draft.date),
     enabled: isPossibleDate,
   })
-  const moving = draft.date === booking?.date ? booking : undefined
+
+  // Colleagues work on the same bookings, so this one may be closed or gone by now.
+  const { data: home } = useQuery({
+    ...dayQuery(booking?.date ?? draft.date),
+    enabled: booking !== undefined,
+  })
+  const current = home ? home.bookings.find(({ id }) => id === booking?.id) : booking
+  const isMoved = booking !== undefined && current === undefined
+  const isClosed = current !== undefined && !isActive(current)
+  const isNew = booking === undefined || isClosed
+
+  const moving = !isNew && draft.date === current?.date ? current : undefined
   const starts = day ? startTimes(day, rules, draft.partySize, nowOn(draft.date, clock), moving) : []
   const start = starts.find(({ time }) => time === draft.time)
   const table = tableFor(draft, start, moving)
   const asked = table && table.id === draft.tableId ? table.id : undefined
   // The demo sees a masked contact, which is neither right nor its to change.
-  const isHidden = booking?.contactHidden ?? false
+  const isHidden = (current ?? booking)?.contactHidden ?? false
   const problems = isHidden ? undefined : contactProblems(draft)
   const locale = intlLocale(i18n.locale)
   const longDate = (value: string) => formatDate(value, locale, clock.date.slice(0, 4))
@@ -109,12 +121,14 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
   const save = useMutation({
     ...sendNow,
     mutationFn: async (time: number) => {
-      if (!booking) {
+      if (isNew) {
         return read(api.POST('/api/staff/bookings', { body: newBooking(draft, time, asked) }))
       }
       const sent = isHidden ? withContactOf(draft, initial) : draft
-      const body = changesTo(initial, sent, time, asked)
-      if (Object.keys(body).length === 0) return booking
+      const changes = changesTo(initial, sent, time, asked)
+      // On another day it comes back to where the form says. The rest stays as it is by now.
+      const body = isMoved ? { ...changes, date: draft.date, time: timeOf(time) } : changes
+      if (Object.keys(body).length === 0) return current ?? booking
       const params = { path: { id: booking.id } }
       return read(api.PATCH('/api/staff/bookings/{id}', { params, body }))
     },
@@ -135,6 +149,9 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
     },
   })
   const refusal = save.error instanceof Failure ? save.error : undefined
+  // Both are said elsewhere: by the question to sign in again, and by what happened meanwhile.
+  const isSaidElsewhere =
+    refusal?.code === 'not_signed_in' || (refusal?.code === 'booking_not_active' && isClosed)
 
   // The first question can be answered at once.
   useEffect(() => {
@@ -368,7 +385,8 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
         )}
 
         <div className="sticky bottom-0 -mx-1 flex flex-col gap-3 border-t border-lime/15 bg-night px-1 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          {save.isError && (
+          <Meanwhile current={current} isMoved={isMoved} />
+          {save.isError && !isSaidElsewhere && (
             <p role="alert" className="font-medium text-danger">
               {failureText(save.error)}
             </p>
@@ -385,9 +403,12 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
               .join(', ')}
           </p>
           <div className="flex gap-2">
-            <Button type="submit" isPending={save.isPending} className={`${actionStyle()} flex-1`}>
-              <Trans>Save booking</Trans>
-            </Button>
+            {/* A closed booking cannot change, and a hidden contact cannot go along to a new one. */}
+            {!(isClosed && isHidden) && (
+              <Button type="submit" isPending={save.isPending} className={`${actionStyle()} flex-1`}>
+                {isClosed ? <Trans>Save as a new one</Trans> : <Trans>Save booking</Trans>}
+              </Button>
+            )}
             <Button className={actionStyle('quiet')} onPress={close}>
               <Trans>Cancel</Trans>
             </Button>
@@ -396,6 +417,41 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
       </form>
       <LeaveQuestion isDirty={() => !saved.current && isDifferent(initial, draft)} />
     </PanelFrame>
+  )
+}
+
+/** What a colleague did to the booking while someone was writing, and the way back if there is one. */
+function Meanwhile({ current, isMoved }: { current: Booking | undefined; isMoved: boolean }) {
+  const { t } = useLingui()
+  const change = useStatusChange()
+
+  const happened = () => {
+    if (isMoved) {
+      return t`This booking has moved to another day meanwhile. Saving brings it back to the day and time you see here.`
+    }
+    switch (current?.status) {
+      case 'cancelled':
+        return t`Someone cancelled this booking meanwhile.`
+      case 'no_show':
+        return t`Someone noted meanwhile that these guests did not come.`
+      case 'completed':
+        return t`Someone noted meanwhile that these guests have left.`
+    }
+  }
+  const text = happened()
+
+  return (
+    <div role="alert" className="flex flex-col items-start gap-3 empty:hidden">
+      {text && <p className="font-medium text-ochre">{text}</p>}
+      {text && current?.allowedStatuses.includes('confirmed') && (
+        <Button
+          className={actionStyle('quiet')}
+          onPress={() => change.mutate({ booking: current, status: 'confirmed', isUndo: true })}
+        >
+          <Trans>Expect again</Trans>
+        </Button>
+      )}
+    </div>
   )
 }
 

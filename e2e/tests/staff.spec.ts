@@ -147,6 +147,65 @@ test.describe('during service', () => {
     await expect(message(page)).toContainText('Guardada')
   })
 
+  test.describe('when a colleague is faster than the form', () => {
+    test('keeps it after a cancellation, and saves once the booking is back', async ({ page }) => {
+      const day = await emptyDay(page)
+      const { id } = await day.book({ time: '20:00', name: 'Ana Exemplo', tableId: 7 })
+      await page.goto(`/painel?dia=${day.date}&reserva=${id}&form=mudar`)
+      await choose(page, 'Hora', '21:00')
+      await day.setStatus(id, 'cancelled')
+      await returnToTab(page)
+
+      await expect(panel(page).getByRole('alert')).toContainText('alguém cancelou esta reserva')
+      await expect(page.getByRole('radio', { name: '21:00' })).toBeChecked()
+      // The demo cannot see the contact, so it cannot make a new booking of it.
+      await expect(save(page)).toBeHidden()
+      await panel(page).getByRole('button', { name: 'Repor reserva' }).click()
+      await save(page).click()
+      await expect(message(page)).toContainText('Guardada: mesa 7')
+      expect(await day.bookings()).toMatchObject([{ id, status: 'confirmed', time: '21:00' }])
+    })
+
+    test('saves a cancelled booking as a new one', async ({ page }) => {
+      const day = await emptyDay(page)
+      const { id } = await day.book({ time: '20:00', name: 'Ana Exemplo', tableId: 7 })
+      // As the team sees it.
+      await page.route('**/api/staff/day?*', async (route) => {
+        const response = await route.fetch()
+        const seen = (await response.json()) as { bookings: object[] }
+        const bookings = seen.bookings.map((it) => ({ ...it, contactHidden: false, phone: null }))
+        await route.fulfill({ response, json: { ...seen, bookings } })
+      })
+      await page.goto(`/painel?dia=${day.date}&reserva=${id}&form=mudar`)
+      await page.getByLabel('Nome').fill('Ana Modelo')
+      await day.setStatus(id, 'cancelled')
+      await returnToTab(page)
+
+      await page.getByRole('button', { name: 'Guardar como nova' }).click()
+      await expect(message(page)).toContainText('Guardada: mesa 1')
+      expect(await day.bookings()).toMatchObject([
+        { status: 'confirmed', time: '20:00', name: 'A. M.' },
+        { id, status: 'cancelled' },
+      ])
+    })
+
+    test('brings a booking back that moved to another day', async ({ page }) => {
+      const day = await emptyDay(page)
+      const other = await emptyDay(page)
+      const { id } = await day.book({ time: '20:00', name: 'Ana Exemplo', tableId: 7 })
+      await page.goto(`/painel?dia=${day.date}&reserva=${id}&form=mudar`)
+      await choose(page, 'Pessoas', '3')
+      await day.change(id, { date: other.date, time: '12:30' })
+      await returnToTab(page)
+
+      await expect(panel(page).getByRole('alert')).toContainText('para outro dia')
+      await save(page).click()
+      await expect(message(page)).toContainText('Guardada')
+      expect(await day.bookings()).toMatchObject([{ id, time: '20:00', partySize: 3 }])
+      expect(await other.bookings()).toEqual([])
+    })
+  })
+
   test('seats guests, cancels a booking and takes both back', async ({ page }) => {
     const day = await emptyDay(page)
     await day.book({ time: '20:00', name: 'Ana Exemplo' })
@@ -248,7 +307,7 @@ test.describe('during service', () => {
     await expect(page.getByRole('button', { name: 'Anular' })).toBeVisible()
     await day.book({ time: '20:30', name: 'Bruno Modelo', tableId: 3 })
     await page.getByRole('button', { name: 'Anular' }).click()
-    await expect(message(page)).toContainText('Esta mesa está ocupada a esta hora.')
+    await expect(message(page)).toContainText('Esta mesa já é de outros')
     await expect(panel(page)).toContainText('Cancelada')
   })
 
@@ -334,6 +393,7 @@ test.describe('during service', () => {
     await signIn.getByRole('button', { name: 'Entrar na demo' }).click()
     await expect(signIn).toBeHidden()
     await expect(page.getByLabel('Nome')).toHaveValue('Ana Exemplo')
+    await expect(panel(page)).not.toContainText('A sessão terminou')
     await save(page).click()
     await expect(message(page)).toContainText('Guardada')
   })
