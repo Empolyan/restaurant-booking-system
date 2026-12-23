@@ -26,6 +26,9 @@ the project can run side by side.
 
 - `pnpm db:up` / `pnpm db:down`: start or stop local PostgreSQL (port 55433)
 - `pnpm db:setup`: apply migrations and add the restaurant's tables, safe to repeat
+- `pnpm db:demo`: replace the invented bookings with new ones around today, and create
+  the demo account
+- `pnpm --filter server db:staff`: create or update the staff account from `.env`
 - `pnpm --filter server db:generate`: create a migration after a schema change
 - `pnpm dev`: site on http://localhost:5273, API on port 8887
 - `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`
@@ -45,6 +48,8 @@ the project can run side by side.
 - Any write that puts a booking on a table locks that row of `tables` first, or
   simultaneous writes can deadlock in the constraint check.
 - Validate every input on the server.
+- Every booking leaves the staff API through `staffView`, which hides the contacts of
+  real visitors from the demo account.
 
 ## Code
 

@@ -11,6 +11,7 @@
     "prepare": "git config --local core.hooksPath .githooks || true",
     "db:up": "docker compose up -d --wait",
     "db:setup": "pnpm --filter server db:migrate && pnpm --filter server db:seed",
+    "db:demo": "pnpm --filter server db:demo",
     "db:down": "docker compose down",
     "dev": "pnpm --parallel --filter \"./apps/*\" dev",
     "api:types": "pnpm --filter server openapi && pnpm --filter web api:types",

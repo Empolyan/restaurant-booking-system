@@ -62,6 +62,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: cp .env.example .env
       - run: pnpm db:setup
+      - run: pnpm db:demo
       - name: Generated files are current
         run: pnpm api:types && pnpm --filter web i18n && git diff --exit-code -I POT-Creation-Date
       - run: pnpm typecheck
