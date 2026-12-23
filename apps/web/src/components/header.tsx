@@ -103,8 +103,14 @@ function LanguageButton({ className, onPress }: { className: string; onPress?: (
 function PhoneMenu() {
   const { t } = useLingui()
   const destinations = useDestinations()
+  // It belongs to the page on which it was opened, also when the browser goes back.
+  const location = useLocation()
+  const [openOn, setOpenOn] = useState<typeof location>()
   return (
-    <DialogTrigger>
+    <DialogTrigger
+      isOpen={openOn === location}
+      onOpenChange={(open) => setOpenOn(open ? location : undefined)}
+    >
       <Button
         aria-label={t`Open the navigation`}
         className="-mr-2.5 grid size-11 cursor-pointer place-items-center md:hidden"

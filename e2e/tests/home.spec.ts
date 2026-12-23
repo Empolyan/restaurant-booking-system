@@ -205,6 +205,22 @@ test('closes the phone navigation with Escape', async ({ page, isMobile }) => {
   await expect(page.getByRole('button', { name: 'Abrir a navegação' })).toBeFocused()
 })
 
+test('closes the phone navigation when the browser goes back', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Wide screens show the links')
+  await page.goto('/ementa')
+  await page.getByRole('main').getByRole('link', { name: 'Reservar mesa' }).click()
+  await expect(h1(page)).toHaveText('Quando vens?')
+  await openNavigation(page)
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(h1(page)).toHaveText('Ementa')
+  // It does not come back by itself either.
+  await page.goForward()
+  await expect(h1(page)).toHaveText('Quando vens?')
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
 test('the fire survives a turned screen and a lost graphics context', { tag: '@fire' }, async ({ page }) => {
   test.slow()
   const upright = { width: 400, height: 640 }
