@@ -561,6 +561,13 @@
     "/api/availability": {
       "get": {
         "summary": "List the free start times of a day",
+        "description": "With a manage token, the times that booking could move to: it does not stand in its own way.",
+        "security": [
+          {},
+          {
+            "manageToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -591,6 +598,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Availability"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`booking_not_found`: unknown token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }

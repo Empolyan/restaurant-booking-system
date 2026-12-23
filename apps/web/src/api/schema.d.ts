@@ -92,7 +92,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the free start times of a day */
+        /**
+         * List the free start times of a day
+         * @description With a manage token, the times that booking could move to: it does not stand in its own way.
+         */
         get: {
             parameters: {
                 query: {
@@ -112,6 +115,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["Availability"];
+                    };
+                };
+                /** @description `booking_not_found`: unknown token */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
                     };
                 };
                 /** @description `validation_error` */

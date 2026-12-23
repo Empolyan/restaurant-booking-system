@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { bookings } from '../src/db/schema.ts'
 import { fill, instant, row, setupApp } from './helpers.ts'
 
-const { db, clock, call, availability, times } = setupApp()
+const { db, clock, call, availability, times, book } = setupApp()
 
 const lunch90 = ['12:00', '12:30', '13:00', '13:30']
 const dinner90 = ['19:00', '19:30', '20:00', '20:30', '21:00', '21:30']
@@ -148,5 +148,20 @@ test('config describes the rules', async () => {
       lastDate: '2027-04-30',
     },
     changeNoticeHours: 2,
+  })
+})
+
+test("a customer's own booking does not hide times they could move to", async () => {
+  await db.insert(bookings).values(fill('2027-03-10T19:00:00Z', '2027-03-10T23:00:00Z', 1, [14]))
+  const { body } = await book('2027-03-10', '19:30')
+  const path = '/availability?date=2027-03-10&partySize=2'
+  const timesFor = async (token?: string) =>
+    (await call('GET', path, undefined, token)).body.slots.map((slot: { time: string }) => slot.time)
+
+  expect(await timesFor()).not.toContain('20:00')
+  expect(await timesFor(body.manageToken)).toContain('20:00')
+  expect(await call('GET', path, undefined, 'unknown')).toMatchObject({
+    status: 404,
+    body: { error: 'booking_not_found' },
   })
 })

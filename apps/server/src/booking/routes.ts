@@ -51,9 +51,13 @@ const availabilityRoute = createRoute({
   method: 'get',
   path: '/availability',
   summary: 'List the free start times of a day',
+  description:
+    'With a manage token, the times that booking could move to: it does not stand in its own way.',
+  security: [{}, ...security],
   request: { query: AvailabilityQuery },
   responses: {
     200: json(Availability, 'Free times'),
+    404: failure('`booking_not_found`: unknown token'),
     422: failure('`validation_error`'),
   },
 })
@@ -140,7 +144,8 @@ export function addBookingRoutes(app: OpenAPIHono, db: Database, now: () => Temp
 
   app.openapi(availabilityRoute, async (c) => {
     const { date, partySize } = c.req.valid('query')
-    const { slots, reason } = await findAvailability(db, date, partySize, now())
+    const own = c.req.header('Authorization') ? await getBooking(db, bearerToken(c)) : undefined
+    const { slots, reason } = await findAvailability(db, date, partySize, now(), own?.id)
     return c.json(
       {
         date,

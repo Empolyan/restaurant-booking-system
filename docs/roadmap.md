@@ -21,11 +21,11 @@ the running app, tests pass, this file is current and the code is merged.
 
 ## Phase 2: booking engine
 
-- [ ] Schema with the exclusion constraint and seed tables
-- [ ] Booking rules in one config module
-- [ ] Availability, including daylight saving changes
-- [ ] API to create, view, change and cancel a booking
-- [ ] Tests against real PostgreSQL, including simultaneous requests
+- [x] Schema with the exclusion constraint and seed tables
+- [x] Booking rules in one config module
+- [x] Availability, including daylight saving changes
+- [x] API to create, view, change and cancel a booking
+- [x] Tests against real PostgreSQL, including simultaneous requests
 
 ## Phase 3: booking site
 
@@ -54,3 +54,7 @@ the running app, tests pass, this file is current and the code is merged.
 
 - Local ports: site 5273, API 8887, PostgreSQL 55433.
 - Git hooks are plain shell scripts in `.githooks`, so they add no dependency.
+- The 60-day limit counts calendar days in Lisbon, and the whole last day can be
+  booked. Both 2-hour limits include the exact moment.
+- The private token travels in the `Authorization` header, never in an API URL,
+  so it stays out of access logs.
