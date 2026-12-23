@@ -163,7 +163,12 @@ function light(
   startTime: number,
   onLost: () => void,
 ): Fire {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false })
+  const gl = canvas.getContext('webgl2', {
+    alpha: false,
+    antialias: false,
+    // Without a graphics card the fire would slow the whole page down.
+    failIfMajorPerformanceCaveat: true,
+  })
   if (!gl) throw new Error('WebGL is not available')
 
   const program = gl.createProgram()
@@ -244,27 +249,26 @@ function light(
     render()
   }
 
-  /**
-   * A slow device gets fewer pixels instead of a stuttering page. If that does not make it
-   * faster, the pixels were not the cause, for example with a 30 Hz limit to save power.
-   */
-  const watchPace = pacer((slower) => {
-    quality = slower ? quality * 0.7 : 1
-    resize()
-  })
+  const watchPace = pacer(
+    (value) => {
+      quality = value
+      resize()
+    },
+    () => lost(),
+  )
 
   let frame = 0
   let last = 0
   const draw = (now: number) => {
     // Leaving the tab does not make the fire jump ahead.
-    const passed = Math.min(now - last, 50)
+    const passed = now - last
     last = now
-    time += passed / 1000
+    time += Math.min(passed, 50) / 1000
     breath.target *= 0.985
     breath.strength += (breath.target - breath.strength) * 0.03
     render()
-    watchPace(passed)
     frame = requestAnimationFrame(draw)
+    watchPace(passed)
   }
 
   let inView = false
@@ -312,34 +316,50 @@ function light(
   }
 }
 
-/** Calls back with true to ask for less work, and with false when that turned out useless. */
-function pacer(change: (slower: boolean) => void) {
-  const sample = 50
+/**
+ * A slow device gets fewer pixels instead of a stuttering page. If that does not make it
+ * faster, the pixels were not the cause, for example with a 30 Hz limit to save power, and
+ * they come back. When nothing helps, the fire gives up. Times are in milliseconds.
+ */
+function pacer(setQuality: (quality: number) => void, giveUp: () => void) {
   const slow = 26
-  let steps = 0
-  // Loading the page is slow on any device, so the first frames do not count.
-  let frames = -40
+  const hopeless = 70
+  // Loading the page is slow on any device, so the start does not count.
+  let warmUp = 800
+  let quality = 1
+  let frames = 0
   let total = 0
   let before = Infinity
   let settled = false
 
+  const settle = (average: number) => {
+    settled = true
+    if (average > hopeless) giveUp()
+    else setQuality(1)
+  }
+
   return (passed: number) => {
     if (settled) return
+    if (warmUp > 0) {
+      warmUp -= passed
+      return
+    }
     frames += 1
-    if (frames > 0) total += passed
-    if (frames < sample) return
+    total += passed
+    if (frames < 50 && total < 1500) return
     const average = total / frames
-    total = frames = 0
+    frames = total = 0
 
     if (average <= slow) {
       before = Infinity
     } else if (average > before * 0.85) {
-      settled = true
-      change(false)
-    } else if (steps < 3) {
-      steps += 1
+      settle(average)
+    } else if (quality > 0.4) {
       before = average
-      change(true)
+      quality *= 0.7
+      setQuality(quality)
+    } else if (average > hopeless) {
+      settle(average)
     }
   }
 }

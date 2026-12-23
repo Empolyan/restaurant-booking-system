@@ -12,6 +12,23 @@ async function openNavigation(page: Page) {
   if (await button.isVisible()) await button.click()
 }
 
+/**
+ * Test machines often have no graphics card, and drawing the fire then slows down
+ * everything else. Only the tests about the fire light it, on a small screen.
+ */
+test.beforeEach(async ({ page }, { tags }) => {
+  const lit = tags.includes('@fire')
+  if (lit) await page.setViewportSize({ width: 450, height: 300 })
+  await page.addInitScript((lit) => {
+    const original = HTMLCanvasElement.prototype.getContext as (
+      ...args: unknown[]
+    ) => RenderingContext | null
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string) {
+      return lit ? original.call(this, type, { alpha: false, antialias: false }) : null
+    } as typeof HTMLCanvasElement.prototype.getContext
+  }, lit)
+})
+
 test('switches language and remembers it', async ({ page }) => {
   await page.goto('/')
   await expect(h1(page)).toHaveText('Come com vagar.')
@@ -51,11 +68,9 @@ test('still leads to booking when the API is down', async ({ page }) => {
 })
 
 test('shows the still photo without WebGL', async ({ page }) => {
-  await page.addInitScript(() => {
-    HTMLCanvasElement.prototype.getContext = () => null
-  })
   await page.goto('/')
   await expect(photo(page)).toHaveCSS('opacity', '1')
+  await expect(fire(page)).toBeHidden()
 })
 
 test('shows the still photo to visitors who prefer less motion', async ({ page }) => {
@@ -141,9 +156,10 @@ test('closes the phone navigation with Escape', async ({ page, isMobile }) => {
   await expect(page.getByRole('button', { name: 'Abrir a navegação' })).toBeFocused()
 })
 
-test('the fire survives a turned screen and a lost graphics context', async ({ page }) => {
-  const upright = { width: 600, height: 900 }
-  const sideways = { width: 900, height: 600 }
+test('the fire survives a turned screen and a lost graphics context', { tag: '@fire' }, async ({ page }) => {
+  test.slow()
+  const upright = { width: 300, height: 450 }
+  const sideways = { width: 450, height: 300 }
   // Counts how often each canvas draws.
   await page.addInitScript(() => {
     const draws = new WeakMap<object, number>()
@@ -154,7 +170,6 @@ test('the fire survives a turned screen and a lost graphics context', async ({ p
     }
     Object.assign(window, { drawsOf: (canvas: object) => draws.get(canvas) ?? 0 })
   })
-  await page.setViewportSize(sideways)
   await page.goto('/')
   await expect(fire(page)).toBeVisible()
   for (const size of [upright, sideways, upright, sideways]) {
@@ -179,7 +194,8 @@ test('the fire survives a turned screen and a lost graphics context', async ({ p
   await expect(photo(page)).toHaveCSS('opacity', '1')
 })
 
-test('the visitor can stop the movement', async ({ page }) => {
+test('the visitor can stop the movement', { tag: '@fire' }, async ({ page }) => {
+  test.slow()
   await page.goto('/')
   await expect(fire(page)).toBeVisible()
   const toggle = page.getByRole('main').getByRole('button', { name: 'Parar o movimento' })
