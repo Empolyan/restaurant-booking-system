@@ -77,16 +77,20 @@ export function newBooking(
   }
 }
 
-/** Only what is different, so that nothing else of the booking is touched. */
+/**
+ * Only what someone changed in the form since it opened. The booking itself may
+ * have changed elsewhere meanwhile, and that has to stay.
+ */
 export function changesTo(
-  booking: Booking,
+  opened: Draft,
   draft: Draft,
   time: number,
   tableId: number | undefined,
 ): Schemas['StaffBookingChange'] {
-  const next = newBooking(draft, time, tableId ?? booking.tableId)
-  if (tableId === undefined) delete next.tableId
+  const before = newBooking(opened, opened.time ?? time, undefined)
   return Object.fromEntries(
-    Object.entries(next).filter(([field, value]) => value !== booking[field as keyof Booking]),
+    Object.entries(newBooking(draft, time, tableId)).filter(
+      ([field, value]) => value !== before[field as keyof typeof before],
+    ),
   )
 }

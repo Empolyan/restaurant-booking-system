@@ -108,7 +108,7 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
       if (!booking) {
         return read(api.POST('/api/staff/bookings', { body: newBooking(draft, time, asked) }))
       }
-      const body = changesTo(booking, draft, time, asked)
+      const body = changesTo(initial, draft, time, asked)
       if (Object.keys(body).length === 0) return booking
       const params = { path: { id: booking.id } }
       return read(api.PATCH('/api/staff/bookings/{id}', { params, body }))

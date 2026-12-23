@@ -33,15 +33,15 @@ describe('tableFor', () => {
 })
 
 describe('changesTo', () => {
-  const draft = draftOf(booking)
+  // As it was when the form opened. The booking itself may be another by now.
+  const opened = draftOf(booking)
 
   it('sends nothing when nothing changed', () => {
-    expect(changesTo(booking, draft, booking.start, undefined)).toEqual({})
-    expect(changesTo(booking, draft, booking.start, 7)).toEqual({})
+    expect(changesTo(opened, opened, booking.start, undefined)).toEqual({})
   })
 
   it('sends only what changed, and null for what was cleared', () => {
-    expect(changesTo(booking, { ...draft, phone: ' ', notes: 'Aniversário' }, 1230, 2)).toEqual({
+    expect(changesTo(opened, { ...opened, phone: ' ', notes: 'Aniversário' }, 1230, 2)).toEqual({
       time: '20:30',
       tableId: 2,
       phone: null,
