@@ -9,7 +9,7 @@
       "manageToken": {
         "type": "http",
         "scheme": "bearer",
-        "description": "The `manageToken` from creating the booking"
+        "description": "The `manageToken` that made the booking"
       },
       "staffSession": {
         "type": "apiKey",
@@ -307,22 +307,6 @@
           "error"
         ]
       },
-      "CreatedBooking": {
-        "type": "object",
-        "properties": {
-          "booking": {
-            "$ref": "#/components/schemas/Booking"
-          },
-          "manageToken": {
-            "type": "string",
-            "description": "Secret for the private link. Returned only here and never again."
-          }
-        },
-        "required": [
-          "booking",
-          "manageToken"
-        ]
-      },
       "Booking": {
         "type": "object",
         "properties": {
@@ -466,6 +450,11 @@
               "pt",
               "en"
             ]
+          },
+          "manageToken": {
+            "type": "string",
+            "pattern": "^[\\w-]{43}$",
+            "description": "Secret for the private link: 32 random bytes in base64url, made by the client. Sending it again returns the booking it already made, so a retry never books twice."
           }
         },
         "required": [
@@ -475,7 +464,8 @@
           "name",
           "email",
           "phone",
-          "locale"
+          "locale",
+          "manageToken"
         ],
         "additionalProperties": false
       },
@@ -1115,12 +1105,22 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "This token had already made a booking, which stays as it is",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
           "201": {
             "description": "Booked",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreatedBooking"
+                  "$ref": "#/components/schemas/Booking"
                 }
               }
             }

@@ -6,6 +6,8 @@ import { createProjector, type Projector } from './projector'
 import type { Scene } from './scenes'
 
 const upright = '(max-aspect-ratio: 1/1)'
+/** Only the first film of a visit comes up slowly from the dark. */
+let visited = false
 /** Photos this close to the current one are kept ready, the others leave the memory. */
 const near = 2
 
@@ -70,6 +72,8 @@ interface FilmProps {
   /** The scroll position, counted in scenes. */
   position?: MotionValue<number>
   eager?: boolean
+  /** The light is already on, even in the first film of a visit. */
+  lit?: boolean
 }
 
 /**
@@ -77,7 +81,7 @@ interface FilmProps {
  * canvas draws alive. Without WebGL, or when the visitor prefers less motion, the images
  * show instead and fade into each other.
  */
-export function Film({ scenes, alts, active, position, eager }: FilmProps) {
+export function Film({ scenes, alts, active, position, eager, lit }: FilmProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const images = useRef<(HTMLImageElement | null)[]>([])
   const projector = useRef<Projector>(undefined)
@@ -85,6 +89,7 @@ export function Film({ scenes, alts, active, position, eager }: FilmProps) {
   const activeNow = useRef(active)
   const paused = useMotionPaused()
   const [state, setState] = useState<'waiting' | 'alive' | 'still'>('waiting')
+  const [firstLight] = useState(() => (lit || visited ? 2 : 0))
 
   useEffect(() => {
     const surface = canvas.current
@@ -102,7 +107,8 @@ export function Film({ scenes, alts, active, position, eager }: FilmProps) {
 
     let film: Projector
     try {
-      film = createProjector(surface, activeNow.current, () => setState('alive'), giveUp)
+      const ready = () => setState('alive')
+      film = createProjector(surface, activeNow.current, firstLight, ready, giveUp)
     } catch {
       // Not during the effect, so that React can finish this render first.
       const later = setTimeout(() => setState('still'))
@@ -164,7 +170,11 @@ export function Film({ scenes, alts, active, position, eager }: FilmProps) {
       release()
       film.stop()
     }
-  }, [scenes])
+  }, [scenes, firstLight])
+
+  useEffect(() => {
+    visited = true
+  }, [])
 
   useEffect(() => {
     activeNow.current = active

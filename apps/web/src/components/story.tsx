@@ -11,8 +11,9 @@ import {
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Film, ScenePicture } from '../film/film'
 import { bread, clams, coals, figs, grill, pot, prawns, room } from '../film/scenes'
-import { intlLocale } from '../i18n'
 import { useMedia } from '../lib/motion'
+import * as menu from '../lib/menu'
+import { euros } from '../lib/money'
 import { buttonStyle } from './button'
 import { MotionToggle } from './motion-toggle'
 import { NextTable } from './next-table'
@@ -31,7 +32,6 @@ const noRoomForFilm =
 
 /** Links to a part of the page lead to these scenes. */
 const anchors = [
-  { id: 'menu', scene: 1 },
   { id: 'room', scene: 5 },
   { id: 'visit', scene: 7 },
 ]
@@ -61,30 +61,22 @@ export function Story() {
     <DishWords
       key="clams"
       first
-      name={t`Clams with garlic and herbs`}
-      text={t`Olive oil, white wine and lemon. The bread is for the sauce.`}
-      price={18}
+      dish={menu.clams}
       place="items-end justify-end sm:[&>div]:w-[38%]"
     />,
     <DishWords
       key="prawns"
-      name={t`Prawns off the grill`}
-      text={t`Garlic butter, lemon, and a plate that is still hot.`}
-      price={21}
+      dish={menu.prawns}
       place="items-end justify-start sm:[&>div]:w-[36%]"
     />,
     <DishWords
       key="pot"
-      name={t`The pot of the day`}
-      text={t`Rice or bread stew, depending on the market. It simmers all morning.`}
-      price={16}
+      dish={menu.pot}
       place="items-center justify-end sm:[&>div]:w-[38%]"
     />,
     <DishWords
       key="figs"
-      name={t`Figs, almonds and honey`}
-      text={t`From late summer until the tree says otherwise.`}
-      price={7}
+      dish={menu.figs}
       place="items-start justify-start lg:pt-[15vh] sm:[&>div]:w-[60%]"
     />,
     <RoomWords key="room" />,
@@ -300,21 +292,14 @@ function OpeningWords() {
 }
 
 interface DishWordsProps {
-  name: string
-  text: string
-  price: number
+  dish: menu.Dish
   /** Where the photo is dark enough for words on a wide screen. */
   place: string
   first?: boolean
 }
 
-function DishWords({ name, text, price, place, first }: DishWordsProps) {
+function DishWords({ dish, place, first }: DishWordsProps) {
   const { i18n, t } = useLingui()
-  const euros = new Intl.NumberFormat(intlLocale(i18n.locale), {
-    style: 'currency',
-    currency: 'EUR',
-    maximumFractionDigits: 0,
-  })
   return (
     <article
       className={`wrap relative flex pt-24 pb-10 lg:py-16 ${place} upright:items-end upright:justify-start upright:[&>div]:w-full`}
@@ -322,13 +307,21 @@ function DishWords({ name, text, price, place, first }: DishWordsProps) {
       <div className="flex flex-col">
         {first && <h2 className="sr-only">{t`From the menu`}</h2>}
         <Rise order={0} behind className="text-title">
-          <h3>{name}</h3>
+          <h3>{t(dish.name)}</h3>
         </Rise>
         <Rise order={1}>
-          <p className="mt-6 max-w-[34ch] text-lead text-balance lg:mt-8">{text}</p>
+          <p className="mt-6 max-w-[34ch] text-lead text-balance lg:mt-8">{t(dish.text)}</p>
         </Rise>
         <Rise order={2}>
-          <p className="mt-4 text-lead text-lime-dim tabular-nums">{euros.format(price)}</p>
+          <div className="mt-4 flex items-baseline gap-x-6">
+            <p className="text-lead text-lime-dim tabular-nums">{euros(dish.price, i18n.locale)}</p>
+            <Link
+              to="/ementa"
+              className="py-1 text-lime-dim underline decoration-lime-dim/50 underline-offset-4 transition-colors duration-200 hover:text-lime"
+            >
+              <Trans>The whole menu</Trans>
+            </Link>
+          </div>
         </Rise>
       </div>
     </article>

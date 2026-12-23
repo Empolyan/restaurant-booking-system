@@ -8,7 +8,24 @@ import './i18n'
 import { routeTree } from './routeTree.gen'
 import './styles.css'
 
-const router = createRouter({ routeTree, scrollRestoration: true })
+// Without support for types the router ignores `types` below and would fade every change.
+const canFade = CSS.supports('selector(:active-view-transition-type(page))')
+
+const router = createRouter({
+  routeTree,
+  scrollRestoration: true,
+  // One page of the site fades into the next. Not for jumps within a page, which have a
+  // change of their own, and never in the dashboard, which has to answer at once.
+  defaultViewTransition: canFade && {
+    types: ({ fromLocation, toLocation, pathChanged }) => {
+      const inDashboard = [fromLocation, toLocation].some((place) =>
+        place?.pathname.startsWith('/painel'),
+      )
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+      return fromLocation && pathChanged && !inDashboard && !still ? ['page'] : false
+    },
+  },
+})
 const queryClient = new QueryClient()
 
 declare module '@tanstack/react-router' {

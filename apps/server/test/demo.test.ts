@@ -6,7 +6,7 @@ import { bookings, sessions, type Booking } from '../src/db/schema.ts'
 import { resetDemo } from '../src/demo.ts'
 import { authSettings, fill, instant, row, setupApp, signIn } from './helpers.ts'
 
-const { db, app, call } = setupApp()
+const { db, app, book } = setupApp()
 
 const load = () => db.select().from(bookings).orderBy(bookings.id)
 const withoutId = (list: Booking[]) => list.map((booking) => ({ ...booking, id: 0 }))
@@ -119,13 +119,10 @@ describe('bookings of visitors', () => {
     await resetDemo(db, dinner)
     const staff = await signIn(app, 'staff')
     const ids = (await load()).slice(-8).map(({ id }) => id)
-    const guest = { name: 'Ana', email: 'ana@example.com', phone: '+351 900 000 000', locale: 'pt' }
     const results = await Promise.all([
       ...ids.map((id) => staff('PATCH', `/staff/bookings/${id}`, { time: '12:30' })),
       resetDemo(db, dinner).then(() => ({ status: 200 })),
-      ...ids.map(() =>
-        call('POST', '/bookings', { date: '2027-03-19', time: '20:00', partySize: 2, ...guest }),
-      ),
+      ...ids.map(() => book('2027-03-19', '20:00')),
       resetDemo(db, dinner).then(() => ({ status: 200 })),
     ])
     const statuses = results.map(({ status }) => status)

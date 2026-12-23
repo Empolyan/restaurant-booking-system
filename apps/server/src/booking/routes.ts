@@ -20,7 +20,6 @@ import {
   Booking,
   BookingChange,
   Config,
-  CreatedBooking,
   NewBooking,
 } from './schemas.ts'
 import { bookingWindow, customerLimits, localParts } from './slots.ts'
@@ -60,7 +59,8 @@ const createBookingRoute = createRoute({
   summary: 'Book a table',
   request: { body: { ...json(NewBooking, 'The booking'), required: true } },
   responses: {
-    201: json(CreatedBooking, 'Booked'),
+    200: json(Booking, 'This token had already made a booking, which stays as it is'),
+    201: json(Booking, 'Booked'),
     409: failure('`slot_unavailable`, with suggestions'),
     ...bodyFailures,
   },
@@ -106,7 +106,7 @@ export function addBookingRoutes(app: OpenAPIHono, db: Database, now: () => Temp
   app.openAPIRegistry.registerComponent('securitySchemes', 'manageToken', {
     type: 'http',
     scheme: 'bearer',
-    description: 'The `manageToken` from creating the booking',
+    description: 'The `manageToken` that made the booking',
   })
 
   app.openapi(configRoute, (c) => {
@@ -156,8 +156,8 @@ export function addBookingRoutes(app: OpenAPIHono, db: Database, now: () => Temp
   })
 
   app.openapi(createBookingRoute, async (c) => {
-    const { booking, token } = await createBooking(db, c.req.valid('json'), now())
-    return c.json({ booking: view(booking, now()), manageToken: token }, 201)
+    const { booking, isNew } = await createBooking(db, c.req.valid('json'), now())
+    return c.json(view(booking, now()), isNew ? 201 : 200)
   })
 
   app.openapi(getBookingRoute, async (c) =>

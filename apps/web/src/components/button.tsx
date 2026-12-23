@@ -2,7 +2,7 @@
 const base =
   'inline-flex min-h-13 cursor-pointer items-center justify-center rounded-full px-7 font-medium whitespace-nowrap ' +
   'transition-[background-color,color,transform] duration-200 ease-out active:scale-[0.97] ' +
-  'disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:active:scale-100'
+  'disabled:cursor-not-allowed disabled:opacity-50 data-pending:cursor-progress data-pending:opacity-70 motion-reduce:active:scale-100'
 
 const variants = {
   primary: 'bg-ochre text-carob hover:bg-ochre-soft',

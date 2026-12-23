@@ -3,7 +3,17 @@ import { afterAll, beforeAll, describe, expect, inject, test } from 'vitest'
 import { createApp } from '../src/app.ts'
 import { connect } from '../src/db/client.ts'
 import { bookings, tables } from '../src/db/schema.ts'
-import { authSettings, client, defaultNow, fill, instant, row, setupApp, signIn } from './helpers.ts'
+import {
+  authSettings,
+  client,
+  defaultNow,
+  fill,
+  instant,
+  newToken,
+  row,
+  setupApp,
+  signIn,
+} from './helpers.ts'
 
 const { db, app, call, book } = setupApp()
 
@@ -50,6 +60,21 @@ test('simultaneous requests all succeed while tables are free', async () => {
   const results = await Promise.all(customers.map((customer) => customer.book(day, '19:30')))
   expect(results.map((result) => result.status)).toEqual(customers.map(() => 201))
   expect(await tablesInUse()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+})
+
+test('the same request many times at once books one table', async () => {
+  for (const except of [[], [14]]) {
+    await db.delete(bookings)
+    if (except.length > 0) await db.insert(bookings).values(fill(...allDay, 1, except))
+    const before = await db.$count(bookings)
+    const manageToken = newToken()
+    const results = await Promise.all(
+      customers.map((customer) => customer.book(day, '19:30', 2, { manageToken })),
+    )
+    expect(results.map(({ status }) => status).sort()).toEqual([...Array(11).fill(200), 201])
+    expect(new Set(results.map(({ body }) => body.booking.code)).size).toBe(1)
+    expect(await db.$count(bookings)).toBe(before + 1)
+  }
 })
 
 test('takes the next table when the database rejects the first choice', async () => {

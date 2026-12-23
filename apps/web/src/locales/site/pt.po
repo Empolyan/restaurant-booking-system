@@ -7,15 +7,70 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: pt\n"
 
+#: src/components/booked.tsx
+msgid "{day}, from {time} to {until}, for {partySize}."
+msgstr "{day}, das {time} às {until}, para {partySize}."
+
+#: src/components/booking-form.tsx
+msgid "A high chair, a birthday, a table by the wall."
+msgstr "Uma cadeira de bebé, um aniversário, uma mesa junto à parede."
+
+#: src/components/table-caption.tsx
+msgid "A large table"
+msgstr "Uma mesa grande"
+
+#: src/components/table-caption.tsx
+msgid "A table for {partySize}"
+msgstr "Mesa para {partySize}"
+
+#. placeholder {0}: longDay(day, locale)
+#. placeholder {1}: slot.time
+#: src/components/booking-form.tsx
+msgid "A table for {partySize} on {0}, from {1} to {until}."
+msgstr "Mesa para {partySize}, {0}, das {1} às {until}."
+
+#: src/components/table-caption.tsx
+msgid "A table for one"
+msgstr "Mesa para um"
+
+#: src/components/booked.tsx
+msgid "Add to calendar"
+msgstr "Guardar no calendário"
+
+#: src/lib/menu.ts
+msgid "Algarve carrots"
+msgstr "Cenouras à algarvia"
+
+#: src/routes/_site/reserva.tsx
+msgid "All changed"
+msgstr "Está mudado"
+
+#: src/components/booking-form.tsx
+msgid "Anything else? (optional)"
+msgstr "Mais alguma coisa? (opcional)"
+
+#: src/lib/menu.ts
+msgid "Arinto, dry and fresh. By the glass."
+msgstr "Arinto, seco e fresco. A copo."
+
+#: src/components/time-picker.tsx
+msgid "At {time} there is no table for {partySize}. Choose another time."
+msgstr "Às {time} não há mesa para {partySize}. Escolhe outra hora."
+
 #: src/components/not-found.tsx
-#: src/routes/_site/reservar.tsx
 msgid "Back to the opening page"
 msgstr "Voltar à página inicial"
+
+#: src/lib/menu.ts
+msgid "Boiled, then left overnight in garlic, cumin and vinegar."
+msgstr "Cozidas e deixadas de um dia para o outro em alho, cominhos e vinagre."
 
 #: src/components/header.tsx
 #: src/components/story.tsx
 #: src/components/visit.tsx
+#: src/routes/_site/ementa.tsx
 #: src/routes/_site/estilo.tsx
+#: src/routes/_site/reserva.tsx
 msgid "Book a table"
 msgstr "Reservar mesa"
 
@@ -23,19 +78,80 @@ msgstr "Reservar mesa"
 msgid "Book a table · Vagar"
 msgstr "Reservar mesa · Vagar"
 
+#: src/routes/_site/reservar.tsx
+msgid "Book this table"
+msgstr "Reservar esta mesa"
+
+#: src/routes/_site/reserva.tsx
+msgid "Booking cancelled"
+msgstr "Reserva cancelada"
+
+#: src/routes/_site/reservar.tsx
+msgid "Booking…"
+msgstr "A reservar…"
+
+#: src/components/day-picker.tsx
+msgid "Bookings until {until}."
+msgstr "Reservas até {until}."
+
 #: src/components/story.tsx
 msgid "Bowl of open clams with fresh herbs"
 msgstr "Taça de amêijoas abertas com ervas frescas"
+
+#: src/lib/menu.ts
+msgid "Bread, olive oil and olives"
+msgstr "Pão, azeite e azeitonas"
 
 #: src/routes/_site/estilo.tsx
 msgid "Building blocks"
 msgstr "Peças base"
 
+#: src/components/cancel-booking.tsx
+msgid "Cancel the booking"
+msgstr "Cancelar a reserva"
+
+#: src/components/cancel-booking.tsx
+msgid "Cancel the booking?"
+msgstr "Cancelar a reserva?"
+
+#: src/lib/menu.ts
+msgid "Carob and almond tart"
+msgstr "Tarte de alfarroba e amêndoa"
+
+#: src/lib/menu.ts
+msgid "celery"
+msgstr "aipo"
+
+#: src/routes/_site/reserva.tsx
+msgid "Change the booking"
+msgstr "Mudar a reserva"
+
+#. placeholder {0}: contact.phone
+#: src/routes/_site/reserva.tsx
+msgid "Check that you have the whole link. If it still does not work, call us on <0>{0}</0>."
+msgstr "Vê se tens a ligação toda. Se mesmo assim não der, liga para <0>{0}</0>."
+
+#: src/components/booking-form.tsx
+msgid "Check the address, for example ana@example.com."
+msgstr "Confirma o endereço, por exemplo ana@example.com."
+
 #: src/routes/_site/estilo.tsx
 msgid "Check the address."
 msgstr "Confirma o endereço."
 
-#: src/components/story.tsx
+#: src/components/booking-form.tsx
+msgid "Check the number, for example +351 900 000 000."
+msgstr "Confirma o número, por exemplo +351 900 000 000."
+
+#: src/lib/menu.ts
+msgid "Chickpeas, spinach and egg"
+msgstr "Grão com espinafres e ovo"
+
+#: src/components/time-picker.tsx
+msgid "Choose a day and the free times show up here."
+msgstr "Escolhe um dia e as horas livres aparecem aqui."
+
+#: src/lib/menu.ts
 msgid "Clams with garlic and herbs"
 msgstr "Amêijoas com alho e ervas"
 
@@ -43,19 +159,87 @@ msgstr "Amêijoas com alho e ervas"
 msgid "Close the navigation"
 msgstr "Fechar a navegação"
 
+#: src/lib/menu.ts
+msgid "Coarse salt, oregano and potatoes crushed in olive oil."
+msgstr "Sal grosso, orégãos e batata a murro com azeite."
+
+#: src/components/booked.tsx
+msgid "Code"
+msgstr "Código"
+
+#. placeholder {0}: contact.phone
+#: src/components/booked.tsx
+msgid "Code {code}. If something comes up: {0}."
+msgstr "Código {code}. Se houver algum imprevisto: {0}."
+
+#: src/components/booked.tsx
+msgid "Contact"
+msgstr "Contacto"
+
+#: src/routes/_site/ementa.tsx
+msgid "Contains {list}."
+msgstr "Contém {list}."
+
+#: src/components/booked.tsx
+msgid "Copied"
+msgstr "Copiada"
+
+#: src/components/booked.tsx
+msgid "Copy the link"
+msgstr "Copiar a ligação"
+
+#: src/lib/menu.ts
+msgid "Crisp skin, garlic, and greens from the garden."
+msgstr "Pele estaladiça, alho e verduras da horta."
+
+#: src/lib/menu.ts
+msgid "crustaceans"
+msgstr "crustáceos"
+
+#: src/lib/menu.ts
+msgid "Cumin, sweet paprika and an egg poached in the broth. No meat."
+msgstr "Cominhos, colorau e um ovo escalfado no caldo. Sem carne."
+
+#: src/lib/menu.ts
+msgid "Dark, moist and made without wheat."
+msgstr "Escura, húmida e sem trigo."
+
+#: src/components/day-picker.tsx
 #: src/components/visit.tsx
 msgid "Day off: {closed}."
 msgstr "Folga: {closed}."
 
+#: src/components/time-picker.tsx
 #: src/components/visit.tsx
 msgid "Dinner"
 msgstr "Jantar"
 
+#: src/routes/_site/ementa.tsx
+msgid "Do you have an allergy?"
+msgstr "Tens alguma alergia?"
+
+#: src/lib/menu.ts
+msgid "Draught beer"
+msgstr "Imperial"
+
+#: src/lib/menu.ts
+msgid "eggs"
+msgstr "ovos"
+
+#: src/components/booking-form.tsx
 #: src/routes/_site/estilo.tsx
 msgid "Email"
 msgstr "Email"
 
-#: src/components/story.tsx
+#: src/components/booking-form.tsx
+msgid "Even if we did get it, trying again does not book a second table."
+msgstr "Mesmo que o pedido tenha chegado, tentar outra vez não reserva uma segunda mesa."
+
+#: src/routes/_site/ementa.tsx
+msgid "Everything is cooked in the same kitchen. If your allergy is serious, tell us before you order."
+msgstr "É tudo feito na mesma cozinha. Se a alergia for grave, avisa antes de pedir."
+
+#: src/lib/menu.ts
 msgid "Figs, almonds and honey"
 msgstr "Figos, amêndoa e mel"
 
@@ -63,9 +247,19 @@ msgstr "Figos, amêndoa e mel"
 msgid "First, bread and olive oil."
 msgstr "Primeiro, pão e azeite."
 
+#: src/lib/menu.ts
+msgid "fish"
+msgstr "peixe"
+
 #: src/components/story.tsx
 msgid "Fish over charcoal and slow clay pots, in the Algarve."
 msgstr "Peixe na brasa e tachos de barro ao lume, no Algarve."
+
+#. placeholder {0}: contact.phone
+#. placeholder {1}: contact.email
+#: src/components/booking-form.tsx
+msgid "For more than {max} we set the tables together. Call us on <0>{0}</0> or write to {1}."
+msgstr "Para mais de {max} juntamos mesas. Liga para <0>{0}</0> ou escreve para {1}."
 
 #: src/routes/_site/estilo.tsx
 msgid "For the table, when you arrive."
@@ -79,42 +273,165 @@ msgstr "Quatro cavalas inteiras a assar sobre brasas acesas"
 msgid "Fourteen tables, a candle on each."
 msgstr "Catorze mesas, uma vela em cada."
 
-#: src/components/story.tsx
+#: src/components/time-picker.tsx
+msgid "Free times: {count}"
+msgstr "Horas livres: {count}"
+
+#. placeholder {0}: contact.email
+#: src/components/booked.tsx
+msgid "From {0}"
+msgstr "De {0}"
+
+#: src/lib/menu.ts
 msgid "From late summer until the tree says otherwise."
 msgstr "Do fim do verão até a figueira dizer que chega."
+
+#: src/lib/menu.ts
+msgid "From the clay pot"
+msgstr "No tacho de barro"
 
 #: src/components/story.tsx
 msgid "From the menu"
 msgstr "Da ementa"
 
-#: src/components/story.tsx
+#: src/lib/menu.ts
 msgid "Garlic butter, lemon, and a plate that is still hot."
 msgstr "Manteiga de alho, limão e a travessa ainda quente."
+
+#: src/lib/menu.ts
+msgid "gluten"
+msgstr "glúten"
 
 #: src/components/story.tsx
 msgid "Grilled prawns with garlic butter on a dark plate"
 msgstr "Camarões grelhados com manteiga de alho numa travessa escura"
 
+#: src/lib/menu.ts
+msgid "Half a chicken, tomato and oregano salad. It really is hot."
+msgstr "Meio frango, com salada de tomate e orégãos. Pica mesmo."
+
+#: src/components/booked.tsx
+msgid "Hello, {name}."
+msgstr "Olá, {name}."
+
 #: src/components/header.tsx
 msgid "Hours"
 msgstr "Horário"
+
+#: src/components/booking-form.tsx
+msgid "How many are you?"
+msgstr "Quantos são?"
+
+#: src/components/booking-form.tsx
+msgid "In whose name?"
+msgstr "Em nome de quem?"
+
+#: src/components/booked.tsx
+msgid "It is the only way back to your booking. Anyone who has it can change or cancel, so do not share it."
+msgstr "É a única forma de voltares à tua reserva. Quem a tiver pode mudar ou cancelar, por isso não a partilhes."
+
+#: src/components/time-picker.tsx
+msgid "It is too late to book for {name}."
+msgstr "{name}: já não dá para reservar."
+
+#: src/components/problem.tsx
+msgid "It is too late to book this time. Choose a later one."
+msgstr "Já não dá para reservar a esta hora. Escolhe outra mais tarde."
+
+#. placeholder {0}: contact.phone
+#: src/routes/_site/reserva.tsx
+msgid "It is too late to change or cancel here. If something comes up, call us on <0>{0}</0>."
+msgstr "Já é tarde para mudar ou cancelar aqui. Se houver algum imprevisto, liga para <0>{0}</0>."
+
+#. placeholder {0}: contact.phone
+#: src/components/problem.tsx
+msgid "It is too late to change this online. Call us: {0}."
+msgstr "Já não dá para mudar aqui. Liga-nos: {0}."
+
+#: src/routes/_site/reserva.tsx
+msgid "It was for {day} at {time}. Come back soon."
+msgstr "Era para {day}, às {time}. Volta quando quiseres."
+
+#: src/components/cancel-booking.tsx
+msgid "Keep the table"
+msgstr "Ficar com a mesa"
+
+#: src/components/booked.tsx
+msgid "Keep this link"
+msgstr "Guarda esta ligação"
+
+#: src/routes/_site/reserva.tsx
+msgid "Leave it as it is"
+msgstr "Deixar como está"
+
+#: src/lib/menu.ts
+msgid "Lemonade with mint"
+msgstr "Limonada com hortelã"
+
+#: src/routes/_site/reservar.tsx
+msgid "Loading the calendar…"
+msgstr "A carregar o calendário…"
 
 #: src/components/visit.tsx
 msgid "Loading the opening hours…"
 msgstr "A carregar o horário…"
 
+#: src/routes/_site/reserva.tsx
+msgid "Loading your booking…"
+msgstr "A carregar a tua reserva…"
+
+#: src/components/time-picker.tsx
+msgid "Looking for free tables…"
+msgstr "A ver que mesas há…"
+
+#: src/lib/menu.ts
+msgid "Loose and soupy, with coriander. Served in the pot."
+msgstr "Malandrinho, com coentros. Vai para a mesa no tacho."
+
+#: src/components/time-picker.tsx
 #: src/components/visit.tsx
 msgid "Lunch"
 msgstr "Almoço"
+
+#: src/lib/menu.ts
+msgid "lupin"
+msgstr "tremoço"
 
 #: src/components/header.tsx
 msgid "Main"
 msgstr "Principal"
 
+#: src/lib/menu.ts
+msgid "Medronho"
+msgstr "Medronho"
+
 #: src/components/header.tsx
+#: src/routes/_site/ementa.tsx
 msgid "Menu"
 msgstr "Ementa"
 
+#: src/routes/_site/ementa.tsx
+msgid "Menu · Vagar"
+msgstr "Ementa · Vagar"
+
+#: src/lib/menu.ts
+msgid "milk"
+msgstr "leite"
+
+#: src/lib/menu.ts
+msgid "molluscs"
+msgstr "moluscos"
+
+#: src/components/booking-form.tsx
+msgid "More"
+msgstr "Mais"
+
+#: src/lib/menu.ts
+msgid "mustard"
+msgstr "mostarda"
+
+#: src/components/booked.tsx
+#: src/components/booking-form.tsx
 #: src/routes/_site/estilo.tsx
 msgid "Name"
 msgstr "Nome"
@@ -123,18 +440,42 @@ msgstr "Nome"
 msgid "Navigation"
 msgstr "Navegação"
 
+#: src/components/time-picker.tsx
+msgid "Nearby days with a table"
+msgstr "Dias perto com mesa"
+
+#: src/lib/menu.ts
+msgid "Negra Mole, light, served slightly cool. By the glass."
+msgstr "Negra Mole, leve, servido um pouco fresco. A copo."
+
 #. placeholder {0}: next.time
 #: src/components/next-table.tsx
 msgid "Next table for two: {day}, {0}"
 msgstr "Próxima mesa para dois: {day}, {0}"
 
-#: src/components/story.tsx
+#: src/routes/_site/reservar.tsx
+msgid "No account and no card needed."
+msgstr "Sem conta e sem cartão."
+
+#: src/routes/_site/ementa.tsx
+msgid "None of the 14 allergens."
+msgstr "Nenhum dos 14 alergénios."
+
+#: src/lib/menu.ts
+msgid "nuts"
+msgstr "frutos de casca rija"
+
+#: src/lib/menu.ts
+msgid "Octopus salad"
+msgstr "Salada de polvo"
+
+#: src/lib/menu.ts
 msgid "Olive oil, white wine and lemon. The bread is for the sauce."
 msgstr "Azeite, vinho branco e limão. O pão é para o molho."
 
-#: src/routes/_site/reservar.tsx
-msgid "Online booking opens soon"
-msgstr "As reservas online abrem em breve"
+#: src/components/time-picker.tsx
+msgid "On {name} there is no table left for {partySize}."
+msgstr "{name}: já não há mesa para {partySize}."
 
 #. placeholder {0}: range.first
 #. placeholder {1}: range.last
@@ -150,15 +491,64 @@ msgstr "Abrimos: {open}."
 msgid "Open the navigation"
 msgstr "Abrir a navegação"
 
+#: src/lib/menu.ts
+msgid "Orange, cinnamon and olive oil"
+msgstr "Laranja, canela e azeite"
+
+#: src/lib/menu.ts
+msgid "Oranges from Silves, sliced and served cold."
+msgstr "Laranja de Silves, às rodelas e bem fria."
+
+#: src/lib/menu.ts
+msgid "Over charcoal"
+msgstr "Na brasa"
+
 #: src/components/not-found.tsx
 msgid "Page not found · Vagar"
 msgstr "Página não encontrada · Vagar"
 
-#: src/components/story.tsx
+#: src/lib/menu.ts
+msgid "peanuts"
+msgstr "amendoins"
+
+#: src/components/booking-form.tsx
+msgid "Phone"
+msgstr "Telefone"
+
+#: src/lib/menu.ts
+msgid "Piri-piri chicken"
+msgstr "Frango com piripíri"
+
+#. placeholder {0}: deadline.time
+#: src/components/booked.tsx
+msgid "Plans change. Until {lastDay}, {0}, you can <0>change or cancel the booking</0>."
+msgstr "Os planos mudam. Até {lastDay}, {0}, podes <0>mudar ou cancelar a reserva</0>."
+
+#: src/lib/menu.ts
 msgid "Prawns off the grill"
 msgstr "Camarão na brasa"
 
-#: src/components/story.tsx
+#: src/routes/_site/ementa.tsx
+msgid "Prices include VAT. You only pay for the bread if you want it."
+msgstr "Os preços já têm IVA. O pão só se paga se o quiseres."
+
+#: src/components/booked.tsx
+msgid "Private link"
+msgstr "Ligação privada"
+
+#: src/lib/menu.ts
+msgid "Razor clam rice"
+msgstr "Arroz de lingueirão"
+
+#: src/lib/menu.ts
+msgid "Red onion, coriander and a good splash of vinegar."
+msgstr "Cebola roxa, coentros e um bom fio de vinagre."
+
+#: src/lib/menu.ts
+msgid "Red wine from the Algarve"
+msgstr "Vinho tinto do Algarve"
+
+#: src/lib/menu.ts
 msgid "Rice or bread stew, depending on the market. It simmers all morning."
 msgstr "Arroz ou açorda, conforme o mercado. Fica ao lume a manhã toda."
 
@@ -170,6 +560,26 @@ msgstr "Figos maduros sobre um pano de linho, um deles aberto"
 msgid "Round wooden table with a lit candle in a dim dining room"
 msgstr "Mesa redonda de madeira com uma vela acesa numa sala de luz baixa"
 
+#: src/routes/_site/reserva.tsx
+msgid "Save the changes"
+msgstr "Guardar as mudanças"
+
+#: src/routes/_site/reserva.tsx
+msgid "Saving…"
+msgstr "A guardar…"
+
+#: src/lib/menu.ts
+msgid "Sea bass, opened flat"
+msgstr "Robalo escalado"
+
+#: src/components/booked.tsx
+msgid "See you soon,"
+msgstr "Até breve,"
+
+#: src/lib/menu.ts
+msgid "sesame"
+msgstr "sésamo"
+
 #: src/components/header.tsx
 msgid "Skip to content"
 msgstr "Saltar para o conteúdo"
@@ -178,24 +588,76 @@ msgstr "Saltar para o conteúdo"
 msgid "Sliced bread beside a glass jug of olive oil"
 msgstr "Pão fatiado ao lado de um jarro de azeite"
 
+#: src/lib/menu.ts
+msgid "Small, because it warms up quickly."
+msgstr "Pequena, para não aquecer."
+
+#: src/components/problem.tsx
+msgid "Someone has just taken the last table at this time."
+msgstr "Alguém acabou de ficar com a última mesa a esta hora."
+
+#: src/components/problem.tsx
+msgid "Something is missing or not quite right. Check the fields above."
+msgstr "Falta alguma coisa ou há um erro. Vê os campos acima."
+
+#: src/lib/menu.ts
+msgid "Something sweet"
+msgstr "Para adoçar"
+
+#: src/components/problem.tsx
+msgid "Something went wrong on our side. Try again in a moment."
+msgstr "Algo falhou do nosso lado. Tenta outra vez daqui a pouco."
+
 #: src/components/footer.tsx
 msgid "Source code on GitHub"
 msgstr "Código no GitHub"
 
+#: src/lib/menu.ts
+msgid "soya"
+msgstr "soja"
+
+#: src/lib/menu.ts
+msgid "Squeezed when you order it."
+msgstr "Espremida quando a pedes."
+
+#: src/components/booking-form.tsx
+msgid "Still free on the same day:"
+msgstr "Ainda livre no mesmo dia:"
+
 #: src/components/motion-toggle.tsx
 msgid "Stop the movement"
 msgstr "Parar o movimento"
+
+#: src/lib/menu.ts
+msgid "Strawberry tree brandy from the hills. A small glass is enough."
+msgstr "Aguardente da serra. Um copo pequeno chega."
+
+#: src/lib/menu.ts
+msgid "sulphites"
+msgstr "sulfitos"
 
 #. First line of the headline: Take your / time.
 #: src/components/story.tsx
 msgid "Take your"
 msgstr "Come com"
 
+#: src/components/booked.tsx
+msgid "The email you would get"
+msgstr "O email que ias receber"
+
+#: src/routes/_site/reserva.tsx
+msgid "The link is missing something"
+msgstr "Falta a ligação"
+
+#: src/components/booked.tsx
+msgid "The link was copied."
+msgstr "A ligação foi copiada."
+
 #: src/components/not-found.tsx
 msgid "The page does not exist, or it has moved."
 msgstr "A página não existe ou mudou de sítio."
 
-#: src/components/story.tsx
+#: src/lib/menu.ts
 msgid "The pot of the day"
 msgstr "O tacho do dia"
 
@@ -207,19 +669,68 @@ msgstr "O resto vem sem pressa. Cada mesa tem de dois a oito lugares."
 msgid "The room"
 msgstr "A sala"
 
+#: src/routes/_site/reserva.tsx
+msgid "The table is yours"
+msgstr "A mesa é tua"
+
+#: src/components/story.tsx
+msgid "The whole menu"
+msgstr "Ver a ementa toda"
+
 #: src/components/not-found.tsx
 msgid "There is nothing on this table"
 msgstr "Não há nada nesta mesa"
 
-#: src/routes/_site/reservar.tsx
-msgid "This page is still being built."
-msgstr "Esta página ainda está a ser feita."
+#: src/components/time-picker.tsx
+msgid "These are the times in Portugal."
+msgstr "As horas são as de Portugal."
+
+#: src/components/problem.tsx
+msgid "This booking can no longer be changed."
+msgstr "Esta reserva já não se pode mudar."
+
+#: src/routes/_site/reserva.tsx
+msgid "This booking is over"
+msgstr "Esta reserva já passou"
+
+#: src/components/booked.tsx
+msgid "This is a demonstration, so nothing is sent. It would look like this:"
+msgstr "Isto é uma demonstração, por isso não enviamos nada. Seria assim:"
+
+#: src/components/booking-form.tsx
+msgid "This is a demonstration, so the contact is already filled in with someone who does not exist. Please do not use real data."
+msgstr "Isto é uma demonstração, por isso o contacto já vem preenchido com alguém que não existe. Não uses dados reais."
+
+#: src/components/booking-form.tsx
+msgid "This is a demonstration. Please do not use real data."
+msgstr "Isto é uma demonstração. Não uses dados reais."
+
+#: src/components/problem.tsx
+msgid "This time does not work for a party of this size. Choose another one."
+msgstr "Esta hora não dá para um grupo deste tamanho. Escolhe outra."
 
 #. Second line of the headline: Take your / time.
 #: src/components/story.tsx
 msgid "time."
 msgstr "vagar."
 
+#: src/components/booked.tsx
+msgid "To {email}"
+msgstr "Para {email}"
+
+#: src/lib/menu.ts
+msgid "To drink"
+msgstr "Para beber"
+
+#: src/routes/_site/reserva.tsx
+msgid "To see your booking, open the whole private link that you got when you booked."
+msgstr "Para veres a tua reserva, abre a ligação privada completa que recebeste ao reservar."
+
+#: src/lib/menu.ts
+msgid "To start"
+msgstr "Para começar"
+
+#: src/components/problem.tsx
 #: src/components/visit.tsx
 #: src/routes/_site/estilo.tsx
 msgid "Try again"
@@ -233,6 +744,10 @@ msgstr "Dois tachos a fumegar num fogão às escuras"
 msgid "Unavailable"
 msgstr "Indisponível"
 
+#: src/components/booking-form.tsx
+msgid "Use only normal text here."
+msgstr "Usa só texto normal aqui."
+
 #: src/routes/_site/index.tsx
 msgid "Vagar · Fish over charcoal, in the Algarve"
 msgstr "Vagar · Peixe na brasa, no Algarve"
@@ -241,10 +756,145 @@ msgstr "Vagar · Peixe na brasa, no Algarve"
 msgid "Vagar is a fictional restaurant, made as a demonstration project."
 msgstr "O Vagar é um restaurante inventado, criado como projeto de demonstração."
 
+#: src/components/booked.tsx
+msgid "Vagar, a table for {partySize}"
+msgstr "Vagar, mesa para {partySize}"
+
 #: src/components/header.tsx
 msgid "Vagar, home page"
 msgstr "Vagar, página inicial"
 
+#: src/components/time-picker.tsx
+msgid "We are closed on {name}."
+msgstr "{name}: estamos fechados."
+
+#: src/components/problem.tsx
+msgid "We are closed on this day. Choose another one."
+msgstr "Nesse dia estamos fechados. Escolhe outro."
+
+#: src/components/time-picker.tsx
+msgid "We are not taking bookings for {name} yet."
+msgstr "{name}: ainda não aceitamos reservas."
+
+#: src/routes/_site/reserva.tsx
+msgid "We cannot find this booking"
+msgstr "Não encontramos esta reserva"
+
+#: src/components/problem.tsx
+msgid "We cannot find this booking. Check that you have the whole link."
+msgstr "Não encontramos esta reserva. Vê se tens a ligação toda."
+
+#: src/routes/_site/reservar.tsx
+msgid "We could not load the booking calendar."
+msgstr "Não conseguimos carregar o calendário."
+
 #: src/components/visit.tsx
 msgid "We could not load the opening hours."
 msgstr "Não conseguimos carregar o horário."
+
+#: src/components/problem.tsx
+msgid "We do not take bookings that far ahead yet. Choose an earlier day."
+msgstr "Ainda não aceitamos reservas para tão longe. Escolhe um dia mais cedo."
+
+#: src/components/problem.tsx
+msgid "We got no answer. Check your connection and try again."
+msgstr "Não tivemos resposta. Vê se tens ligação e tenta outra vez."
+
+#: src/routes/_site/reserva.tsx
+msgid "What changes?"
+msgstr "O que muda?"
+
+#: src/routes/_site/ementa.tsx
+msgid "What should we leave out?"
+msgstr "O que não podes comer?"
+
+#: src/components/table-caption.tsx
+msgid "what time?"
+msgstr "a que horas?"
+
+#: src/components/booking-form.tsx
+#: src/routes/_site/estilo.tsx
+msgid "What time?"
+msgstr "A que horas?"
+
+#: src/lib/menu.ts
+msgid "Wheat and carob bread, baked in the morning."
+msgstr "Pão de trigo e alfarroba, cozido de manhã."
+
+#: src/routes/_site/reservar.tsx
+msgid "When are you coming?"
+msgstr "Quando vens?"
+
+#: src/components/table-caption.tsx
+msgid "which day?"
+msgstr "que dia?"
+
+#: src/components/booking-form.tsx
+msgid "Which day?"
+msgstr "Que dia?"
+
+#: src/lib/menu.ts
+msgid "White wine from the Algarve"
+msgstr "Vinho branco do Algarve"
+
+#: src/lib/menu.ts
+msgid "Whole mackerel"
+msgstr "Cavala inteira"
+
+#: src/components/booking-form.tsx
+msgid "Write a name, so that we know whose table it is."
+msgstr "Escreve um nome, para sabermos de quem é a mesa."
+
+#: src/components/cancel-booking.tsx
+msgid "Yes, cancel"
+msgstr "Sim, cancelar"
+
+#: src/routes/_site/reserva.tsx
+msgid "You are at the table"
+msgstr "Já estão à mesa"
+
+#: src/components/problem.tsx
+msgid "You are offline. What you have chosen stays here until you are back."
+msgstr "Estás sem ligação. O que já escolheste fica aqui até voltares."
+
+#: src/components/booked.tsx
+msgid "You asked for"
+msgstr "Pediste"
+
+#. placeholder {0}: deadline.time
+#: src/routes/_site/reserva.tsx
+msgid "You can change or cancel until {lastDay}, {0}."
+msgstr "Podes mudar ou cancelar até {lastDay}, {0}."
+
+#: src/routes/_site/ementa.tsx
+msgid "You can order {left} of {total}. The others are in the shade."
+msgstr "Podes pedir {left} de {total}. Os outros ficam na sombra."
+
+#: src/routes/_site/reserva.tsx
+msgid "Your booking · Vagar"
+msgstr "A tua reserva · Vagar"
+
+#: src/routes/_site/reserva.tsx
+msgid "Your first attempt had already gone through, so this is what it asked for. You can change it here."
+msgstr "O teu primeiro pedido já tinha chegado, por isso a reserva ficou como nesse pedido. Podes mudá-la aqui."
+
+#: src/routes/_site/reserva.tsx
+msgid "Your table"
+msgstr "A tua mesa"
+
+#: src/components/booked.tsx
+msgid "Your table for {partySize}, {day}, {time}"
+msgstr "A tua mesa para {partySize}, {day}, {time}"
+
+#: src/components/booked.tsx
+msgid "Your table is booked. If you call us, the code is <0>{code}</0>."
+msgstr "A tua mesa está marcada. Se nos ligares, o código é <0>{code}</0>."
+
+#. placeholder {0}: booking.time
+#: src/components/cancel-booking.tsx
+msgid "Your table on {day} at {0} goes to someone else. This cannot be undone."
+msgstr "A tua mesa de {day}, às {0}, fica livre para outra pessoa. Não dá para voltar atrás."
+
+#: src/routes/_site/reserva.tsx
+msgid "Your table on {day} at {time} is free again. Maybe another day?"
+msgstr "A tua mesa de {day}, às {time}, ficou livre. Fica para outro dia?"
