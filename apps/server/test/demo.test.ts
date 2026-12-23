@@ -52,11 +52,11 @@ describe('invented bookings', () => {
       expect(before(booking.createdAt, now)).toBe(true)
       expect(before(booking.createdAt, booking.startsAt)).toBe(true)
 
-      expect(booking.followsClock).toBe(booking.status !== 'cancelled')
+      expect(booking.leavesAt === null).toBe(booking.status === 'cancelled')
       if (before(now, booking.startsAt.subtract({ minutes: 5 }))) {
         expect(['confirmed', 'cancelled']).toContain(booking.status)
       }
-      if (before(booking.endsAt.add({ minutes: 35 }), now)) {
+      if (before(booking.endsAt.add({ minutes: 40 }), now)) {
         expect(['completed', 'cancelled', 'no_show']).toContain(booking.status)
       }
     }

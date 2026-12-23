@@ -1,43 +1,14 @@
-import { createHash } from 'node:crypto'
-import { and, asc, eq, inArray } from 'drizzle-orm'
+import { and, asc, inArray, isNotNull } from 'drizzle-orm'
 import { activeStatuses, isActive } from './booking/statuses.ts'
 import type { Database } from './db/client.ts'
 import { bookings, tables, type Booking } from './db/schema.ts'
 
-/** Always the same numbers for the same seed. */
-export function randomFrom(seed: string) {
-  let count = 0
-  return () => {
-    count += 1
-    return createHash('sha256').update(`${seed} ${count}`).digest().readUInt32BE() / 2 ** 32
-  }
-}
+type Visit = Pick<Booking, 'tableId' | 'status' | 'arrivesAt' | 'leavesAt'>
 
-type Visit = Pick<
-  Booking,
-  'code' | 'tableId' | 'startsAt' | 'endsAt' | 'status' | 'followsClock'
->
-
-/**
- * What the guests of an invented booking have done by now. The code of the booking
- * decides when they come and go, in minutes from the planned time. More of them are
- * late or stay on than in real life, so that a busy evening has a table or two that
- * need attention.
- */
-function statusByClock({ code, startsAt, endsAt }: Visit, now: Temporal.Instant) {
-  const random = randomFrom(code)
-  const isPast = (planned: Temporal.Instant, from: number, to: number) => {
-    const minutes = from + random() * (to - from)
-    return Temporal.Instant.compare(now, planned.add({ seconds: Math.round(minutes * 60) })) >= 0
-  }
-
-  const chance = random()
-  // Nobody came, and after a while someone notes that.
-  if (chance < 0.06) return isPast(startsAt, 25, 35) ? 'no_show' : 'confirmed'
-  const hasCome = chance < 0.33 ? isPast(startsAt, 10, 22) : isPast(startsAt, -5, 8)
-  const hasLeft = random() < 0.37 ? isPast(endsAt, 5, 35) : isPast(endsAt, -15, -2)
-  if (hasLeft) return 'completed'
-  return hasCome ? 'seated' : 'confirmed'
+function statusByClock({ arrivesAt, leavesAt }: Visit, now: Temporal.Instant) {
+  const isPast = (at: Temporal.Instant | null) => at && Temporal.Instant.compare(now, at) >= 0
+  if (isPast(leavesAt)) return arrivesAt ? 'completed' : 'no_show'
+  return isPast(arrivesAt) ? 'seated' : 'confirmed'
 }
 
 /**
@@ -47,11 +18,11 @@ function statusByClock({ code, startsAt, endsAt }: Visit, now: Temporal.Instant)
 export function catchUp<T extends Visit>(day: T[], now: Temporal.Instant): T[] {
   const taken = new Set(
     day
-      .filter(({ status, followsClock }) => status === 'seated' && !followsClock)
+      .filter(({ status, leavesAt }) => status === 'seated' && !leavesAt)
       .map(({ tableId }) => tableId),
   )
   return day.map((booking) => {
-    if (!booking.followsClock || !isActive(booking.status)) return booking
+    if (!booking.leavesAt || !isActive(booking.status)) return booking
     const status = statusByClock(booking, now)
     if (status === 'confirmed') return booking
     if (status === 'seated') {
@@ -82,7 +53,7 @@ function save(db: Database, due: Booking[]) {
       .where(
         and(
           inArray(bookings.id, idsOf(due)),
-          eq(bookings.followsClock, true),
+          isNotNull(bookings.leavesAt),
           inArray(bookings.status, activeStatuses),
         ),
       )

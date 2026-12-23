@@ -1,5 +1,5 @@
 {
-  "id": "f5777ca2-8ac9-4aaf-9e26-0446dd68c469",
+  "id": "edb70a13-ba34-42d6-be36-c7601ef22483",
   "prevId": "830101ac-f96e-4828-bec4-b7e8f412a1eb",
   "version": "7",
   "dialect": "postgresql",
@@ -230,12 +230,17 @@
           "notNull": true,
           "default": false
         },
-        "follows_clock": {
-          "name": "follows_clock",
-          "type": "boolean",
+        "arrives_at": {
+          "name": "arrives_at",
+          "type": "timestamptz",
           "primaryKey": false,
-          "notNull": true,
-          "default": false
+          "notNull": false
+        },
+        "leaves_at": {
+          "name": "leaves_at",
+          "type": "timestamptz",
+          "primaryKey": false,
+          "notNull": false
         },
         "created_at": {
           "name": "created_at",

@@ -87,7 +87,7 @@ export async function updateBooking(tx: Database, booking: Booking, values: Part
   const [updated] = await tx
     .update(bookings)
     // Whatever someone does to an invented booking, from then on it is theirs.
-    .set({ ...values, followsClock: false })
+    .set({ ...values, arrivesAt: null, leavesAt: null })
     .where(eq(bookings.id, booking.id))
     .returning()
   return found(updated)

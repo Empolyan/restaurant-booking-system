@@ -1,4 +1,4 @@
-import { and, eq, sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, test } from 'vitest'
 import { createApp } from '../src/app.ts'
 import { localParts } from '../src/booking/slots.ts'
@@ -42,11 +42,42 @@ const isLate = (now: Temporal.Instant) => (it: Shown) =>
 const isOver = (now: Temporal.Instant) => (it: Shown) =>
   it.status === 'seated' && minutesSince(now, it.endsAt) >= 0
 
-/** Invented, and about to be moved by the clock. */
-const follower = (tableId: number, startsAt: string, endsAt: string, extra = {}) =>
-  row(tableId, startsAt, endsAt, { invented: true, followsClock: true, ...extra })
 const dinner = ['2027-03-13T19:00:00Z', '2027-03-13T20:30:00Z'] as const
 const nextDinner = ['2027-03-13T20:30:00Z', '2027-03-13T22:00:00Z'] as const
+/** Invented, with guests who come and go at these times. */
+const visit = (
+  tableId: number,
+  [startsAt, endsAt]: readonly [string, string],
+  arrives: string | null,
+  leaves: string,
+) =>
+  row(tableId, startsAt, endsAt, {
+    invented: true,
+    arrivesAt: arrives === null ? null : at(arrives),
+    leavesAt: at(leaves),
+  })
+
+test('guests come, stay and leave at their time, or never come', async () => {
+  await db.insert(bookings).values([
+    visit(1, dinner, '18:57', '20:24'),
+    visit(2, dinner, '19:15', '20:50'),
+    visit(3, dinner, null, '19:30'),
+    // Back to back, and the first party stays longer.
+    visit(4, dinner, '19:00', '20:45'),
+    visit(4, nextDinner, '20:28', '21:50'),
+    visit(5, nextDinner, '20:28', '21:50'),
+  ])
+  const statusesAt = async (time: string) => (await dayAt(at(time))).map(({ status }) => status)
+  const [soon, here, gone, never] = ['confirmed', 'seated', 'completed', 'no_show']
+  expect(await statusesAt('18:56')).toEqual([soon, soon, soon, soon, soon, soon])
+  expect(await statusesAt('18:57')).toEqual([here, soon, soon, soon, soon, soon])
+  expect(await statusesAt('19:15')).toEqual([here, here, soon, here, soon, soon])
+  expect(await statusesAt('19:30')).toEqual([here, here, never, here, soon, soon])
+  expect(await statusesAt('20:28')).toEqual([gone, here, never, here, soon, here])
+  expect(await statusesAt('20:45')).toEqual([gone, here, never, gone, here, here])
+  expect(await statusesAt('21:50')).toEqual([gone, gone, never, gone, gone, gone])
+  expect(statusesOf(await stored())).toEqual(statusesOf(await dayAt(at('21:50'))))
+})
 
 describe('an evening', () => {
   const steps = Array.from({ length: 59 }, (_, i) => at('18:50').add({ minutes: 5 * i }))
@@ -132,7 +163,7 @@ describe('a booking that someone has touched', () => {
     staff('POST', `/staff/bookings/${id}/status`, { status })
 
   test('no longer follows the clock', async () => {
-    const rows = [1, 2, 3, 4, 5].map((table) => follower(table, ...dinner))
+    const rows = [1, 2, 3, 4, 5].map((table) => visit(table, dinner, '19:00', '20:25'))
     await db.insert(bookings).values(rows)
     const day = await dayAt(at('18:00'))
     const idAt = (tableId: number) => day.find((it) => it.tableId === tableId)?.id
@@ -147,15 +178,13 @@ describe('a booking that someone has touched', () => {
     await setStatus(idAt(1), 'confirmed')
 
     const later = await dayAt(at('23:55'))
-    const shown = later.map(({ tableId, status }) => [tableId, status])
-    expect(shown.filter(([table]) => table !== 5)).toEqual([
+    expect(later.map(({ tableId, status }) => [tableId, status])).toEqual([
       [1, 'confirmed'],
       [2, 'cancelled'],
       [4, 'confirmed'],
+      [5, 'completed'],
       [6, 'confirmed'],
     ])
-    expect(['completed', 'no_show']).toContain(shown.find(([table]) => table === 5)?.[1])
-    expect((await stored()).filter(({ followsClock }) => followsClock)).toHaveLength(1)
   })
 
   test('such as one of a visitor, never did', async () => {
@@ -164,24 +193,20 @@ describe('a booking that someone has touched', () => {
   })
 
   test('keeps its table, and the next party waits for it', async () => {
-    const rows = Array.from({ length: 14 }, (_, i) => follower(i + 1, ...nextDinner))
-    await db.insert(bookings).values(rows)
     await db
       .insert(bookings)
-      .values(rows.map(({ tableId }) => row(tableId, ...dinner, { status: 'seated' })))
-    const seatedLater = async () =>
-      only(await dayAt(at('21:20')), 'seated').filter(({ startsAt }) => startsAt === nextDinner[0])
-    expect(await seatedLater()).toEqual([])
-
-    await db.update(bookings).set({ status: 'completed' }).where(eq(bookings.status, 'seated'))
-    expect((await seatedLater()).length).toBeGreaterThan(8)
-    // Whoever sits stays seated, also when someone puts another party at the table.
-    await db
-      .update(bookings)
-      .set({ status: 'seated' })
-      .where(and(eq(bookings.followsClock, false), eq(bookings.tableId, 1)))
-    const before = statusesOf(await stored())
-    expect(statusesOf(await dayAt(at('21:21')))).toEqual(before)
+      .values([
+        row(1, ...dinner, { status: 'seated' }),
+        visit(1, nextDinner, '20:28', '21:55'),
+      ])
+    const [first] = await dayAt(at('19:30'))
+    const statusesAt = async (time: string) => (await dayAt(at(time))).map(({ status }) => status)
+    expect(await statusesAt('21:20')).toEqual(['seated', 'confirmed'])
+    await setStatus(first?.id, 'completed')
+    expect(await statusesAt('21:20')).toEqual(['completed', 'seated'])
+    // Whoever sits stays seated, also when someone puts the others back at the table.
+    await db.update(bookings).set({ status: 'seated' }).where(eq(bookings.id, first?.id ?? 0))
+    expect(await statusesAt('21:21')).toEqual(['seated', 'seated'])
   })
 })
 

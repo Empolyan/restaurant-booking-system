@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { asc, eq, lt, lte, or, sql } from 'drizzle-orm'
 import { saveDemoAccount } from './auth/accounts.ts'
 import { overlaps } from './booking/availability.ts'
@@ -13,7 +14,7 @@ import {
   visitorBookings,
   type Booking,
 } from './db/schema.ts'
-import { catchUp, randomFrom } from './demo-clock.ts'
+import { catchUp } from './demo-clock.ts'
 
 const daysBack = 14
 const daysAhead = 21
@@ -142,11 +143,11 @@ function inventService(
     const guests = random() < 0.5 ? portuguese : pick(foreign)
     const [first, last] = [pick(guests.first), pick(guests.last)]
     const latest = Temporal.PlainDate.compare(day, today) < 0 ? day : today
-    const isCancelled = random() < 0.06
     made.push({
       invented: true,
-      followsClock: !isCancelled,
-      status: isCancelled ? 'cancelled' : 'confirmed',
+      status: random() < 0.06 ? 'cancelled' : 'confirmed',
+      arrivesAt: null,
+      leavesAt: null,
       code: randomCode(numberBelow),
       tableId,
       startsAt: slot.startsAt,
@@ -164,7 +165,38 @@ function inventService(
         .subtract({ minutes: numberBelow(14 * 24 * 60) }),
     })
   }
-  return made.sort((a, b) => Temporal.Instant.compare(a.startsAt, b.startsAt))
+
+  const expected = made
+    .sort((a, b) => Temporal.Instant.compare(a.startsAt, b.startsAt))
+    .filter(({ status }) => status !== 'cancelled')
+  for (const [i, booking] of expected.entries()) Object.assign(booking, planVisit(booking, i, random))
+  return made
+}
+
+/**
+ * When the guests come and go, in minutes from the planned time. Of every three
+ * parties one is late and one stays longer. That is more than in real life, so that
+ * at most times of a busy service a table or two need attention.
+ */
+function planVisit({ startsAt, endsAt }: Omit<Slot, 'time'>, i: number, random: () => number) {
+  const after = (planned: Temporal.Instant, from: number, to: number) =>
+    planned.add({ seconds: Math.round(60 * (from + random() * (to - from))) })
+
+  // Nobody comes, and after a while someone notes that.
+  if (i % 12 === 7) return { leavesAt: after(startsAt, 25, 35) }
+  return {
+    arrivesAt: i % 3 === 1 ? after(startsAt, 14, 22) : after(startsAt, -5, 8),
+    leavesAt: i % 3 === 0 ? after(endsAt, 8, 40) : after(endsAt, -15, -2),
+  }
+}
+
+/** Always the same numbers for the same seed. */
+function randomFrom(seed: string) {
+  let count = 0
+  return () => {
+    count += 1
+    return createHash('sha256').update(`${seed} ${count}`).digest().readUInt32BE() / 2 ** 32
+  }
 }
 
 const emailOf = (first: string, last: string) =>

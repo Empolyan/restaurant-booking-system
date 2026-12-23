@@ -58,8 +58,12 @@ export const bookings = pgTable(
     locale: locale().notNull(),
     /** The contact details come from the demo data, so anyone may see them. */
     invented: boolean().notNull().default(false),
-    /** Its status changes with the time, until someone touches the booking. */
-    followsClock: boolean('follows_clock').notNull().default(false),
+    /**
+     * When the guests of an invented booking come and go, until someone touches the
+     * booking. With only `leavesAt` nobody comes, and that is when someone notes it.
+     */
+    arrivesAt: instant('arrives_at'),
+    leavesAt: instant('leaves_at'),
     createdAt: instant('created_at').notNull().default(sql`now()`),
   },
   // An empty range overlaps nothing, so it would slip past the exclusion constraint.
