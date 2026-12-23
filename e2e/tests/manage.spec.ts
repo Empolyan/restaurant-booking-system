@@ -151,6 +151,35 @@ test('keeps what was changed elsewhere, and sends only what was changed here', a
   await expect(page.locator('dl')).toContainText('Junto à parede')
 })
 
+test('loads the booking again when nobody knows whether something went through', async ({
+  page,
+  request,
+}) => {
+  const token = await bookLunch(request)
+  await open(page, token)
+  let isDown = true
+  await page.route('**/api/bookings/manage**', async (route) => {
+    // What is sent arrives, but no answer comes back.
+    if (route.request().method() !== 'GET') await route.fetch()
+    await (isDown ? route.abort() : route.continue())
+  })
+  await change(page).click()
+  await page.getByRole('textbox', { name: 'Nome' }).fill('Ana Mudada')
+  await page.getByRole('textbox', { name: 'Nome' }).press('Enter')
+  await expect(page.getByRole('alert')).toContainText('Não tivemos resposta')
+  isDown = false
+  await page.getByRole('button', { name: 'Deixar como está' }).click()
+  await expect(page.locator('dl')).toContainText('Ana Mudada')
+
+  isDown = true
+  await askToCancel(page).click()
+  await page.getByRole('button', { name: 'Sim, cancelar' }).click()
+  await expect(page.getByRole('alertdialog')).toContainText('Não tivemos resposta')
+  isDown = false
+  await page.getByRole('button', { name: 'Ficar com a mesa' }).click()
+  await expect(h1(page)).toHaveText('Reserva cancelada')
+})
+
 test('forgets the changes that were given up with the back button', async ({ page, request }) => {
   await open(page, await bookLunch(request))
   await change(page).click()

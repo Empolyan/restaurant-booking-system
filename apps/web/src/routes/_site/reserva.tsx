@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, createFileRoute, useLocation, useNavigate, useRouter } from '@tanstack/react-router'
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from 'react-aria-components'
 import { Beside } from '../../components/beside'
 import { BookingDetails, CalendarButton, EmailPreview, PrivateLink } from '../../components/booked'
@@ -308,8 +308,17 @@ function Change({ token, rules, edit, onChange, onUpdate }: ChangeProps) {
   const { t } = useLingui()
   const navigate = useNavigate()
   const router = useRouter()
+  const queryClient = useQueryClient()
   /** The fields of an attempt whose answer was lost. */
   const unsure = useRef<string[]>([])
+  /** Nobody could say either what became of it. */
+  const isUnknown = useRef(false)
+  useEffect(
+    () => () => {
+      if (isUnknown.current) void queryClient.resetQueries({ queryKey: ['booking', token] })
+    },
+    [queryClient, token],
+  )
 
   return (
     <>
@@ -328,11 +337,13 @@ function Change({ token, rules, edit, onChange, onUpdate }: ChangeProps) {
           if (Object.keys(changes).length === 0) return router.history.back()
           try {
             onUpdate(await changeBooking(token, changes))
+            isUnknown.current = false
           } catch (error) {
             if (!(error instanceof Problem)) throw error
             if (isAnswerLost(error)) unsure.current = Object.keys(changes)
             // It may have been cancelled elsewhere, or the last moment has passed.
             const now = await getBooking(token).catch(() => undefined)
+            isUnknown.current = now === undefined
             if (now?.canChange === false) return onUpdate(now, error)
             if (now) onUpdate(now)
             throw error

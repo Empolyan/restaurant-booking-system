@@ -1,6 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button, Dialog, DialogTrigger, Heading, Modal, ModalOverlay } from 'react-aria-components'
 import { intlLocale } from '../i18n'
 import { cancelBooking, getBooking, type Booking } from '../lib/booking'
@@ -25,6 +25,8 @@ export function CancelBooking({ booking, token, onDone }: Props) {
   const problemText = useProblemText()
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
+  /** No answer came, and nobody could say either whether it is cancelled. */
+  const isUnknown = useRef(false)
   // The page behind changes once the dialog is gone, not at the same time.
   const finish = async (now: Booking, problem?: Error) => {
     setOpen(false)
@@ -39,6 +41,7 @@ export function CancelBooking({ booking, token, onDone }: Props) {
     // It may be cancelled already, for example when only the answer was lost.
     onError: async (problem) => {
       const now = await getBooking(token).catch(() => undefined)
+      isUnknown.current = now === undefined
       if (now && !now.canChange) await finish(now, now.status === 'cancelled' ? undefined : problem)
     },
   })
@@ -53,6 +56,8 @@ export function CancelBooking({ booking, token, onDone }: Props) {
         if (queryClient.isMutating({ mutationKey: cancelling })) return
         mutation.reset()
         setOpen(open)
+        if (isUnknown.current) void queryClient.resetQueries({ queryKey: ['booking', token] })
+        isUnknown.current = false
       }}
     >
       <Button className="min-h-11 cursor-pointer text-lime-dim underline decoration-lime-dim/50 underline-offset-4 transition-colors duration-200 hover:text-lime">
