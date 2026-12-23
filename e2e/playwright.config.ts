@@ -12,12 +12,15 @@ export default defineConfig({
   reporter: 'list',
   use: { baseURL: site, locale: 'pt-PT', timezoneId: 'Europe/Lisbon' },
   projects: [
+    { name: 'setup', testMatch: '*.setup.ts' },
     {
       name: 'mobile',
+      dependencies: ['setup'],
       use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } },
     },
     {
       name: 'desktop',
+      dependencies: ['setup'],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
   ],
