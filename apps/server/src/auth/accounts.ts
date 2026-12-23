@@ -7,9 +7,9 @@ import { accounts, sessions, users } from '../db/schema.ts'
 /** Nobody can sign in with this address: the account has no password. */
 export const demoEmail = 'demo@example.com'
 
-export async function saveDemoAccount(db: Database) {
-  await saveUser(db, { email: demoEmail, name: 'Demo', role: 'demo' })
-}
+/** Returns its id. */
+export const saveDemoAccount = (db: Database) =>
+  saveUser(db, { email: demoEmail, name: 'Demo', role: 'demo' })
 
 /** Saves the one staff account. Another email replaces it, the same one gets the new password. */
 export async function saveStaffAccount(

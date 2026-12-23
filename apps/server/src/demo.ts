@@ -1,12 +1,19 @@
-import { createHash } from 'node:crypto'
-import { asc, eq, lt } from 'drizzle-orm'
+import { asc, eq, lt, lte, or, sql } from 'drizzle-orm'
 import { saveDemoAccount } from './auth/accounts.ts'
 import { overlaps } from './booking/availability.ts'
 import { randomCode } from './booking/bookings.ts'
 import { isClosed, slotsOn, toLocal, type Slot } from './booking/slots.ts'
 import { config } from './config.ts'
 import type { Database } from './db/client.ts'
-import { bookings, sessions, tables, type Booking } from './db/schema.ts'
+import {
+  bookings,
+  rateLimits,
+  sessions,
+  tables,
+  visitorBookings,
+  type Booking,
+} from './db/schema.ts'
+import { catchUp, randomFrom } from './demo-clock.ts'
 
 const daysBack = 14
 const daysAhead = 21
@@ -45,36 +52,46 @@ const notes = {
 
 /**
  * Replaces all invented bookings with new ones around today and makes sure that
- * the demo account exists. Bookings of visitors stay, and invented ones that
- * would be in their way are left out. A day looks the same every time.
+ * the demo account exists. A day looks the same every time.
+ *
+ * With `visitorsToo`, the bookings and sessions of visitors go as well. Without it
+ * they stay, and invented bookings that would be in their way are left out.
  */
-export async function resetDemo(db: Database, now = Temporal.Now.instant()) {
+export async function resetDemo(
+  db: Database,
+  now: Temporal.Instant,
+  { visitorsToo }: { visitorsToo: boolean },
+) {
   return db.transaction(async (tx) => {
-    // In the order of every other write, first bookings and then tables, so that
-    // nobody who is changing something ends up in a deadlock with this.
-    const invented = eq(bookings.invented, true)
-    await tx.select().from(bookings).where(invented).orderBy(asc(bookings.id)).for('update')
-    const allTables = await tx
-      .select()
-      .from(tables)
-      .orderBy(asc(tables.seats), asc(tables.id))
-      .for('no key update')
+    // Everyone else can still read but not write, so nothing can appear between two
+    // steps. Locking the rows would miss a booking that is made at this moment, and
+    // end in a deadlock with whoever changes it.
+    await tx.execute(sql`lock table ${bookings} in exclusive mode`)
+    const allTables = await tx.select().from(tables).orderBy(asc(tables.seats), asc(tables.id))
 
-    await tx.delete(bookings).where(invented)
+    await tx.delete(bookings).where(visitorsToo ? undefined : eq(bookings.invented, true))
     const created = await tx
       .insert(bookings)
       .values(inventBookings(allTables, now))
       .onConflictDoNothing()
       .returning({ id: bookings.id })
 
-    await saveDemoAccount(tx)
+    const demoId = await saveDemoAccount(tx)
     // Every visit to the demo leaves a session behind.
-    await tx.delete(sessions).where(lt(sessions.expiresAt, new Date()))
+    const isExpired = lt(sessions.expiresAt, new Date())
+    await tx
+      .delete(sessions)
+      .where(visitorsToo ? or(isExpired, eq(sessions.userId, demoId)) : isExpired)
+
+    const dayAgo = now.subtract({ hours: 24 })
+    await tx.delete(rateLimits).where(lte(rateLimits.lastRequest, dayAgo.epochMilliseconds))
+    await tx.delete(visitorBookings).where(lte(visitorBookings.madeAt, dayAgo))
     return created.length
   })
 }
 
 type Table = typeof tables.$inferSelect
+type NewBooking = Omit<Booking, 'id' | 'tokenHash'>
 
 function inventBookings(allTables: Table[], now: Temporal.Instant) {
   const today = toLocal(now).toPlainDate()
@@ -83,7 +100,9 @@ function inventBookings(allTables: Table[], now: Temporal.Instant) {
   )
     .filter((day) => !isClosed(day))
     .flatMap((day) =>
-      config.services.flatMap((service) => inventService(allTables, day, service, today, now)),
+      config.services.flatMap((service) =>
+        catchUp(inventService(allTables, day, service, today), now),
+      ),
     )
 }
 
@@ -92,7 +111,6 @@ function inventService(
   day: Temporal.PlainDate,
   { name: service, opens, closes }: (typeof config.services)[number],
   today: Temporal.PlainDate,
-  now: Temporal.Instant,
 ) {
   const random = randomFrom(`${day} ${service}`)
   const numberBelow = (max: number) => Math.floor(random() * max)
@@ -102,7 +120,7 @@ function inventService(
   const usual = usualBookings[day.dayOfWeek]?.[service] ?? 0
   const wanted = Math.round((usual + numberBelow(4)) * (isFarAhead ? 0.6 : 1))
 
-  const made: (typeof bookings.$inferInsert)[] = []
+  const made: NewBooking[] = []
   for (let i = 0; i < wanted; i++) {
     const partySize = pick(partySizes)
     const slots = slotsOn(day.toString(), partySize).filter(
@@ -124,14 +142,16 @@ function inventService(
     const guests = random() < 0.5 ? portuguese : pick(foreign)
     const [first, last] = [pick(guests.first), pick(guests.last)]
     const latest = Temporal.PlainDate.compare(day, today) < 0 ? day : today
+    const isCancelled = random() < 0.06
     made.push({
       invented: true,
+      followsClock: !isCancelled,
+      status: isCancelled ? 'cancelled' : 'confirmed',
       code: randomCode(numberBelow),
       tableId,
       startsAt: slot.startsAt,
       endsAt: slot.endsAt,
       partySize,
-      status: statusAt(now, slot, random()),
       name: `${first} ${last}`,
       // Some call instead of booking on the site.
       email: random() < 0.9 ? emailOf(first, last) : null,
@@ -144,27 +164,7 @@ function inventService(
         .subtract({ minutes: numberBelow(14 * 24 * 60) }),
     })
   }
-  return made
-}
-
-/** Always the same numbers for the same seed. */
-function randomFrom(seed: string) {
-  let count = 0
-  return () => {
-    count += 1
-    return createHash('sha256').update(`${seed} ${count}`).digest().readUInt32BE() / 2 ** 32
-  }
-}
-
-function statusAt(
-  now: Temporal.Instant,
-  { startsAt, endsAt }: Slot,
-  chance: number,
-): Booking['status'] {
-  if (chance < 0.06) return 'cancelled'
-  if (Temporal.Instant.compare(now, startsAt) < 0) return 'confirmed'
-  if (chance < 0.1) return 'no_show'
-  return Temporal.Instant.compare(now, endsAt) < 0 ? 'seated' : 'completed'
+  return made.sort((a, b) => Temporal.Instant.compare(a.startsAt, b.startsAt))
 }
 
 const emailOf = (first: string, last: string) =>

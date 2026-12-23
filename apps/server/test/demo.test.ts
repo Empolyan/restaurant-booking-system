@@ -15,6 +15,8 @@ const dayOf = (booking: Booking) => Temporal.PlainDate.from(localParts(booking.s
 
 /** During Saturday dinner. */
 const dinner = instant('2027-03-13T20:40:00Z')
+/** As `pnpm db:demo` does it. */
+const keep = { visitorsToo: false }
 
 describe('invented bookings', () => {
   test.each([
@@ -28,7 +30,7 @@ describe('invented bookings', () => {
     ['the day after the clocks went back', '2027-11-01T00:00:00Z'],
   ])('follow every rule on %s', async (_, at) => {
     const now = instant(at)
-    const count = await resetDemo(db, now)
+    const count = await resetDemo(db, now, keep)
     const made = await load()
     expect(made).toHaveLength(count)
     expect(count).toBeGreaterThan(300)
@@ -50,15 +52,18 @@ describe('invented bookings', () => {
       expect(before(booking.createdAt, now)).toBe(true)
       expect(before(booking.createdAt, booking.startsAt)).toBe(true)
 
-      const possible = before(now, booking.startsAt)
-        ? ['confirmed', 'cancelled']
-        : [before(now, booking.endsAt) ? 'seated' : 'completed', 'cancelled', 'no_show']
-      expect(possible).toContain(booking.status)
+      expect(booking.followsClock).toBe(booking.status !== 'cancelled')
+      if (before(now, booking.startsAt.subtract({ minutes: 5 }))) {
+        expect(['confirmed', 'cancelled']).toContain(booking.status)
+      }
+      if (before(booking.endsAt.add({ minutes: 35 }), now)) {
+        expect(['completed', 'cancelled', 'no_show']).toContain(booking.status)
+      }
     }
   })
 
   test('look like a restaurant, with busy weekends and mixed parties', async () => {
-    await resetDemo(db, dinner)
+    await resetDemo(db, dinner, keep)
     const made = await load()
     const count = (test: (booking: Booking) => boolean) => made.filter(test).length
 
@@ -77,13 +82,13 @@ describe('invented bookings', () => {
   })
 
   test('are the same every time on the same day', async () => {
-    await resetDemo(db, dinner)
+    await resetDemo(db, dinner, keep)
     const first = await load()
-    await resetDemo(db, dinner)
+    await resetDemo(db, dinner, keep)
     expect(withoutId(await load())).toEqual(withoutId(first))
 
     // Later that day, only what happened in between is different.
-    await resetDemo(db, dinner.add({ hours: 2 }))
+    await resetDemo(db, dinner.add({ hours: 2 }), keep)
     const later = (await load()).map((booking, i) => ({ ...booking, status: first[i]?.status }))
     expect(withoutId(later as Booking[])).toEqual(withoutId(first))
   })
@@ -98,32 +103,32 @@ describe('bookings of visitors', () => {
     ]
     await db.insert(bookings).values(visitors)
     const existing = await load()
-    for (let i = 0; i < 2; i++) expect(await resetDemo(db, dinner)).toBeGreaterThan(300)
+    for (let i = 0; i < 2; i++) expect(await resetDemo(db, dinner, keep)).toBeGreaterThan(300)
 
     expect((await load()).filter(({ invented }) => !invented)).toEqual(existing)
   })
 
   test('include an invented one with a new contact, which is not made twice', async () => {
-    const count = await resetDemo(db, dinner)
+    const count = await resetDemo(db, dinner, keep)
     const demo = await signIn(app, 'demo')
     const { bookings: today } = (await demo('GET', '/staff/day?date=2027-03-13')).body
     const { id, code } = today.find(({ status }: Booking) => status === 'seated')
     expect((await demo('PATCH', `/staff/bookings/${id}`, { name: 'Ana Example' })).status).toBe(200)
 
-    expect(await resetDemo(db, dinner)).toBe(count - 1)
+    expect(await resetDemo(db, dinner, keep)).toBe(count - 1)
     const same = await db.select().from(bookings).where(eq(bookings.code, code))
     expect(same).toMatchObject([{ id, name: 'Ana Example', invented: false }])
   })
 
   test('can be made and changed while the demo is replaced', async () => {
-    await resetDemo(db, dinner)
+    await resetDemo(db, dinner, keep)
     const staff = await signIn(app, 'staff')
     const ids = (await load()).slice(-8).map(({ id }) => id)
     const results = await Promise.all([
       ...ids.map((id) => staff('PATCH', `/staff/bookings/${id}`, { time: '12:30' })),
-      resetDemo(db, dinner).then(() => ({ status: 200 })),
+      resetDemo(db, dinner, keep).then(() => ({ status: 200 })),
       ...ids.map(() => book('2027-03-19', '20:00')),
-      resetDemo(db, dinner).then(() => ({ status: 200 })),
+      resetDemo(db, dinner, keep).then(() => ({ status: 200 })),
     ])
     const statuses = results.map(({ status }) => status)
     expect(statuses.filter((status) => ![200, 201, 404, 409].includes(status))).toEqual([])
@@ -135,7 +140,7 @@ test('creates the demo account and clears expired sessions', async () => {
   await signIn(app, 'demo')
   await db.update(sessions).set({ expiresAt: new Date(0) })
   await signIn(app, 'demo')
-  await resetDemo(db, dinner)
+  await resetDemo(db, dinner, keep)
   expect(await db.$count(sessions)).toBe(1)
   const headers = { Origin: authSettings.origin }
   expect((await app.request('/api/staff/demo', { method: 'POST', headers })).status).toBe(200)

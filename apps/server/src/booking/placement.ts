@@ -86,7 +86,8 @@ export async function keepOnTable(
 export async function updateBooking(tx: Database, booking: Booking, values: Partial<Booking>) {
   const [updated] = await tx
     .update(bookings)
-    .set(values)
+    // Whatever someone does to an invented booking, from then on it is theirs.
+    .set({ ...values, followsClock: false })
     .where(eq(bookings.id, booking.id))
     .returning()
   return found(updated)
