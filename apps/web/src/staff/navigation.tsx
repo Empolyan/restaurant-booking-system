@@ -1,6 +1,6 @@
 import { Link, getRouteApi, useLocation, useRouter, type LinkProps } from '@tanstack/react-router'
 import type { AnchorHTMLAttributes } from 'react'
-import type { DashboardSearch } from '../routes/painel.index'
+import type { DashboardSearch } from './search'
 
 declare module '@tanstack/react-router' {
   interface HistoryState {
