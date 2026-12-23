@@ -13,10 +13,10 @@ the running app, tests pass, this file is current and the code is merged.
 
 ## Phase 1: visual design
 
-- [ ] Restaurant name and fictional contact details
-- [ ] Design tokens, fonts, buttons and form fields
-- [ ] Complete home page on mobile and desktop
-- [ ] Licensed photos recorded in `docs/credits.md`
+- [x] Restaurant name and fictional contact details
+- [x] Design tokens, fonts, buttons and form fields
+- [x] Complete home page on mobile and desktop
+- [x] Licensed photos recorded in `docs/credits.md`
 - [ ] Owner approval (blocks the screens of phases 3 and 4)
 
 ## Phase 2: booking engine
@@ -58,3 +58,7 @@ the running app, tests pass, this file is current and the code is merged.
   booked. Both 2-hour limits include the exact moment.
 - The private token travels in the `Authorization` header, never in an API URL,
   so it stays out of access logs.
+- The restaurant is called Vagar, Portuguese for taking your time. The page is
+  drawn as a house front: `Roofline`, `Teeth` and `Window` are the signature.
+- Fonts: Josefin Sans for titles, Figtree for text, both bundled with the site.
+- `/estilo` shows the shared buttons, fields and colours, only in development.
