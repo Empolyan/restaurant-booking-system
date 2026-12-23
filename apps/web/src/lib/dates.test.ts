@@ -21,7 +21,7 @@ test('shows moments as the restaurant sees them, in winter and in summer', () =>
 })
 
 test('counts real minutes when the clocks change', () => {
-  // At 02:00 on 28 March 2027 the clocks in Lisbon jump from 01:00 to 02:00.
+  // At 01:00 on 28 March 2027 the clocks in Lisbon jump to 02:00.
   const end = addMinutes('2027-03-28T00:30:00Z', 60)
   expect(localParts(end, 'Europe/Lisbon').time).toBe('02:30')
 })
