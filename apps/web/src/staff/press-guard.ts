@@ -21,8 +21,8 @@ function hold(press: Press) {
 /**
  * For a press that changes what stands in its place, such as a list that moves
  * up. The second half of a double click would then act on something that nobody
- * chose. Call the result when the change shows, at once or with the answer of
- * the API, and for a moment that place, or the same key, does nothing.
+ * chose. Call the result when the change shows, which can be with the answer of
+ * the API. For a moment that place, or the same key, then does nothing.
  */
 export function lastPress() {
   const press = latest

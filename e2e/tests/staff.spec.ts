@@ -24,10 +24,11 @@ async function pressTwice(page: Page, button: Locator, isChanged: () => Promise<
   const press = () => (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
   await stopClock(page)
   await press()
-  for (let steps = 0; !(await isChanged()); steps++) {
-    expect(steps, 'The screen changes soon after the press').toBeLessThan(20)
-    await page.clock.runFor(10)
-  }
+  // The answer of the API takes real time, and showing it takes a little of the other.
+  await expect(async () => {
+    await page.clock.runFor(5)
+    expect(await isChanged()).toBe(true)
+  }).toPass({ intervals: [50] })
   await press()
   await page.clock.resume()
 }

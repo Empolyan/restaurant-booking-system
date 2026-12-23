@@ -48,16 +48,18 @@ export function useStatusChange() {
     mutationFn: ({ booking: { id }, status }: StatusChange) =>
       read(api.POST('/api/staff/bookings/{id}/status', { params: { path: { id } }, body: { status } })),
     onMutate: async ({ booking, status }) => {
-      const hold = lastPress()
       // Only what is easy to take back shows before the answer.
-      if (status === 'cancelled' || status === 'no_show') return { hold }
+      if (status === 'cancelled' || status === 'no_show') return
+      const hold = lastPress()
       hold()
       await queryClient.cancelQueries({ queryKey: dayKey(booking.date) })
       show(booking, (shown) => ({ ...shown, status, allowedStatuses: [] }))
-      return { hold, takeBack: () => show(booking, () => booking) }
+      return () => {
+        hold()
+        show(booking, () => booking)
+      }
     },
-    onSuccess: ({ allowedStatuses }, { booking, status, isUndo }, { hold, takeBack }) => {
-      if (!takeBack) hold()
+    onSuccess: ({ allowedStatuses }, { booking, status, isUndo }) =>
       notify({
         text: said(booking, status),
         booking: booking.id,
@@ -70,13 +72,9 @@ export function useStatusChange() {
                   isUndo: true,
                 })
             : undefined,
-      })
-    },
-    onError: (error, _, context) => {
-      if (context?.takeBack) {
-        context.hold()
-        context.takeBack()
-      }
+      }),
+    onError: (error, _, takeBack) => {
+      takeBack?.()
       // Only going back to a table can meet other guests there.
       const isTaken = error instanceof Failure && error.code === 'table_taken'
       notify({
