@@ -35,7 +35,7 @@ export function Panel({ date, rules, shown }: PanelProps) {
       onKeyDown={(event) => {
         if (event.key === 'Escape' && !event.defaultPrevented) close()
       }}
-      className="z-30 overflow-y-auto overscroll-contain bg-night outline-none max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:w-full max-xl:px-5 max-xl:pt-4 sm:max-xl:w-[27rem] sm:max-xl:border-l sm:max-xl:border-lime/20 sm:max-xl:px-7 sm:max-xl:pt-6 xl:sticky xl:top-6 xl:col-start-2 xl:row-start-1 xl:-mx-3 xl:max-h-[calc(100dvh-9.5rem)] xl:self-start xl:px-3"
+      className="z-30 overflow-y-auto overscroll-contain bg-night has-[form]:scroll-pb-44 outline-none max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:w-full max-xl:px-5 max-xl:pt-4 sm:max-xl:w-[27rem] sm:max-xl:border-l sm:max-xl:border-lime/20 sm:max-xl:px-7 sm:max-xl:pt-6 xl:sticky xl:top-6 xl:col-start-2 xl:row-start-1 xl:-mx-3 xl:max-h-[calc(100dvh-9.5rem)] xl:self-start xl:px-3"
     >
       {form === 'nova' && rules && <BookingForm date={date} rules={rules} />}
       {form !== 'nova' && shown && <Content shown={shown} />}
