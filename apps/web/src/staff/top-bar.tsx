@@ -8,7 +8,7 @@ import { useFailureText } from './failure-text'
 import { Icon } from './icon'
 import { LanguageButton } from './language-button'
 import { PanelLink, usePanel } from './navigation'
-import { notify } from './notices'
+import { clearNotices, notify } from './notices'
 import { plainStyle } from './style'
 
 type View = DashboardSearch['vista']
@@ -65,6 +65,7 @@ function SignOutButton() {
     mutationFn: () => read(api.POST('/api/auth/sign-out')),
     onSuccess: async () => {
       queryClient.removeQueries({ queryKey: ['staff'] })
+      clearNotices()
       await navigate({ to: '/painel/entrar' })
     },
     // Whoever walks away has to know that the dashboard is still open.

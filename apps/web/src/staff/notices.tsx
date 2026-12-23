@@ -24,6 +24,9 @@ export function notify(notice: Notice) {
   queue.add(notice, { timeout: 8000 })
 }
 
+/** For the next person at this screen, who may not be allowed to read the last message. */
+export const clearNotices = () => queue.clear()
+
 export function Notices() {
   const { t } = useLingui()
   return (

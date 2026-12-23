@@ -6,6 +6,7 @@ import type { components } from '../api/schema'
 import { TextField } from '../components/text-field'
 import { api, read, sendNow } from './api'
 import { useFailureText } from './failure-text'
+import { clearNotices } from './notices'
 import { actionStyle } from './style'
 
 export type Role = components['schemas']['StaffMember']['role']
@@ -26,7 +27,10 @@ export function SignIn({ lastRole }: { lastRole?: Role }) {
         ? read(api.POST('/api/auth/sign-in/email', { body: credentials }))
         : read(api.POST('/api/staff/demo')),
     onSuccess: ({ role }) => {
-      if (role !== lastRole) void queryClient.resetQueries({ queryKey: ['staff', 'day'] })
+      if (role !== lastRole) {
+        void queryClient.resetQueries({ queryKey: ['staff', 'day'] })
+        clearNotices()
+      }
       return queryClient.invalidateQueries({ queryKey: ['staff'] })
     },
   })
