@@ -36,21 +36,23 @@ test.beforeEach(({ page }) => prepareFilm(page))
 test.afterEach(({ page }) => dropRequests(page))
 test.afterEach(({ page, request }) => cancelShownBooking(page, request))
 
-test('moves a booking to a time that overlaps it', async ({ page, request }) => {
-  // Only one table is large enough, and the booking itself is on it.
-  const wish = { date: await findDay(request, 8, ['19:00', '19:30']), time: '19:00', partySize: 8 }
+test('moves a booking to a time that overlaps it', async ({ page, request, isMobile }) => {
+  // Only one table is large enough, and the booking itself is on it. The same test for the
+  // other screen runs at the same time, so it gets the other service.
+  const [time, later, end] = isMobile ? ['12:00', '12:30', '14:30'] : ['19:00', '19:30', '21:30']
+  const wish = { date: await findDay(request, 8, [time, later]), time, partySize: 8 }
   await open(page, await book(request, wish))
   await change(page).click()
   await expect(h1(page)).toHaveText('O que muda?')
-  await expect(page.getByRole('radio', { name: '19:00' })).toBeChecked()
-  await choose(page, '19:30')
+  await expect(page.getByRole('radio', { name: time })).toBeChecked()
+  await choose(page, later)
   await page.getByRole('textbox', { name: 'Mais alguma coisa? (opcional)' }).fill('Uma\nmesa')
   await save(page).click()
 
   await expect(h1(page)).toHaveText('Está mudado')
   await expect(page.getByRole('main')).toBeFocused()
   await page.reload()
-  await expect(page.getByText(/das 19:30 às 21:30, para 8\.$/)).toBeVisible()
+  await expect(page.getByText(`das ${later} às ${end}, para 8.`)).toBeVisible()
   await expect(page.locator('dl')).toContainText('Uma\nmesa')
 })
 

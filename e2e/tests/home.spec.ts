@@ -8,7 +8,8 @@ const fire = (page: Page) => page.locator('canvas').first()
 async function brightness(page: Page, clip: { x: number; y: number; width: number; height: number }) {
   const picture = (await page.screenshot({ clip })).toString('base64')
   return page.evaluate(async (picture) => {
-    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${picture}`)).blob())
+    const bytes = Uint8Array.from(atob(picture), (letter) => letter.charCodeAt(0))
+    const image = await createImageBitmap(new Blob([bytes]))
     const canvas = new OffscreenCanvas(image.width, image.height)
     const context = canvas.getContext('2d')
     if (!context) throw new Error('No canvas')
