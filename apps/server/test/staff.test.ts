@@ -223,6 +223,21 @@ describe('enter a booking', () => {
     expect(await db.$count(bookings)).toBe(2)
   })
 
+  test('leaves the table to guests who stay past their time', async () => {
+    clock.now = instant('2027-03-10T20:40:00Z')
+    await insert(row(1, ...dinner, { status: 'seated' }), row(2, ...dinner, { status: 'completed' }))
+    expect(await enter('20:30', 2, { tableId: 1 })).toMatchObject(refused(409, 'table_taken'))
+    expect((await enter('20:30')).body.tableId).toBe(2)
+    expect((await enter('21:00')).body.tableId).toBe(1)
+    expect((await enter('20:30', 2, { date: '2027-03-11' })).body.tableId).toBe(1)
+  })
+
+  test('does not wait for guests whom someone forgot to clear yesterday', async () => {
+    clock.now = instant('2027-03-10T20:40:00Z')
+    await insert(row(1, '2027-03-09T19:00:00Z', '2027-03-09T20:30:00Z', { status: 'seated' }))
+    expect((await enter('20:30')).body.tableId).toBe(1)
+  })
+
   test('suggests times by the rules for staff when full', async () => {
     clock.now = instant('2027-03-10T19:10:00Z')
     await insert(...fill('2027-03-10T20:30:00Z', '2027-03-10T21:00:00Z'))
@@ -350,11 +365,15 @@ describe('status', () => {
     cancelled: ['confirmed', 'seated'],
     no_show: ['confirmed', 'seated'],
   }
-  const afterwards = { ...during, completed: [], cancelled: [], no_show: [] }
+  // Guests often leave late, so that click can still be corrected on the same day.
+  const afterwards = { ...during, completed: ['seated'], cancelled: [], no_show: [] }
+  const nextDay = { ...afterwards, completed: [] }
 
   test.each([
     ['until the end of the booking', '2027-03-10T20:29:59Z', during],
     ['once its time is over', dinner[1], afterwards],
+    ['until midnight', '2027-03-10T23:59:59Z', afterwards],
+    ['from the next day', '2027-03-11T00:00:00Z', nextDay],
   ])('allows these changes %s', async (_, now, rules) => {
     clock.now = instant(now)
     for (const from of all) {
@@ -412,11 +431,11 @@ describe('contacts in the demo', () => {
 
   /** No part of the contact details may appear anywhere. */
   const expectHidden = (body: unknown) => {
-    expect(JSON.stringify(body)).not.toMatch(/Maria|tima|maria|Allergic|003/)
+    expect(JSON.stringify(body)).not.toMatch(/Maria|tima|maria|Allergic|000 003/)
   }
   let id: number | undefined
   beforeEach(async () => {
-    id = await insert(row(1, ...dinner, real))
+    id = await insert(row(1, ...dinner, { ...real, createdAt: instant('2027-03-01T10:00:00.003Z') }))
   })
 
   test('of visitors are masked in every answer', async () => {

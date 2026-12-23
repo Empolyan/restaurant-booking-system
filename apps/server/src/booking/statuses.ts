@@ -1,4 +1,5 @@
 import type { Booking } from '../db/schema.ts'
+import { toLocal } from './slots.ts'
 
 type Status = Booking['status']
 
@@ -16,5 +17,8 @@ export function allowedStatuses(
   // Back to confirmed corrects a click on the wrong booking.
   if (status === 'seated') return ['completed', 'confirmed']
   // The others are final, except to undo a mistake while the party can still be at the table.
-  return Temporal.Instant.compare(now, endsAt) < 0 ? activeStatuses : []
+  if (Temporal.Instant.compare(now, endsAt) < 0) return activeStatuses
+  // Many guests leave after their time, so that click can be corrected for the rest of the day.
+  const isSameDay = toLocal(now).toPlainDate().equals(toLocal(endsAt).toPlainDate())
+  return status === 'completed' && isSameDay ? ['seated'] : []
 }
