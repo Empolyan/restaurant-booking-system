@@ -1,0 +1,370 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import { choose, demoSession, emptyDay, message, panel, returnToTab, save } from './staff'
+
+const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
+const list = (page: Page, name: string) =>
+  page.locator('section').filter({ has: page.getByRole('heading', { name }) })
+/** People, day, time and table in one line, above the button that saves. */
+const formSummary = (page: Page) => panel(page).locator('form p').last()
+
+async function checkScreen(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations, page.url()).toEqual([])
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  expect(overflow, page.url()).toBe(0)
+}
+
+test.describe('at the door', () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test('leads to the sign-in, into the demo, back to the address and out', async ({ page }) => {
+    await page.goto('/painel?vista=sala&dia=2031-03-14')
+    await expect(h1(page)).toHaveText('Bom serviço')
+    await page.getByRole('button', { name: 'Entrar na demo' }).click()
+
+    await expect(h1(page)).toHaveText('Sexta, 14 de março de 2031', { ignoreCase: true })
+    await expect(page.getByRole('region', { name: 'Sala' })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Sair' }).click()
+    await expect(h1(page)).toHaveText('Bom serviço')
+    await page.goto('/painel')
+    await expect(h1(page)).toHaveText('Bom serviço')
+  })
+
+  test('explains a wrong password and keeps the email', async ({ page }) => {
+    await page.goto('/painel/entrar')
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+    await expect(page.getByLabel('Email')).toBeFocused()
+    await expect(page.getByText('Escreve o email da tua conta.')).toBeVisible()
+
+    await page.getByLabel('Email').fill('nobody@example.com')
+    await page.getByLabel('Palavra-passe').fill('wrong')
+    await page.getByLabel('Palavra-passe').press('Enter')
+    await expect(page.getByRole('alert')).toHaveText(
+      'O email ou a palavra-passe não estão certos.',
+    )
+    await expect(page.getByLabel('Email')).toHaveValue('nobody@example.com')
+  })
+
+  test('says when there were too many attempts', async ({ page }) => {
+    await page.route('**/api/staff/demo', (route) =>
+      route.fulfill({ status: 429, json: { error: 'too_many_requests', message: '' } }),
+    )
+    await page.goto('/painel/entrar')
+    await page.getByRole('button', { name: 'Entrar na demo' }).click()
+    await expect(page.getByRole('alert')).toContainText('Espera um minuto')
+  })
+})
+
+test.describe('during service', () => {
+  test.use({ storageState: demoSession })
+
+  test('adds a booking', async ({ page }) => {
+    const day = await emptyDay(page)
+    await page.goto(`/painel?dia=${day.date}`)
+    await page.getByRole('link', { name: 'Nova reserva' }).click()
+    await choose(page, 'Pessoas', '4')
+    await save(page).click()
+    await expect(panel(page).getByRole('status')).toHaveText('Escolhe uma hora.')
+    await choose(page, 'Hora', '20:00')
+    await save(page).click()
+    await expect(page.getByLabel('Nome')).toBeFocused()
+
+    await page.getByLabel('Nome').fill('Ana Exemplo')
+    await save(page).click()
+    await expect(message(page)).toContainText('Guardada: mesa 7')
+    await expect(panel(page)).toContainText('20:00 às 21:30')
+    expect(await day.bookings()).toMatchObject([
+      { time: '20:00', partySize: 4, tableId: 7, status: 'confirmed' },
+    ])
+
+    await page.goBack()
+    await expect(panel(page)).toBeHidden()
+    await expect(list(page, 'Jantar').getByRole('link', { name: 'A. E.' })).toBeVisible()
+  })
+
+  test('changes a booking and moves it to another table', async ({ page }) => {
+    const day = await emptyDay(page)
+    const { id } = await day.book({ time: '20:00', name: 'Ana Exemplo', tableId: 1 })
+    await page.goto(`/painel?dia=${day.date}&reserva=${id}`)
+    await page.getByRole('link', { name: 'Mudar reserva' }).click()
+    await choose(page, 'Pessoas', '3')
+    await choose(page, 'Hora', '21:00')
+    await page.getByRole('button', { name: /^Automática: mesa 7/ }).click()
+    await page.getByRole('option', { name: 'Mesa 9, 4 lugares' }).click()
+    await expect(formSummary(page)).toContainText('21:00, mesa 9')
+    await save(page).click()
+
+    await expect(message(page)).toContainText('Guardada: mesa 9')
+    expect(await day.bookings()).toMatchObject([{ id, time: '21:00', partySize: 3, tableId: 9 }])
+  })
+
+  test('seats guests, cancels a booking and takes both back', async ({ page }) => {
+    const day = await emptyDay(page)
+    await day.book({ time: '20:00', name: 'Ana Exemplo' })
+    await day.setTime('19:50')
+    await page.goto('/painel')
+    await page.getByRole('button', { name: 'Chegou A. E.' }).click()
+    await expect(message(page)).toContainText('A. E. chegou')
+    await expect(list(page, 'À mesa').getByText('À mesa até às 21:30')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Anular' }).click()
+    await expect(message(page)).toContainText('A. E. volta a estar por chegar')
+
+    await list(page, 'Por chegar').getByRole('link', { name: 'A. E.' }).click()
+    await panel(page).getByRole('button', { name: 'Cancelar reserva' }).click()
+    await expect(message(page)).toContainText('Reserva de A. E. cancelada')
+    await expect(panel(page)).toContainText('Cancelada')
+    await page.getByRole('button', { name: 'Anular' }).click()
+    await expect(message(page)).toContainText('A. E. volta a estar por chegar')
+    await expect(panel(page)).toContainText('Daqui a 10 min')
+    expect(await day.bookings()).toMatchObject([{ status: 'confirmed' }])
+  })
+
+  test('cannot take back a cancellation when the table has new guests', async ({ page }) => {
+    const day = await emptyDay(page)
+    const { id } = await day.book({ time: '20:00', name: 'Ana Exemplo', tableId: 3 })
+    await page.goto(`/painel?dia=${day.date}&reserva=${id}`)
+    await panel(page).getByRole('button', { name: 'Cancelar reserva' }).click()
+    await expect(page.getByRole('button', { name: 'Anular' })).toBeVisible()
+    await day.book({ time: '20:30', name: 'Bruno Modelo', tableId: 3 })
+    await page.getByRole('button', { name: 'Anular' }).click()
+    await expect(message(page)).toContainText('Esta mesa está ocupada a esta hora.')
+    await expect(panel(page)).toContainText('Cancelada')
+  })
+
+  test('keeps the form when someone else takes the table first', async ({ page }) => {
+    const day = await emptyDay(page)
+    // What is on screen stays old until the form is sent.
+    let isOld = false
+    await page.route('**/api/staff/day?*', (route) => (isOld ? route.abort() : route.continue()))
+    await page.route('**/api/staff/bookings', (route) => {
+      isOld = false
+      return route.continue()
+    })
+    await page.goto(`/painel?dia=${day.date}&form=nova&mesa=5&hora=20:00`)
+    await expect(formSummary(page)).toContainText('mesa 5')
+    await page.getByLabel('Nome').fill('Ana Exemplo')
+    isOld = true
+    await day.book({ time: '20:00', name: 'Bruno Modelo', tableId: 5 })
+    await save(page).click()
+
+    await expect(panel(page).getByRole('alert')).toHaveText(
+      'Esta mesa está ocupada a esta hora. Escolhe outra.',
+    )
+    await expect(page.getByLabel('Nome')).toHaveValue('Ana Exemplo')
+    await expect(formSummary(page)).toContainText('mesa 1')
+    await save(page).click()
+    await expect(message(page)).toContainText('Guardada: mesa 1')
+  })
+
+  test('offers other tables and times when the wish is impossible', async ({ page }) => {
+    const day = await emptyDay(page)
+    await day.book({ time: '20:00', partySize: 8, name: 'Ana Exemplo' })
+    await page.goto(`/painel?dia=${day.date}&form=nova&mesa=5&hora=20:00`)
+    await choose(page, 'Pessoas', '6')
+    await expect(panel(page).getByRole('status')).toContainText('A mesa 5 não serve')
+    await expect(formSummary(page)).toContainText('mesa 12')
+
+    await choose(page, 'Pessoas', '8')
+    await expect(panel(page).getByRole('status')).toHaveText(
+      'Às 20:00 não há mesa livre para 8 pessoas.',
+    )
+    await expect(page.getByRole('radio', { name: '20:00' })).toBeDisabled()
+    await expect(page.getByRole('radio', { name: '12:00' })).toBeEnabled()
+  })
+
+  test('hides who made a booking', async ({ page }) => {
+    const day = await emptyDay(page)
+    const { id } = await day.book({
+      time: '20:00',
+      name: 'Teresa Visitante',
+      phone: '+351 900 000 077',
+      email: 'teresa@example.com',
+      notes: 'Aniversário surpresa',
+    })
+    const answers = page.waitForResponse('**/api/staff/day?*')
+    await page.goto(`/painel?dia=${day.date}&reserva=${id}`)
+    const secrets = /Teresa|Visitante|900|077|teresa@|surpresa/
+    expect(await (await answers).text()).not.toMatch(secrets)
+    await expect(panel(page).getByRole('heading', { name: 'T. V.' })).toBeVisible()
+    await expect(panel(page)).toContainText('Tem notas, que a demo não mostra')
+    await expect(panel(page)).toContainText('••• ••• •••')
+    await expect(page.locator('body')).not.toContainText(secrets)
+
+    await page.getByRole('link', { name: 'Mudar reserva' }).click()
+    await expect(panel(page)).toContainText('por isso ficam como estão')
+    await expect(page.getByLabel('Nome')).toHaveCount(0)
+  })
+
+  test('keeps a half-written booking when the session ends', async ({ page, context }) => {
+    const day = await emptyDay(page)
+    const { cookies } = await context.storageState()
+    await page.goto(`/painel?dia=${day.date}&form=nova&hora=20:00`)
+    await page.getByLabel('Nome').fill('Ana Exemplo')
+    // As after signing out in another tab. The session of the other tests stays.
+    await context.clearCookies()
+    await save(page).click()
+
+    const signIn = page.getByRole('dialog', { name: 'A sessão terminou' })
+    await expect(signIn).toBeVisible()
+    await page.route('**/api/staff/demo', async (route) => {
+      await context.addCookies(cookies)
+      await route.fulfill({ json: { name: 'Demo', role: 'demo' } })
+    })
+    await signIn.getByRole('button', { name: 'Entrar na demo' }).click()
+    await expect(signIn).toBeHidden()
+    await expect(page.getByLabel('Nome')).toHaveValue('Ana Exemplo')
+    await save(page).click()
+    await expect(message(page)).toContainText('Guardada')
+  })
+
+  test('asks before a half-written booking is lost', async ({ page }) => {
+    const day = await emptyDay(page)
+    await page.goto(`/painel?dia=${day.date}`)
+    await page.getByRole('link', { name: 'Nova reserva' }).click()
+    await page.getByLabel('Nome').fill('Ana Exemplo')
+    await page.goBack()
+    const question = page.getByRole('alertdialog', { name: 'Sair sem guardar?' })
+    await question.getByRole('button', { name: 'Continuar a escrever' }).click()
+    await expect(page.getByLabel('Nome')).toHaveValue('Ana Exemplo')
+
+    await page.goBack()
+    await question.getByRole('button', { name: 'Sair' }).click()
+    await expect(panel(page)).toBeHidden()
+    expect(await day.bookings()).toEqual([])
+  })
+
+  test('shows since when the day is old while there is no connection', async ({ page }) => {
+    const day = await emptyDay(page)
+    await day.book({ time: '20:00', name: 'Ana Exemplo' })
+    await day.setTime('19:40')
+    await page.goto('/painel')
+    const guest = page.getByRole('link', { name: 'A. E.' })
+    await expect(guest).toBeVisible()
+    await page.route('**/api/staff/**', (route) => route.abort())
+    await returnToTab(page)
+    await expect(page.getByText('Sem ligação. O dia estava assim às 19:40.')).toBeVisible()
+    await expect(guest).toBeVisible()
+
+    await page.getByRole('button', { name: 'Chegou A. E.' }).click()
+    await expect(message(page)).toContainText('Sem ligação ao sistema do restaurante.')
+    await expect(list(page, 'Por chegar').getByRole('link', { name: 'A. E.' })).toBeVisible()
+  })
+
+  test('says that the restaurant is closed, and books the next open day', async ({ page }) => {
+    const monday = await emptyDay(page, false)
+    await monday.setTime('10:00')
+    await page.goto('/painel')
+    await expect(page.getByRole('main')).toContainText('Neste dia o restaurante está fechado.')
+    await page.getByRole('link', { name: 'Nova reserva' }).click()
+    await expect(formSummary(page)).toContainText('2 pessoas, terça')
+  })
+
+  test('works in English and remembers it', async ({ page }) => {
+    const day = await emptyDay(page)
+    await day.book({ time: '20:00', name: 'Ana Exemplo' })
+    await day.setTime('20:15')
+    await page.goto('/painel')
+    await expect(page.getByText('Atrasada 15 min')).toBeVisible()
+    await page.getByRole('button', { name: 'English' }).click()
+    await expect(page.getByText('15 min late')).toBeVisible()
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await page.getByRole('link', { name: 'New booking' }).click()
+    await expect(page.getByRole('button', { name: 'Save booking' })).toBeVisible()
+  })
+
+  test('books from the timeline with the keyboard alone', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Phones show the list instead of the timeline')
+    const day = await emptyDay(page)
+    await page.goto(`/painel?dia=${day.date}&vista=linha`)
+    const press = async (...keys: string[]) => {
+      for (const key of keys) await page.keyboard.press(key)
+    }
+    const row = page.getByRole('toolbar', { name: 'Mesa 1', exact: true })
+    await expect(row).toBeVisible()
+    await page.getByRole('link', { name: 'Nova reserva', exact: true }).focus()
+    await press('Tab', 'ArrowRight', 'ArrowRight')
+    const gap = row.getByRole('link', { name: 'Nova reserva às 12:30' })
+    await expect(gap).toBeFocused()
+    await press('Enter')
+    await expect(page.getByRole('radio', { name: '2', exact: true })).toBeFocused()
+    // One, two, then the people, the three parts of the day, the calendar, the time and the table.
+    await press('1', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab')
+    await expect(page.getByLabel('Nome')).toBeFocused()
+    await page.keyboard.type('Ana Exemplo')
+    await press('Enter')
+    await expect(message(page)).toContainText('Guardada: mesa 1')
+    await press('Escape')
+    await expect(panel(page)).toBeHidden()
+    expect(await day.bookings()).toMatchObject([{ time: '12:30', partySize: 1, tableId: 1 }])
+  })
+
+  test.describe('far from Lisbon', () => {
+    test.use({ timezoneId: 'Pacific/Auckland' })
+
+    test('follows the clock of the restaurant', async ({ page }) => {
+      const day = await emptyDay(page)
+      const late = await day.book({ time: '20:00', name: 'Ana Exemplo', tableId: 1 })
+      const over = await day.book({ time: '19:00', name: 'Bruno Modelo', tableId: 2 })
+      await day.setStatus(over.id, 'seated')
+      await day.setTime('20:40')
+      await page.goto('/painel')
+      await expect(list(page, 'À mesa')).toContainText('Passou da hora há 10 min')
+      await expect(list(page, 'Por chegar')).toContainText('Atrasada 40 min')
+      await day.change(late.id, { time: '20:30' })
+      await returnToTab(page)
+      await expect(list(page, 'Por chegar')).toContainText('Atrasada 10 min')
+
+      await day.setTime('23:59')
+      const title = await h1(page).innerText()
+      await page.clock.setFixedTime(await page.evaluate(() => Date.now() + 60_000))
+      await expect(h1(page)).not.toHaveText(title)
+    })
+  })
+
+  test('has no accessibility violations and fits the screen', async ({ page, isMobile }) => {
+    test.slow()
+    const day = await emptyDay(page)
+    const book = async (name: string, tableId: number, time: string, status?: string) => {
+      const { id } = await day.book({ name, tableId, time, notes: 'Cadeira de bebé' })
+      if (status) await day.setStatus(id, status)
+      return id
+    }
+    const over = await book('Ana Exemplo', 1, '19:00', 'seated')
+    await book('Bruno Modelo', 2, '20:30')
+    await book('Carla Inventada', 7, '20:00', 'seated')
+    await book('Duarte Modelo', 8, '20:00', 'no_show')
+    await book('Emma Sample', 12, '21:00')
+    await day.setTime('20:47')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+
+    const screens = [
+      '',
+      '?vista=sala',
+      '?vista=sala&momento=20:00',
+      `?reserva=${over}`,
+      '?mesa=5',
+      '?form=nova&mesa=5&hora=21:00',
+      `?form=mudar&reserva=${over}`,
+      ...(isMobile ? [] : ['?vista=linha']),
+    ]
+    for (const screen of screens) {
+      await page.goto(`/painel${screen}`)
+      await expect(page.getByRole('main')).toContainText('A. E.')
+      if (/reserva|mesa|form/.test(screen)) {
+        await expect(panel(page).getByRole('heading', { level: 2 })).toBeVisible()
+      }
+      await checkScreen(page)
+    }
+  })
+})
+
+test('the sign-in has no accessibility violations and fits the screen', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/painel/entrar')
+  await expect(h1(page)).toBeVisible()
+  await checkScreen(page)
+})
