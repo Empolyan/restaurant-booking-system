@@ -1,5 +1,5 @@
 import { eq, sql } from 'drizzle-orm'
-import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { createApp } from '../src/app.ts'
 import { demoEmail, saveDemoAccount, saveStaffAccount } from '../src/auth/accounts.ts'
 import { createAuth } from '../src/auth/auth.ts'
@@ -172,6 +172,7 @@ describe('session', () => {
 })
 
 test('a new password replaces the old one and ends its sessions', async () => {
+  onTestFinished(() => saveStaffAccount(db, staffAccount))
   const account = { email: 'Rosa@example.com', name: 'Rosa', password: 'first-password' }
   await saveStaffAccount(db, account)
   const Cookie = cookieOf(await logIn({}, { email: account.email, password: account.password }))
@@ -181,6 +182,18 @@ test('a new password replaces the old one and ends its sessions', async () => {
   expect((await logIn({}, { email: account.email, password: 'first-password' })).status).toBe(401)
   const response = await logIn({}, { email: account.email, password: 'second-password' })
   expect(await response.json()).toEqual({ name: 'Rosa Example', role: 'staff' })
+})
+
+test('there is one staff account, so another address replaces the old one', async () => {
+  onTestFinished(() => saveStaffAccount(db, staffAccount))
+  const old = await signIn(app, 'staff')
+  const next = { email: 'eva@example.com', name: 'Eva', password: 'another-password' }
+  await saveStaffAccount(db, next)
+
+  expect((await old('GET', '/staff/me')).status).toBe(401)
+  expect((await logIn()).status).toBe(401)
+  expect((await logIn({}, { email: next.email, password: next.password })).status).toBe(200)
+  expect((await enterDemo()).status).toBe(200)
 })
 
 describe('what better-auth offers', () => {

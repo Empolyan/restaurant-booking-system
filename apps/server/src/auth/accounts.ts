@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { hashPassword } from 'better-auth/crypto'
-import { eq } from 'drizzle-orm'
+import { and, eq, ne } from 'drizzle-orm'
 import type { Database } from '../db/client.ts'
 import { accounts, sessions, users } from '../db/schema.ts'
 
@@ -11,7 +11,7 @@ export async function saveDemoAccount(db: Database) {
   await saveUser(db, { email: demoEmail, name: 'Demo', role: 'demo' })
 }
 
-/** Creates the account, or gives the one with this email a new name and password. */
+/** Saves the one staff account. Another email replaces it, the same one gets the new password. */
 export async function saveStaffAccount(
   db: Database,
   { email, name, password }: { email: string; name: string; password: string },
@@ -20,6 +20,7 @@ export async function saveStaffAccount(
   await db.transaction(async (tx) => {
     // better-auth looks for lowercase addresses.
     const userId = await saveUser(tx, { email: email.toLowerCase(), name, role: 'staff' })
+    await tx.delete(users).where(and(eq(users.role, 'staff'), ne(users.id, userId)))
     // Whoever still uses the old password has to sign in again.
     await tx.delete(sessions).where(eq(sessions.userId, userId))
     await tx.delete(accounts).where(eq(accounts.userId, userId))
