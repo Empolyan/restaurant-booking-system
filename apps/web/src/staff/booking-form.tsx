@@ -384,7 +384,8 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
           </>
         )}
 
-        <div className="sticky bottom-0 -mx-1 flex flex-col gap-3 border-t border-lime/15 bg-night px-1 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        {/* On very low screens, such as at 400% zoom, it would cover most of the form. */}
+        <div className="-mx-1 flex flex-col gap-3 border-t border-lime/15 bg-night px-1 pt-3 [@media(min-height:28rem)]:sticky [@media(min-height:28rem)]:-bottom-px pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Meanwhile current={current} isMoved={isMoved} />
           {save.isError && !isSaidElsewhere && (
             <p role="alert" className="font-medium text-danger">
