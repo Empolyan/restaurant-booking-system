@@ -14,11 +14,12 @@ import {
 import { rulesQuery } from '../lib/restaurant'
 import { Icon } from './icon'
 import { roundStyle } from './style'
-import { weekdayNumber } from './time'
+import { useClock, weekdayNumber } from './time'
 
 /** One month, with the closed days dimmed. */
 export function Calendar(props: Omit<CalendarProps<CalendarDate>, 'children'>) {
   const { data: rules } = useQuery(rulesQuery)
+  const { date: today } = useClock()
   const isClosed = (day: CalendarDate) => rules?.closedWeekdays.includes(weekdayNumber(day.toString()))
 
   return (
@@ -44,14 +45,14 @@ export function Calendar(props: Omit<CalendarProps<CalendarDate>, 'children'>) {
           {(day) => (
             <CalendarCell
               date={day}
-              className={({ isSelected, isToday, isOutsideMonth, isDisabled }) =>
+              className={({ isSelected, isOutsideMonth, isDisabled }) =>
                 `grid size-11 cursor-pointer place-items-center rounded-full tabular-nums outline-offset-0 transition-colors ${
                   isSelected
                     ? 'bg-lime text-carob'
                     : isDisabled
                       ? 'cursor-not-allowed text-carob-soft'
                       : `hover:bg-lime/12 ${isClosed(day) ? 'text-lime-dim/70' : ''}`
-                } ${isToday ? 'font-bold underline decoration-ochre decoration-2 underline-offset-4' : ''} ${
+                } ${day.toString() === today ? 'font-bold underline decoration-ochre decoration-2 underline-offset-4' : ''} ${
                   isOutsideMonth ? 'invisible' : ''
                 }`
               }

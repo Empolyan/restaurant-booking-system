@@ -1,13 +1,15 @@
 import { Trans, useLingui } from '@lingui/react/macro'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Button } from 'react-aria-components'
 import { api } from '../api/client'
-import type { DashboardSearch } from '../routes/painel.index'
-import { sessionQuery } from './api'
+import type { DashboardSearch } from './search'
+import { read, sessionQuery } from './api'
+import { useFailureText } from './failure-text'
 import { Icon } from './icon'
 import { LanguageButton } from './language-button'
 import { PanelLink, usePanel } from './navigation'
+import { notify } from './notices'
 import { plainStyle } from './style'
 
 type View = DashboardSearch['vista']
@@ -58,15 +60,18 @@ export function TopBar() {
 function SignOutButton() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const failureText = useFailureText()
+  const signOut = useMutation({
+    mutationFn: () => read(api.POST('/api/auth/sign-out')),
+    onSuccess: async () => {
+      queryClient.removeQueries({ queryKey: ['staff'] })
+      await navigate({ to: '/painel/entrar' })
+    },
+    // Whoever walks away has to know that the dashboard is still open.
+    onError: (error) => notify({ text: failureText(error), isProblem: true }),
+  })
   return (
-    <Button
-      className={plainStyle}
-      onPress={async () => {
-        await api.POST('/api/auth/sign-out')
-        queryClient.removeQueries({ queryKey: ['staff'] })
-        await navigate({ to: '/painel/entrar' })
-      }}
-    >
+    <Button className={plainStyle} isPending={signOut.isPending} onPress={() => signOut.mutate()}>
       <Trans>Sign out</Trans>
     </Button>
   )
