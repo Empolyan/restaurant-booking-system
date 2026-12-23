@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { quietly } from '../helpers.ts'
 
 /** Signed in once for all tests, because the number of attempts per minute is limited. */
 export const demoSession = 'test-results/demo-session.json'
@@ -26,7 +27,7 @@ async function call<T>(page: Page, method: string, path: string, data?: object):
   // The API takes changes only from the site itself.
   const origin = test.info().project.use.baseURL ?? ''
   const headers = { origin }
-  const answer = await page.request.fetch(`/api/staff${path}`, { method, data, headers })
+  const answer = await quietly(page.request.fetch(`/api/staff${path}`, { method, data, headers }))
   expect(answer.ok(), `${method} ${path}: ${answer.status()}`).toBe(true)
   return (await answer.json()) as T
 }

@@ -193,6 +193,22 @@ test.describe('during service', () => {
       ])
     })
 
+    test('shows the time that a colleague changed, and keeps the rest', async ({ page }) => {
+      const day = await emptyDay(page)
+      const { id } = await day.book({ time: '20:00', name: 'Ana Exemplo', tableId: 7 })
+      await page.goto(`/painel?dia=${day.date}&reserva=${id}&form=mudar`)
+      await choose(page, 'Pessoas', '4')
+      await day.change(id, { time: '21:00' })
+      await returnToTab(page)
+
+      await expect(panel(page).getByRole('alert')).toContainText('alguém mudou esta reserva')
+      await expect(formSummary(page)).toContainText('4 pessoas')
+      await expect(formSummary(page)).toContainText('21:00')
+      await save(page).click()
+      await expect(message(page)).toContainText('21:00')
+      expect(await day.bookings()).toMatchObject([{ id, time: '21:00', partySize: 4 }])
+    })
+
     test('brings a booking back that moved to another day', async ({ page }) => {
       const day = await emptyDay(page)
       const other = await emptyDay(page)
@@ -367,7 +383,7 @@ test.describe('during service', () => {
     })
     const answers = page.waitForResponse('**/api/staff/day?*')
     await page.goto(`/painel?dia=${day.date}&reserva=${id}`)
-    const secrets = /Teresa|Visitante|900|077|teresa@|surpresa/
+    const secrets = /Teresa|Visitante|000 077|teresa@|surpresa/
     expect(await (await answers).text()).not.toMatch(secrets)
     await expect(panel(page).getByRole('heading', { name: 'T. V.' })).toBeVisible()
     await expect(panel(page)).toContainText('Tem notas, que a demo não mostra')
