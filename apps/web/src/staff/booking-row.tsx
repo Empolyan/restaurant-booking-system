@@ -36,7 +36,9 @@ export function BookingRow({ booking, now, time }: BookingRowProps) {
   // That a booking is confirmed goes without saying.
   const isFarOff = situation === 'confirmed' && booking.start - now >= 60
   const arriving =
-    booking.status === 'confirmed' && Number.isFinite(now) && now >= booking.start - doorOpensMinutes
+    booking.status === 'confirmed' &&
+    now >= booking.start - doorOpensMinutes &&
+    now < booking.end
 
   return (
     <li className="relative -mx-3 grid grid-cols-[3.25rem_2.25rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-3 py-2 transition-colors hover:bg-lime/6 has-aria-[current=page]:bg-lime/10">

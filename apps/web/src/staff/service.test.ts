@@ -71,6 +71,12 @@ describe('tableState', () => {
     expect(stateOf(dayWith(booking('confirmed', '20:00', '21:30')), '20:15').kind).toBe('late')
   })
 
+  it('stops waiting when the time of the booking is over', () => {
+    const forgotten = booking('confirmed', '19:00', '20:30')
+    expect(stateOf(dayWith(forgotten), '20:29').kind).toBe('late')
+    expect(stateOf(dayWith(forgotten), '20:30')).toEqual({ kind: 'free', next: undefined })
+  })
+
   it('goes by the plan at another moment', () => {
     const day = dayWith(booking('confirmed', '20:00', '21:30'), booking('cancelled', '21:30', '23:00'))
     expect(stateOf(day, '19:00', '20:00').kind).toBe('taken')

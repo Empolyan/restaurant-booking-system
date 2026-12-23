@@ -56,7 +56,8 @@ export function tableState(
   }
 
   const next = own.find(
-    ({ status, start }) => status === 'confirmed' && (at === undefined || start > at),
+    ({ status, start, end }) =>
+      status === 'confirmed' && (at === undefined ? end > now : start > at),
   )
   if (!next || next.start - moment >= shortest) return { kind: 'free', next }
   return { kind: situationOf(next, now) === 'late' ? 'late' : 'held', booking: next }

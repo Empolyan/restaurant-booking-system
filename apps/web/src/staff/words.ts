@@ -46,7 +46,7 @@ export function useWords() {
       const until = timeOf(end)
       switch (situationOf(booking, now)) {
         case 'late':
-          return now === Infinity ? t`Never marked as arrived` : t`${minutes(now - start)} late`
+          return now >= end ? t`Never marked as arrived` : t`${minutes(now - start)} late`
         case 'over':
           return now === Infinity ? t`Never marked as finished` : t`${minutes(now - end)} past the time`
         case 'seated':
