@@ -17,8 +17,8 @@ export function RoomDrawing({ turned, children }: { turned?: boolean; children: 
     >
       <defs>
         <radialGradient id="candle" r="0.75">
-          <stop stopColor="var(--candle)" />
-          <stop offset="1" stopColor="var(--candle-edge)" />
+          <stop stopColor="var(--color-candle)" />
+          <stop offset="1" stopColor="var(--color-candle-edge)" />
         </radialGradient>
       </defs>
       <g transform={turned ? `translate(${height} 0) rotate(90)` : undefined}>
@@ -118,8 +118,8 @@ function Grill() {
 
 /** A table with guests. */
 export const lit = {
-  tableClass: 'fill-[url(#candle)] stroke-(--candle-edge)',
-  chairClass: 'fill-(--candle-edge) stroke-(--candle-edge)',
+  tableClass: 'fill-[url(#candle)] stroke-candle-edge',
+  chairClass: 'fill-candle-edge stroke-candle-edge',
 }
 
 /** One table with its chairs. The first `guests` chairs are taken. */

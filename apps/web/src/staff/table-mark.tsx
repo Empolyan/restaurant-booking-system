@@ -6,7 +6,7 @@ import type { Situation } from './service'
 export const situationLook: Record<Situation, string> = {
   confirmed: 'border-lime/70 bg-carob',
   late: 'border-ochre bg-carob text-ochre ring-1 ring-ochre',
-  seated: 'border-(--candle-edge) bg-(--candle) text-carob',
+  seated: 'border-candle-edge bg-candle text-carob',
   over: 'border-ochre bg-ochre text-carob',
   completed: 'border-lime/30 text-lime-dim',
   cancelled: 'border-dashed border-lime/30 text-lime-dim',

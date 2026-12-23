@@ -12,6 +12,9 @@
   --color-ochre: #d9982b;
   --color-ochre-soft: #ebb55a;
   --color-danger: #f08a7a;
+  /* On the dashboard, a table with guests is the one thing that is lit, as if by a candle. */
+  --color-candle: #f5e1bb;
+  --color-candle-edge: #dfc291;
 
   --font-display: 'Ysabeau Variable', sans-serif;
   --font-sans: 'Hanken Grotesk Variable', sans-serif;
