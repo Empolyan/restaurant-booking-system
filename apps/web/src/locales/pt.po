@@ -8,25 +8,208 @@ msgstr ""
 "Language: pt\n"
 
 #: src/routes/index.tsx
-msgid "A table in the Algarve"
-msgstr "Uma mesa no Algarve"
+msgid "Boiled potatoes, roasted pepper and salad."
+msgstr "Batata cozida, pimento assado e salada."
+
+#: src/components/header.tsx
+#: src/routes/estilo.tsx
+#: src/routes/index.tsx
+msgid "Book a table"
+msgstr "Reservar mesa"
+
+#: src/routes/reservar.tsx
+msgid "Book a table · Vagar"
+msgstr "Reservar mesa · Vagar"
 
 #: src/routes/index.tsx
-msgid "Bookings"
-msgstr "Reservas"
+msgid "Bread, garlic, coriander and prawns. It arrives still bubbling."
+msgstr "Pão, alho, coentros e camarão. Chega à mesa ainda a borbulhar."
+
+#: src/routes/estilo.tsx
+msgid "Building blocks"
+msgstr "Peças base"
+
+#: src/routes/estilo.tsx
+msgid "Check the address."
+msgstr "Confirma o endereço."
 
 #: src/routes/index.tsx
-msgid "Checking the connection…"
-msgstr "A verificar a ligação…"
+msgid "Clams from the cataplana"
+msgstr "Amêijoas na cataplana"
 
 #: src/routes/index.tsx
-msgid "Site, server and database are connected."
-msgstr "Site, servidor e base de dados ligados."
+msgid "Clams, grilled sardines and bread that soaks up the sauce. Algarve cooking for lunch and dinner."
+msgstr "Amêijoas, sardinhas assadas e pão para o molho. Cozinha algarvia ao almoço e ao jantar."
+
+#: src/components/hours.tsx
+msgid "Closed"
+msgstr "Fechado"
+
+#: src/components/hours.tsx
+msgid "Closed today"
+msgstr "Hoje estamos fechados"
 
 #: src/routes/index.tsx
-msgid "The booking site is being built."
-msgstr "O site de reservas está em construção."
+msgid "Come for lunch, stay for coffee"
+msgstr "Vem almoçar e fica para o café"
 
 #: src/routes/index.tsx
-msgid "The server is not answering. Try again in a moment."
-msgstr "O servidor não está a responder. Tenta de novo daqui a pouco."
+msgid "Dining room with white walls, patterned tiles, wooden tables and wicker lamps"
+msgstr "Sala com paredes brancas, azulejos com padrão, mesas de madeira e candeeiros de verga"
+
+#: src/routes/estilo.tsx
+msgid "Email"
+msgstr "Email"
+
+#: src/routes/index.tsx
+msgid "Five dishes that rarely leave the menu. The rest depends on the market."
+msgstr "Cinco pratos que quase nunca saem da ementa. O resto depende do mercado."
+
+#: src/routes/estilo.tsx
+msgid "For the table, when you arrive."
+msgstr "Para a mesa, quando chegares."
+
+#: src/routes/index.tsx
+msgid "Grilled sardines"
+msgstr "Sardinhas assadas"
+
+#: src/routes/index.tsx
+msgid "Grilled sardines with red pepper, boiled potatoes and salad"
+msgstr "Sardinhas assadas com pimento vermelho, batata cozida e salada"
+
+#: src/components/header.tsx
+msgid "Hours and contact"
+msgstr "Horário e contactos"
+
+#: src/components/hours.tsx
+msgid "Loading the opening hours…"
+msgstr "A carregar o horário…"
+
+#: src/components/header.tsx
+msgid "Main"
+msgstr "Principal"
+
+#: src/components/header.tsx
+msgid "Menu"
+msgstr "Ementa"
+
+#: src/routes/estilo.tsx
+msgid "Name"
+msgstr "Nome"
+
+#: src/routes/index.tsx
+msgid "Octopus tentacle over crushed potatoes with greens and olive oil"
+msgstr "Tentáculo de polvo sobre batata esmagada com verduras e azeite"
+
+#: src/routes/index.tsx
+msgid "Octopus with crushed potatoes"
+msgstr "Polvo com batata esmagada"
+
+#: src/routes/reservar.tsx
+msgid "Online booking opens soon"
+msgstr "As reservas online abrem em breve"
+
+#: src/routes/index.tsx
+msgid "Open clams in a tomato and coriander broth"
+msgstr "Amêijoas abertas em molho de tomate e coentros"
+
+#: src/components/hours.tsx
+msgid "Open today {hours}"
+msgstr "Hoje abrimos {hours}"
+
+#: src/components/hours.tsx
+msgid "Opening hours"
+msgstr "Horário"
+
+#: src/routes/index.tsx
+msgid "Seafood açorda in a clay dish, with a glass of white wine on a blue checked cloth"
+msgstr "Açorda de marisco em tacho de barro, com um copo de vinho branco sobre toalha aos quadrados azuis"
+
+#: src/routes/index.tsx
+msgid "Seafood açorda in clay"
+msgstr "Açorda de marisco no barro"
+
+#: src/routes/reservar.tsx
+msgid "See the menu"
+msgstr "Ver a ementa"
+
+#: src/components/header.tsx
+msgid "Skip to content"
+msgstr "Saltar para o conteúdo"
+
+#: src/routes/index.tsx
+msgid "Slowly cooked, finished on the grill, with greens and olive oil."
+msgstr "Cozido devagar e acabado na grelha, com verduras e azeite."
+
+#: src/components/footer.tsx
+msgid "Source code on GitHub"
+msgstr "Código no GitHub"
+
+#: src/routes/index.tsx
+msgid "Take your time."
+msgstr "Come com vagar."
+
+#: src/components/header.tsx
+msgid "The house"
+msgstr "A casa"
+
+#: src/routes/index.tsx
+msgid "There are fourteen tables, for two to eight people. Daylight reaches all of them at lunch, and nobody brings the bill until you ask."
+msgstr "São catorze mesas, para duas a oito pessoas. Ao almoço a luz chega a todas, e a conta só vem quando a pedires."
+
+#: src/routes/reservar.tsx
+msgid "This page is still being built. In the meantime, see what we are cooking."
+msgstr "Esta página ainda está a ser feita. Entretanto, vê o que temos ao lume."
+
+#: src/routes/index.tsx
+msgid "Three custard tarts"
+msgstr "Três pastéis de nata"
+
+#: src/routes/index.tsx
+msgid "Three custard tarts on a blue-rimmed plate"
+msgstr "Três pastéis de nata num prato com rebordo azul"
+
+#: src/routes/index.tsx
+msgid "Tomato, chouriço, coriander and toast for the broth."
+msgstr "Tomate, chouriço, coentros e pão torrado para o molho."
+
+#: src/components/hours.tsx
+#: src/routes/estilo.tsx
+msgid "Try again"
+msgstr "Tentar outra vez"
+
+#: src/routes/estilo.tsx
+msgid "Unavailable"
+msgstr "Indisponível"
+
+#: src/routes/index.tsx
+msgid "Vagar · Algarve cooking, unhurried"
+msgstr "Vagar · Cozinha algarvia, sem pressa"
+
+#: src/components/footer.tsx
+msgid "Vagar does not exist. It is a demonstration project, and the address, phone number and email are made up."
+msgstr "O Vagar não existe. É um projeto de demonstração, e a morada, o telefone e o email são inventados."
+
+#: src/components/header.tsx
+msgid "Vagar, home page"
+msgstr "Vagar, página inicial"
+
+#: src/routes/index.tsx
+msgid "Warm, with cinnamon if you ask."
+msgstr "Mornos, com canela se pedires."
+
+#: src/components/hours.tsx
+msgid "We could not load the opening hours."
+msgstr "Não conseguimos carregar o horário."
+
+#: src/routes/index.tsx
+msgid "What we put on the table"
+msgstr "O que pomos na mesa"
+
+#: src/routes/index.tsx
+msgid "White walls, wooden tables"
+msgstr "Paredes caiadas, mesas de madeira"
+
+#: src/routes/index.tsx
+msgid "Whitewashed corner house with blue window surrounds under a deep blue sky"
+msgstr "Casa caiada de esquina, com molduras azuis nas janelas, sob um céu azul intenso"
