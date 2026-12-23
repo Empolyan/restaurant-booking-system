@@ -7,26 +7,244 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: pt\n"
 
-#: src/routes/index.tsx
-msgid "A table in the Algarve"
-msgstr "Uma mesa no Algarve"
+#: src/routes/__root.tsx
+#: src/routes/reservar.tsx
+msgid "Back to the opening page"
+msgstr "Voltar à página inicial"
+
+#: src/components/header.tsx
+#: src/components/story.tsx
+#: src/components/visit.tsx
+#: src/routes/estilo.tsx
+msgid "Book a table"
+msgstr "Reservar mesa"
+
+#: src/routes/reservar.tsx
+msgid "Book a table · Vagar"
+msgstr "Reservar mesa · Vagar"
+
+#: src/components/story.tsx
+msgid "Bowl of open clams with fresh herbs"
+msgstr "Taça de amêijoas abertas com ervas frescas"
+
+#: src/routes/estilo.tsx
+msgid "Building blocks"
+msgstr "Peças base"
+
+#: src/routes/estilo.tsx
+msgid "Check the address."
+msgstr "Confirma o endereço."
+
+#: src/components/story.tsx
+msgid "Clams with garlic and herbs"
+msgstr "Amêijoas com alho e ervas"
+
+#: src/components/header.tsx
+msgid "Close the navigation"
+msgstr "Fechar a navegação"
+
+#: src/components/visit.tsx
+msgid "Day off: {closed}."
+msgstr "Folga: {closed}."
+
+#: src/components/visit.tsx
+msgid "Dinner"
+msgstr "Jantar"
+
+#: src/routes/estilo.tsx
+msgid "Email"
+msgstr "Email"
+
+#: src/components/story.tsx
+msgid "Figs, almonds and honey"
+msgstr "Figos, amêndoa e mel"
+
+#: src/components/story.tsx
+msgid "First, bread and olive oil."
+msgstr "Primeiro, pão e azeite."
+
+#: src/components/story.tsx
+msgid "Fish over charcoal and slow clay pots, in the Algarve."
+msgstr "Peixe na brasa e tachos de barro ao lume, no Algarve."
+
+#: src/routes/estilo.tsx
+msgid "For the table, when you arrive."
+msgstr "Para a mesa, quando chegares."
+
+#: src/components/story.tsx
+msgid "Four whole mackerel grilling over glowing charcoal"
+msgstr "Quatro cavalas inteiras a assar sobre brasas acesas"
+
+#: src/components/story.tsx
+msgid "Fourteen tables, a candle on each."
+msgstr "Catorze mesas, uma vela em cada."
+
+#: src/components/story.tsx
+msgid "From late summer until the tree says otherwise."
+msgstr "Do fim do verão até a figueira dizer que chega."
+
+#: src/components/story.tsx
+msgid "From the menu"
+msgstr "Da ementa"
+
+#: src/components/story.tsx
+msgid "Garlic butter, lemon, and a plate that is still hot."
+msgstr "Manteiga de alho, limão e a travessa ainda quente."
+
+#: src/components/story.tsx
+msgid "Grilled prawns with garlic butter on a dark plate"
+msgstr "Camarões grelhados com manteiga de alho numa travessa escura"
+
+#: src/components/header.tsx
+msgid "Hours"
+msgstr "Horário"
+
+#: src/components/visit.tsx
+msgid "Loading the opening hours…"
+msgstr "A carregar o horário…"
+
+#: src/components/visit.tsx
+msgid "Lunch"
+msgstr "Almoço"
+
+#: src/components/header.tsx
+msgid "Main"
+msgstr "Principal"
+
+#: src/components/header.tsx
+msgid "Menu"
+msgstr "Ementa"
+
+#: src/routes/estilo.tsx
+msgid "Name"
+msgstr "Nome"
+
+#: src/components/header.tsx
+msgid "Navigation"
+msgstr "Navegação"
+
+#. placeholder {0}: next.time
+#: src/components/next-table.tsx
+msgid "Next table for two: {day}, {0}"
+msgstr "Próxima mesa para dois: {day}, {0}"
+
+#: src/components/story.tsx
+msgid "Olive oil, white wine and lemon. The bread is for the sauce."
+msgstr "Azeite, vinho branco e limão. O pão é para o molho."
+
+#: src/routes/reservar.tsx
+msgid "Online booking opens soon"
+msgstr "As reservas online abrem em breve"
+
+#. placeholder {0}: range.first
+#. placeholder {1}: range.last
+#: src/components/visit.tsx
+msgid "Open {0} to {1}."
+msgstr "Abrimos de {0} a {1}."
+
+#: src/components/visit.tsx
+msgid "Open on {open}."
+msgstr "Abrimos: {open}."
+
+#: src/components/header.tsx
+msgid "Open the navigation"
+msgstr "Abrir a navegação"
+
+#: src/routes/__root.tsx
+msgid "Page not found · Vagar"
+msgstr "Página não encontrada · Vagar"
+
+#: src/components/story.tsx
+msgid "Prawns off the grill"
+msgstr "Camarão na brasa"
+
+#: src/components/story.tsx
+msgid "Rice or bread stew, depending on the market. It simmers all morning."
+msgstr "Arroz ou açorda, conforme o mercado. Fica ao lume a manhã toda."
+
+#: src/components/story.tsx
+msgid "Ripe figs on a linen cloth, one cut open"
+msgstr "Figos maduros sobre um pano de linho, um deles aberto"
+
+#: src/components/story.tsx
+msgid "Round wooden table with a lit candle in a dim dining room"
+msgstr "Mesa redonda de madeira com uma vela acesa numa sala de luz baixa"
+
+#: src/components/header.tsx
+msgid "Skip to content"
+msgstr "Saltar para o conteúdo"
+
+#: src/components/story.tsx
+msgid "Sliced bread beside a glass jug of olive oil"
+msgstr "Pão fatiado ao lado de um jarro de azeite"
+
+#: src/components/footer.tsx
+msgid "Source code on GitHub"
+msgstr "Código no GitHub"
+
+#: src/components/motion-toggle.tsx
+msgid "Stop the movement"
+msgstr "Parar o movimento"
+
+#. First line of the headline: Take your / time.
+#: src/components/story.tsx
+msgid "Take your"
+msgstr "Come com"
+
+#: src/routes/__root.tsx
+msgid "The page does not exist, or it has moved."
+msgstr "A página não existe ou mudou de sítio."
+
+#: src/components/story.tsx
+msgid "The pot of the day"
+msgstr "O tacho do dia"
+
+#: src/components/story.tsx
+msgid "The rest comes without a rush. Each table seats two to eight."
+msgstr "O resto vem sem pressa. Cada mesa tem de dois a oito lugares."
+
+#: src/components/header.tsx
+msgid "The room"
+msgstr "A sala"
+
+#: src/routes/__root.tsx
+msgid "There is nothing on this table"
+msgstr "Não há nada nesta mesa"
+
+#: src/routes/reservar.tsx
+msgid "This page is still being built."
+msgstr "Esta página ainda está a ser feita."
+
+#. Second line of the headline: Take your / time.
+#: src/components/story.tsx
+msgid "time."
+msgstr "vagar."
+
+#: src/components/visit.tsx
+#: src/routes/estilo.tsx
+msgid "Try again"
+msgstr "Tentar outra vez"
+
+#: src/components/story.tsx
+msgid "Two pots steaming on a dark stove"
+msgstr "Dois tachos a fumegar num fogão às escuras"
+
+#: src/routes/estilo.tsx
+msgid "Unavailable"
+msgstr "Indisponível"
 
 #: src/routes/index.tsx
-msgid "Bookings"
-msgstr "Reservas"
+msgid "Vagar · Fish over charcoal, in the Algarve"
+msgstr "Vagar · Peixe na brasa, no Algarve"
 
-#: src/routes/index.tsx
-msgid "Checking the connection…"
-msgstr "A verificar a ligação…"
+#: src/components/footer.tsx
+msgid "Vagar is a fictional restaurant, made as a demonstration project."
+msgstr "O Vagar é um restaurante inventado, criado como projeto de demonstração."
 
-#: src/routes/index.tsx
-msgid "Site, server and database are connected."
-msgstr "Site, servidor e base de dados ligados."
+#: src/components/header.tsx
+msgid "Vagar, home page"
+msgstr "Vagar, página inicial"
 
-#: src/routes/index.tsx
-msgid "The booking site is being built."
-msgstr "O site de reservas está em construção."
-
-#: src/routes/index.tsx
-msgid "The server is not answering. Try again in a moment."
-msgstr "O servidor não está a responder. Tenta de novo daqui a pouco."
+#: src/components/visit.tsx
+msgid "We could not load the opening hours."
+msgstr "Não conseguimos carregar o horário."

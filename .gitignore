@@ -4,6 +4,7 @@ dist/
 coverage/
 *.tsbuildinfo
 .vite/
+.tanstack/
 
 # Environment and secrets
 .env

@@ -1,6 +1,6 @@
 # Restaurant booking system
 
-A table booking site and staff dashboard for a fictional restaurant in the
+A table booking site and staff dashboard for Vagar, a fictional restaurant in the
 Algarve, Portugal. This is a portfolio project, and it is still being built.
 See the [roadmap](docs/roadmap.md) for what is done and what comes next.
 
@@ -32,4 +32,5 @@ pnpm e2e
 
 ## Licence
 
-[MIT](LICENSE). Built with AI assistance (Claude Code).
+[MIT](LICENSE) for the code. Photos and fonts have
+[their own licences](docs/credits.md). Built with AI assistance (Claude Code).

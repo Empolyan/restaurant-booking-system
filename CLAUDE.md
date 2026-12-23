@@ -1,7 +1,7 @@
 # Restaurant booking system
 
-Portfolio project: a public booking site and a staff dashboard for a fictional
-restaurant in the Algarve, Portugal. MIT licensed. Runs only on free tiers.
+Portfolio project: a public booking site and a staff dashboard for Vagar, a
+fictional restaurant in the Algarve, Portugal. MIT licensed. Runs only on free tiers.
 
 Progress and next steps: `docs/roadmap.md`. Read it at the start of a session
 and update it when a phase or task is done.
@@ -54,7 +54,8 @@ be installed for the Git hooks.
 
 ## UI
 
-- Design tokens live in one place. No one-off colours or sizes.
+- Design tokens live in `apps/web/src/styles.css`. No one-off colours or sizes.
+  See the shared pieces at `/estilo` while `pnpm dev` runs.
 - Use React Aria Components for interactive elements.
 - After a visual change, take Playwright screenshots at 390 px and 1440 px,
   look at them and fix what is off.

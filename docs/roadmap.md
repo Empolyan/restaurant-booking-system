@@ -13,11 +13,12 @@ the running app, tests pass, this file is current and the code is merged.
 
 ## Phase 1: visual design
 
-- [ ] Restaurant name and fictional contact details
-- [ ] Design tokens, fonts, buttons and form fields
-- [ ] Complete home page on mobile and desktop
-- [ ] Licensed photos recorded in `docs/credits.md`
-- [ ] Owner approval (blocks the screens of phases 3 and 4)
+- [x] Restaurant name and fictional contact details
+- [x] Design tokens, fonts, buttons and form fields
+- [x] New opening approved by the owner
+- [x] Rest of the home page: dishes, dining room, hours and contact
+- [x] Licensed photos recorded in `docs/credits.md`
+- [x] Owner approval (blocks the screens of phases 3 and 4)
 
 ## Phase 2: booking engine
 
@@ -58,3 +59,13 @@ the running app, tests pass, this file is current and the code is merged.
   booked. Both 2-hour limits include the exact moment.
 - The private token travels in the `Authorization` header, never in an API URL,
   so it stays out of access logs.
+- The restaurant is called Vagar, Portuguese for taking your time.
+- The first design, drawn as a house front, was rejected by the owner. The second is
+  cinematic: dark, one large photo at a time, thin type and slow movement.
+- `apps/web/src/film` shows photos on a canvas: fire moves, and one photo burns down
+  into the next. A change starts after a little scrolling and always runs to its end,
+  so the page never rests between two photos. Without WebGL the still photos fade.
+- The whole home page is one such film of eight scenes, and the words of each fit on
+  one screen. With reduced motion or on low screens the scenes are normal sections.
+- Fonts: Ysabeau for titles, Hanken Grotesk for text, both bundled with the site.
+- `/estilo` shows the shared buttons, fields and colours, only in development.

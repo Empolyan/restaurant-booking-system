@@ -1,14 +1,109 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/ysabeau/wght.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
 
+/* One light in a dark room: carob black, whitewash, and ochre only where to act. */
 @theme {
-  --color-lime: #f7f8f5;
+  --color-night: #050403;
   --color-carob: #2b1b17;
-  --color-indigo: #1f4e8c;
+  --color-carob-soft: #75615a;
+  --color-lime: #f7f8f5;
+  --color-lime-dim: #bdb8b0;
   --color-ochre: #d9982b;
-  --color-fig: #5e7f4e;
+  --color-ochre-soft: #ebb55a;
+  --color-danger: #f08a7a;
+
+  --font-display: 'Ysabeau Variable', sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', sans-serif;
+
+  /* Sizes also follow the height, because every scene has to fit on one screen. */
+  --text-hero: clamp(3.75rem, min(9vw, 19svh), 10.5rem);
+  --text-hero--line-height: 0.86;
+  --text-title: clamp(2.75rem, min(6.2vw, 11.5svh), 7rem);
+  --text-title--line-height: 0.94;
+  --text-hours: clamp(2.125rem, min(5vw, 9svh), 5.5rem);
+  --text-hours--line-height: 1;
+  --text-lead: clamp(1.25rem, 1.5vw, 1.875rem);
+  --text-lead--line-height: 1.375;
+
+  --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-surface: surface 1.5s var(--ease-calm) both;
+  --animate-appear: appear 1.2s ease-out both;
+
+  /* Words come up slowly, as if the room got used to the dark. */
+  @keyframes surface {
+    from {
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(0.18em);
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
-body {
-  background: var(--color-lime);
-  color: var(--color-carob);
+@layer base {
+  html {
+    background: var(--color-night);
+    color-scheme: dark;
+    scrollbar-color: var(--color-carob-soft) var(--color-night);
+  }
+
+  body {
+    color: var(--color-lime);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 260;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-ochre);
+    color: var(--color-carob);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ochre);
+    outline-offset: 4px;
+  }
+}
+
+/* Upright screens get their own composition of the opening photo. */
+@custom-variant upright (@media (max-aspect-ratio: 1/1));
+@custom-variant very-wide (@media (min-aspect-ratio: 8/5));
+
+@layer base {
+  @variant upright {
+    :root {
+      --text-hero: clamp(3.75rem, 15.5vw, 10rem);
+      --text-title: clamp(2.75rem, 9vw, 6rem);
+      --text-hours: clamp(2.125rem, 10vw, 5.5rem);
+      --text-lead: clamp(1.25rem, 2.7vw, 1.75rem);
+    }
+  }
+}
+
+/* Side margins, shared by every section. */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 130rem;
+  padding-inline: clamp(1.25rem, 4.4vw, 5rem);
 }

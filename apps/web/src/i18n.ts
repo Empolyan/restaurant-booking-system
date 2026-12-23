@@ -4,6 +4,9 @@ import { messages as pt } from './locales/pt.po'
 
 export type Locale = 'pt' | 'en'
 
+/** The full tag, for dates and prices. */
+export const intlLocale = (locale: string) => (locale === 'pt' ? 'pt-PT' : 'en-GB')
+
 const storageKey = 'locale'
 
 i18n.load({ en, pt })
