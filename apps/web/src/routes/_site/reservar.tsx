@@ -72,8 +72,10 @@ function Book() {
           rules={rules}
           draft={draft}
           onChange={(draft) => {
-            kept = { draft, manageToken }
-            setAttempt(kept)
+            const next = { draft, manageToken }
+            setAttempt(next)
+            // Once it is booked, the next attempt is another one, whatever is still typed here.
+            if (kept.manageToken === manageToken) kept = next
           }}
           action={t`Book this table`}
           pendingAction={t`Booking…`}

@@ -40,6 +40,10 @@ export async function expectToFit(page: Page) {
   expect(await page.evaluate(tooWide)).toBe(0)
 }
 
+/** A time in the restaurant, as the API writes it. */
+export const instantOf = (date: string, time: string) =>
+  Temporal.PlainDateTime.from(`${date}T${time}`).toZonedDateTime('Europe/Lisbon').toInstant()
+
 const addDays = (date: string, days: number) =>
   new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10)
 

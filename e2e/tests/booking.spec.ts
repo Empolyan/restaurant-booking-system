@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import {
+  cancel,
   cancelShownBooking,
   choose,
   chooseDay,
@@ -10,6 +11,7 @@ import {
   findDay,
   findLastDay,
   h1,
+  instantOf,
   openNavigation,
   prepareFilm,
 } from '../helpers.ts'
@@ -191,7 +193,7 @@ test('offers other times when the table has just gone', async ({ page, request }
   await page.route('**/api/bookings', async (route) => {
     if (gone) return route.continue()
     gone = true
-    const suggestions = [{ time: '20:30', startsAt: `${day}T20:30:00Z` }]
+    const suggestions = [{ time: '20:30', startsAt: instantOf(day, '20:30') }]
     await route.fulfill({ status: 409, json: { error: 'slot_unavailable', suggestions } })
   })
   await page.route('**/api/availability?*', async (route) => {
@@ -246,7 +248,7 @@ test('leads from a full day to one with a table', async ({ page, request }) => {
   const day = await findDay(request, 2, ['19:30'])
   await page.route('**/api/availability?*', (route) => {
     const date = new URL(route.request().url()).searchParams.get('date')
-    const slots = [{ time: '13:00', startsAt: `${date}T13:00:00Z` }]
+    const slots = [{ time: '13:00', startsAt: instantOf(date ?? '', '13:00') }]
     return route.fulfill({
       json: { date, partySize: 2, ...(date === day ? { slots: [], reason: 'fully_booked' } : { slots }) },
     })
@@ -311,7 +313,7 @@ test('every step of booking is accessible and fits the screen', async ({ page, r
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const day = await findDay(request, 2, ['19:30', '20:30'])
   await page.route('**/api/bookings', (route) => {
-    const suggestions = [{ time: '20:30', startsAt: `${day}T20:30:00Z` }]
+    const suggestions = [{ time: '20:30', startsAt: instantOf(day, '20:30') }]
     return route.fulfill({ status: 409, json: { error: 'slot_unavailable', suggestions } })
   })
   await page.goto('/reservar')
@@ -442,6 +444,60 @@ test('still books one table after a look at the menu in between', async ({ page,
   expect(codes).toEqual([codes[0], codes[0]])
 })
 
+test('books a second table, whatever was typed while the first went through', async ({
+  page,
+  request,
+}) => {
+  const day = await findDay(request, 2, ['12:30', '19:30'])
+  const { promise: held, resolve: release } = Promise.withResolvers<undefined>()
+  // The code of the next page takes its time, and the form is still there.
+  await page.route(/\/reserva\.tsx\?.*split/, async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('/reservar')
+  await chooseDay(page, request, day)
+  await choose(page, '19:30')
+  const booked = page.waitForResponse('**/api/bookings')
+  await send(page).click()
+  await booked
+  await field(page, 'Mais alguma coisa?').fill('Junto à parede')
+  release(undefined)
+  await expect(h1(page)).toHaveText('A mesa é tua')
+  const first = page.url()
+
+  await page.getByRole('banner').getByRole('link', { name: 'Reservar mesa' }).click()
+  await chooseDay(page, request, day)
+  await choose(page, '12:30')
+  await send(page).click()
+  await expect(h1(page)).toHaveText('A mesa é tua')
+  await expect(page.getByText(/das 12:30 às 14:00/)).toBeVisible()
+  expect(page.url()).not.toBe(first)
+  await cancel(request, new URL(first).hash.slice(1))
+})
+
+test('shows that a booking is still on its way after a look at the menu', async ({
+  page,
+  request,
+}) => {
+  const day = await findDay(request, 2, ['19:30'])
+  const { promise: held, resolve: release } = Promise.withResolvers<undefined>()
+  await page.route('**/api/bookings', async (route) => {
+    await held
+    await route.abort()
+  })
+  await page.goto('/reservar')
+  await chooseDay(page, request, day)
+  await choose(page, '19:30')
+  await send(page).click()
+  await openNavigation(page)
+  await page.getByRole('link', { name: 'Ementa', exact: true }).click()
+  await page.getByRole('banner').getByRole('link', { name: 'Reservar mesa' }).click()
+  await expect(page.getByRole('button', { name: 'A reservar…' })).toBeVisible()
+  release(undefined)
+  await expect(send(page)).toBeVisible()
+})
+
 test('says so when an earlier attempt had already booked something else', async ({
   page,
   request,
@@ -488,7 +544,7 @@ test('goes to the times when the wanted one turns out to be gone', async ({ page
   const { promise: held, resolve: release } = Promise.withResolvers<undefined>()
   await page.route('**/api/availability?*partySize=4*', async (route) => {
     await held
-    const slots = [{ time: '20:30', startsAt: `${day}T20:30:00Z` }]
+    const slots = [{ time: '20:30', startsAt: instantOf(day, '20:30') }]
     await route.fulfill({ json: { date: day, partySize: 4, slots } })
   })
   await page.goto('/reservar')
@@ -507,7 +563,7 @@ test('the keyboard goes on at the times after choosing a nearby day', async ({ p
   const day = await findDay(request, 2, ['19:30'])
   await page.route('**/api/availability?*', (route) => {
     const date = new URL(route.request().url()).searchParams.get('date')
-    const slots = [{ time: '13:00', startsAt: `${date}T13:00:00Z` }]
+    const slots = [{ time: '13:00', startsAt: instantOf(date ?? '', '13:00') }]
     return route.fulfill({
       json: { date, partySize: 2, ...(date === day ? { slots: [], reason: 'fully_booked' } : { slots }) },
     })

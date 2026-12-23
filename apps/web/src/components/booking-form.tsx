@@ -1,5 +1,11 @@
 import { Trans, useLingui } from '@lingui/react/macro'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import {
   useEffect,
   useRef,
@@ -90,6 +96,8 @@ export function BookingForm(props: Props) {
     networkMode: 'always',
     onError: (error, { wish: { date, partySize }, slot }) => {
       if (isAnswerLost(error)) setLost({ date, partySize, slot })
+      // Then the lost one had not gone through either.
+      else if (error instanceof Problem && error.code === 'slot_unavailable') setLost(undefined)
       void queryClient.invalidateQueries({ queryKey: ['availability'] })
       if (error instanceof Problem) setRefused(error.fields)
     },
@@ -154,7 +162,8 @@ export function BookingForm(props: Props) {
   const until = leave && localParts(leave, rules.timezone).time
   const locale = intlLocale(i18n.locale)
   const { error } = mutation
-  const isSending = mutation.isPending || waiting
+  // Also when it was sent before someone left the page and came back.
+  const isSending = useIsMutating({ mutationKey: sending }) > 0 || waiting
   const suggestions = error instanceof Problem ? error.suggestions : []
 
   return (
