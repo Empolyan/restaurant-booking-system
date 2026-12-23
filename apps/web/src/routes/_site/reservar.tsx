@@ -21,15 +21,18 @@ export const Route = createFileRoute('/_site/reservar')({ component: Book })
 const scenes = [cutAt(room, 0.36, 0.35), clams, cutAt(grill, 0.85)]
 
 const empty: Draft = { ...demoContact, partySize: 2, tooMany: false }
-/** Outlives the page, so that a look at the menu does not lose what was chosen. */
-let kept = empty
+const newAttempt = () => ({
+  draft: empty,
+  /** The same until it worked, so that the server knows every try as one booking. */
+  manageToken: newToken(),
+})
+/** Outlives the page: after a look at the menu, everything is still chosen and nothing books twice. */
+let kept = newAttempt()
 
 function Book() {
   const { t, i18n } = useLingui()
   const { data: rules, errorUpdateCount, isFetching, refetch } = useQuery(rulesQuery)
-  const [draft, setDraft] = useState(kept)
-  // The same for every attempt, so that the server knows them as one booking.
-  const [manageToken] = useState(newToken)
+  const [{ draft, manageToken }, setAttempt] = useState(kept)
   const queryClient = useQueryClient()
   const navigate = useNavigate()
 
@@ -69,8 +72,8 @@ function Book() {
           rules={rules}
           draft={draft}
           onChange={(draft) => {
-            kept = draft
-            setDraft(draft)
+            kept = { draft, manageToken }
+            setAttempt(kept)
           }}
           action={t`Book this table`}
           pendingAction={t`Booking…`}
@@ -79,7 +82,7 @@ function Book() {
             const booking = await createBooking({ ...wish, locale, manageToken })
             // An attempt whose answer was lost had already booked, before the wish changed.
             const earlier = Object.keys(changesTo(booking, wish)).length > 0
-            kept = empty
+            kept = newAttempt()
             queryClient.setQueryData(['booking', manageToken], booking)
             // The private link itself is the confirmation, so that a reload shows it again
             // and going back does not lead to a form that was already sent.

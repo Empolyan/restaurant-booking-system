@@ -419,6 +419,29 @@ test('trying again after a lost answer books one table', async ({ page, request 
   await expect(page.getByText('O teu primeiro pedido já tinha chegado')).toHaveCount(0)
 })
 
+test('still books one table after a look at the menu in between', async ({ page, request }) => {
+  const day = await findDay(request, 2, ['19:30'])
+  const codes: string[] = []
+  await page.route('**/api/bookings', async (route) => {
+    const response = await route.fetch()
+    codes.push(((await response.json()) as { code: string }).code)
+    await (codes.length === 1 ? route.abort() : route.fulfill({ response }))
+  })
+  await page.goto('/reservar')
+  await chooseDay(page, request, day)
+  await choose(page, '19:30')
+  await send(page).click()
+  await expect(page.getByRole('alert')).toContainText('não reserva uma segunda mesa')
+
+  await openNavigation(page)
+  await page.getByRole('link', { name: 'Ementa', exact: true }).click()
+  await expect(h1(page)).toHaveText('Ementa')
+  await page.getByRole('banner').getByRole('link', { name: 'Reservar mesa' }).click()
+  await send(page).click()
+  await expect(h1(page)).toHaveText('A mesa é tua')
+  expect(codes).toEqual([codes[0], codes[0]])
+})
+
 test('says so when an earlier attempt had already booked something else', async ({
   page,
   request,
