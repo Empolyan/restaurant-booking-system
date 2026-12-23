@@ -43,7 +43,7 @@ import { Icon } from './icon'
 import { dashboardRoute, usePanel } from './navigation'
 import { notify } from './notices'
 import { PanelFrame } from './panel'
-import { holdPress } from './press-guard'
+import { lastPress } from './press-guard'
 import { isActive, startTimes } from './service'
 import { useStatusChange } from './status-change'
 import { actionStyle, plainStyle } from './style'
@@ -101,6 +101,8 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
   const { data: home } = useQuery({
     ...dayQuery(booking?.date ?? draft.date),
     enabled: booking !== undefined,
+    // The screen behind the form asks often enough for both.
+    refetchInterval: false,
   })
   const current = home ? home.bookings.find(({ id }) => id === booking?.id) : booking
   const isMoved = booking !== undefined && current === undefined
@@ -132,12 +134,12 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
       const params = { path: { id: booking.id } }
       return read(api.PATCH('/api/staff/bookings/{id}', { params, body }))
     },
-    onMutate: holdPress,
+    onMutate: lastPress,
     // Also after a refusal: someone else was faster, and the free times are others now.
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['staff', 'day'] }),
-    onSuccess: async ({ id, date: on, time, tableId }, _time, holdAgain) => {
+    onSuccess: async ({ id, date: on, time, tableId }, _time, hold) => {
       saved.current = true
-      holdAgain()
+      hold()
       notify({ text: t`Saved: table ${tableId}, ${longDate(on)}, ${time}` })
       await router.navigate({
         to: '/painel',

@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro'
 import { Failure, api, dayKey, dayQuery, read, sendNow, type Booking, type Status } from './api'
 import { useFailureText } from './failure-text'
 import { notify } from './notices'
-import { holdPress } from './press-guard'
+import { lastPress } from './press-guard'
 
 interface StatusChange {
   booking: Booking
@@ -48,15 +48,16 @@ export function useStatusChange() {
     mutationFn: ({ booking: { id }, status }: StatusChange) =>
       read(api.POST('/api/staff/bookings/{id}/status', { params: { path: { id } }, body: { status } })),
     onMutate: async ({ booking, status }) => {
-      const holdAgain = holdPress()
+      const hold = lastPress()
       // Only what is easy to take back shows before the answer.
-      if (status === 'cancelled' || status === 'no_show') return { holdAgain }
+      if (status === 'cancelled' || status === 'no_show') return { hold }
+      hold()
       await queryClient.cancelQueries({ queryKey: dayKey(booking.date) })
       show(booking, (shown) => ({ ...shown, status, allowedStatuses: [] }))
-      return { holdAgain, takeBack: () => show(booking, () => booking) }
+      return { hold, takeBack: () => show(booking, () => booking) }
     },
-    onSuccess: ({ allowedStatuses }, { booking, status, isUndo }, { holdAgain, takeBack }) => {
-      if (!takeBack) holdAgain()
+    onSuccess: ({ allowedStatuses }, { booking, status, isUndo }, { hold, takeBack }) => {
+      if (!takeBack) hold()
       notify({
         text: said(booking, status),
         booking: booking.id,
@@ -72,8 +73,10 @@ export function useStatusChange() {
       })
     },
     onError: (error, _, context) => {
-      context?.holdAgain()
-      context?.takeBack?.()
+      if (context?.takeBack) {
+        context.hold()
+        context.takeBack()
+      }
       // Only going back to a table can meet other guests there.
       const isTaken = error instanceof Failure && error.code === 'table_taken'
       notify({

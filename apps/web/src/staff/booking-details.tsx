@@ -8,7 +8,7 @@ import type { Shown } from './day-screen'
 import { Icon } from './icon'
 import { PanelLink } from './navigation'
 import { PanelFrame } from './panel'
-import { holdPress } from './press-guard'
+import { lastPress } from './press-guard'
 import { situationOf } from './service'
 import { useStatusChange } from './status-change'
 import { actionStyle } from './style'
@@ -198,7 +198,7 @@ function NextSteps({ booking, now }: { booking: Booking; now: number }) {
   function choose(status: Status) {
     if (change.isPending) return
     if (isFinal(status) && asked !== status) {
-      holdPress()
+      lastPress()()
       return setAsked(status)
     }
     goBack()
