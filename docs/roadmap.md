@@ -62,9 +62,10 @@ the running app, tests pass, this file is current and the code is merged.
 - The restaurant is called Vagar, Portuguese for taking your time.
 - The first design, drawn as a house front, was rejected by the owner. The second is
   cinematic: dark, one large photo at a time, thin type and slow movement.
-- The opening grill and the closing coals are photos drawn alive by a small WebGL
-  shader. Without WebGL or with reduced motion the still photo shows.
-- The dishes share one fixed screen that goes dark and lights up again while
-  scrolling. With reduced motion they follow each other as normal sections.
+- `apps/web/src/film` shows photos on a canvas: fire moves, and one photo burns down
+  into the next. A change starts after a little scrolling and always runs to its end,
+  so the page never rests between two photos. Without WebGL the still photos fade.
+- From the grill to the dining room the screen stays while scrolling. With reduced
+  motion or on low screens the scenes are normal sections.
 - Fonts: Ysabeau for titles, Hanken Grotesk for text, both bundled with the site.
 - `/estilo` shows the shared buttons, fields and colours, only in development.

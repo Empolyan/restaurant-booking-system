@@ -2,11 +2,15 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Button } from 'react-aria-components'
+import { Film } from '../film/film'
+import { coals } from '../film/scenes'
 import { intlLocale } from '../i18n'
 import { contact, rulesQuery, weekdayNames, type Rules } from '../lib/restaurant'
 import { buttonStyle } from './button'
-import { EmberPhoto } from './ember-photo'
 import { NextTable } from './next-table'
+
+const closing = [coals]
+const decorative = ['']
 
 /** Hours, address and the last invitation, beside coals that are burning down. */
 export function Visit() {
@@ -17,7 +21,7 @@ export function Visit() {
       tabIndex={-1}
       className="relative isolate outline-none flex min-h-[max(100svh,44rem)] items-center upright:min-h-[max(150svh,72rem)] upright:items-start"
     >
-      <EmberPhoto scene="coals" alt="" />
+      <Film scenes={closing} alts={decorative} active={0} />
       {/* On a phone held sideways the coals reach under the words. */}
       <div
         aria-hidden="true"

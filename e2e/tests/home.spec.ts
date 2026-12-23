@@ -18,7 +18,7 @@ async function openNavigation(page: Page) {
  */
 test.beforeEach(async ({ page }, { tags }) => {
   const lit = tags.includes('@fire')
-  if (lit) await page.setViewportSize({ width: 450, height: 300 })
+  if (lit) await page.setViewportSize({ width: 640, height: 500 })
   await page.addInitScript((lit) => {
     const original = HTMLCanvasElement.prototype.getContext as (
       ...args: unknown[]
@@ -81,22 +81,35 @@ test('shows the still photo to visitors who prefer less motion', async ({ page }
   await expect(page.getByRole('button', { name: 'Parar o movimento' })).toHaveCount(0)
 })
 
-test('lights one dish at a time while scrolling', async ({ page }) => {
+test('shows one scene at a time, and always all of it', async ({ page }) => {
   await page.goto('/')
-  const dish = (name: string) =>
-    page.getByRole('article').filter({ has: page.getByRole('heading', { name }) }).locator('..')
-  const moveTo = (share: number) =>
-    page.locator('#menu').evaluate((menu, share) => {
-      const { top, height } = menu.getBoundingClientRect()
-      window.scrollBy(0, top + (height - innerHeight) * share)
-    }, share)
+  const scene = (name: string) =>
+    page.locator('[data-state]').filter({ has: page.getByRole('heading', { name }) })
+  const scroll = (screens: number) =>
+    page.evaluate((screens) => scrollBy(0, screens * innerHeight), screens)
 
-  await moveTo(0)
-  await expect(dish('Amêijoas com alho e ervas')).toHaveCSS('opacity', '1')
-  await expect(dish('Camarão na brasa')).toHaveCSS('opacity', '0')
-  await moveTo(1)
-  await expect(dish('Amêijoas com alho e ervas')).toHaveCSS('opacity', '0')
-  await expect(dish('Figos, amêndoa e mel')).toHaveCSS('opacity', '1')
+  await expect(scene('Come com')).toHaveAttribute('data-state', 'now')
+  // A little scrolling is enough, and the change then runs to its end by itself.
+  await scroll(0.3)
+  await expect(scene('Come com')).toHaveAttribute('data-state', 'past')
+  await expect(scene('Amêijoas com alho e ervas')).toHaveAttribute('data-state', 'now')
+  await expect(page.getByRole('img', { name: 'Taça de amêijoas' })).toHaveCSS('opacity', '1')
+  await expect(photo(page)).toHaveCSS('opacity', '0')
+
+  await scroll(-0.3)
+  await expect(scene('Come com')).toHaveAttribute('data-state', 'now')
+  await scroll(10)
+  await expect(scene('Catorze mesas')).toHaveAttribute('data-state', 'now')
+})
+
+test('brings back the opening when the keyboard reaches it', async ({ page }) => {
+  await page.goto('/')
+  await expect(h1(page)).toBeVisible()
+  await page.evaluate(() => scrollBy(0, innerHeight * 2))
+  const book = page.getByRole('main').getByRole('link', { name: 'Reservar mesa' }).first()
+  await book.focus()
+  await expect(book).toBeInViewport()
+  await expect(page.locator('[data-state]').first()).toHaveAttribute('data-state', 'now')
 })
 
 test('shows the opening hours, and explains when they do not load', async ({ page }) => {
@@ -130,10 +143,10 @@ test('keeps a booking button in reach after the opening', async ({ page }) => {
 
 test('the navigation leads to each part of the page', async ({ page }) => {
   await page.goto('/')
-  for (const [link, id] of [
-    ['Ementa', 'menu'],
-    ['A sala', 'room'],
-    ['Horário', 'visit'],
+  for (const [link, id, words] of [
+    ['Ementa', 'menu', 'Amêijoas'],
+    ['A sala', 'room', 'Catorze mesas'],
+    ['Horário', 'visit', 'Abrimos'],
   ] as const) {
     await openNavigation(page)
     await page.getByRole('navigation').getByRole('link', { name: link }).click()
@@ -141,8 +154,8 @@ test('the navigation leads to each part of the page', async ({ page }) => {
     await expect
       .poll(() => part.evaluate((element) => Math.abs(element.getBoundingClientRect().top)))
       .toBeLessThan(5)
-    // The keyboard goes on from the section, not from the header.
-    await expect(part).toBeFocused()
+    // The keyboard goes on from there, not from the header.
+    await expect(page.locator(':focus')).toContainText(words)
   }
 })
 
@@ -158,8 +171,8 @@ test('closes the phone navigation with Escape', async ({ page, isMobile }) => {
 
 test('the fire survives a turned screen and a lost graphics context', { tag: '@fire' }, async ({ page }) => {
   test.slow()
-  const upright = { width: 300, height: 450 }
-  const sideways = { width: 450, height: 300 }
+  const upright = { width: 400, height: 600 }
+  const sideways = { width: 640, height: 500 }
   // Counts how often each canvas draws.
   await page.addInitScript(() => {
     const draws = new WeakMap<object, number>()

@@ -22,7 +22,7 @@ export function Header() {
   const parts = useParts()
   const path = useLocation({ select: (location) => location.pathname })
   const scrolled = useScrolledPast(0.06)
-  const pastOpening = useScrolledPast(0.75)
+  const pastOpening = useScrolledPast(0.24)
   // The opening has its own booking button. After it, the one up here takes over.
   const offerBooking = path !== '/reservar' && (path !== '/' || pastOpening)
 

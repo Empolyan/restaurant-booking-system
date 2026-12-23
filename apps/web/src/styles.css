@@ -28,7 +28,6 @@
   --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
   --animate-surface: surface 1.5s var(--ease-calm) both;
   --animate-appear: appear 1.2s ease-out both;
-  --animate-flicker: flicker 4.3s ease-in-out infinite;
 
   /* Words come up slowly, as if the room got used to the dark. */
   @keyframes surface {
@@ -36,29 +35,6 @@
       opacity: 0;
       filter: blur(10px);
       transform: translateY(0.18em);
-    }
-  }
-
-  /* A candle: mostly calm, now and then a draught. */
-  @keyframes flicker {
-    0%,
-    100% {
-      opacity: 0.55;
-    }
-    18% {
-      opacity: 0.8;
-    }
-    31% {
-      opacity: 0.5;
-    }
-    38% {
-      opacity: 0.95;
-    }
-    61% {
-      opacity: 0.6;
-    }
-    74% {
-      opacity: 0.85;
     }
   }
 

@@ -5,7 +5,7 @@
 All photos come from Unsplash under the [Unsplash License](https://unsplash.com/license),
 which allows free use without permission. They were graded into one light, recomposed
 for wide and upright screens, and stripped of metadata. The files are in
-`apps/web/src/assets/hero` and `apps/web/src/assets/photos`. The `embers` files are maps
+`apps/web/src/assets/photos`. The `embers` files are maps
 that mark where a photo glows.
 
 | File | Photographer | Source |
