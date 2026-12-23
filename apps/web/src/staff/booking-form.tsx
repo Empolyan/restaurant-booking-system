@@ -33,6 +33,8 @@ import {
   contactProblems,
   draftOf,
   emptyDraft,
+  isDifferent,
+  keepUp,
   newBooking,
   tableFor,
   withContactOf,
@@ -78,7 +80,7 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
   const form = useRef<HTMLFormElement>(null)
   const saved = useRef(false)
 
-  const [initial] = useState<Draft>(() =>
+  const [initial, setInitial] = useState<Draft>(() =>
     booking
       ? draftOf(booking)
       : {
@@ -108,6 +110,14 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
   const isMoved = booking !== undefined && current === undefined
   const isClosed = current !== undefined && !isActive(current)
   const isNew = booking === undefined || isClosed
+
+  const [isRenewed, setIsRenewed] = useState(false)
+  const renewed = !isNew && current && draftOf(current)
+  if (renewed && isDifferent(initial, renewed)) {
+    setDraft(keepUp(initial, draft, renewed))
+    setInitial(renewed)
+    setIsRenewed(true)
+  }
 
   const moving = !isNew && draft.date === current?.date ? current : undefined
   const starts = day ? startTimes(day, rules, draft.partySize, nowOn(draft.date, clock), moving) : []
@@ -388,7 +398,7 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
 
         {/* On very low screens, such as at 400% zoom, it would cover most of the form. */}
         <div className="-mx-1 flex flex-col gap-3 border-t border-lime/15 bg-night px-1 pt-3 [@media(min-height:28rem)]:sticky [@media(min-height:28rem)]:-bottom-px pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <Meanwhile current={current} isMoved={isMoved} />
+          <Meanwhile current={current} isMoved={isMoved} isRenewed={isRenewed} />
           {save.isError && !isSaidElsewhere && (
             <p role="alert" className="font-medium text-danger">
               {failureText(save.error)}
@@ -423,8 +433,14 @@ export function BookingForm({ date, rules, booking }: BookingFormProps) {
   )
 }
 
+interface MeanwhileProps {
+  current: Booking | undefined
+  isMoved: boolean
+  isRenewed: boolean
+}
+
 /** What a colleague did to the booking while someone was writing, and the way back if there is one. */
-function Meanwhile({ current, isMoved }: { current: Booking | undefined; isMoved: boolean }) {
+function Meanwhile({ current, isMoved, isRenewed }: MeanwhileProps) {
   const { t } = useLingui()
   const change = useStatusChange()
 
@@ -439,6 +455,9 @@ function Meanwhile({ current, isMoved }: { current: Booking | undefined; isMoved
         return t`Someone noted meanwhile that these guests did not come.`
       case 'completed':
         return t`Someone noted meanwhile that these guests have left.`
+    }
+    if (isRenewed) {
+      return t`Someone changed this booking meanwhile. What you had not touched is up to date here.`
     }
   }
   const text = happened()
@@ -461,9 +480,6 @@ function Meanwhile({ current, isMoved }: { current: Booking | undefined; isMoved
 /** This day, or the next one that is open. */
 const openDay = (date: string, { closedWeekdays }: Pick<Rules, 'closedWeekdays'>): string =>
   closedWeekdays.includes(weekdayNumber(date)) ? openDay(addDays(date, 1), { closedWeekdays }) : date
-
-const isDifferent = (a: Draft, b: Draft) =>
-  (Object.keys(a) as (keyof Draft)[]).some((field) => a[field] !== b[field])
 
 const weekdayOf = (date: string, locale: string) =>
   new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(

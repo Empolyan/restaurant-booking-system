@@ -59,6 +59,17 @@ export const withContactOf = (draft: Draft, { name, phone, email, notes }: Draft
   notes,
 })
 
+export const isDifferent = (a: Draft, b: Draft) =>
+  (Object.keys(a) as (keyof Draft)[]).some((field) => a[field] !== b[field])
+
+/** The booking as it is `now`, with what someone wrote in the form since it opened. */
+export function keepUp(opened: Draft, draft: Draft, now: Draft): Draft {
+  const written = Object.entries(draft).filter(
+    ([field, value]) => value !== opened[field as keyof Draft],
+  )
+  return { ...now, ...Object.fromEntries(written) }
+}
+
 /** The contact fields that the API would refuse. */
 export function contactProblems({ name, phone, email }: Draft) {
   return {

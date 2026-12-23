@@ -519,6 +519,10 @@ msgstr "Há campos por corrigir."
 msgid "Someone cancelled this booking meanwhile."
 msgstr "Entretanto alguém cancelou esta reserva."
 
+#: src/staff/booking-form.tsx
+msgid "Someone changed this booking meanwhile. What you had not touched is up to date here."
+msgstr "Entretanto alguém mudou esta reserva. O que não tinhas alterado já está atualizado aqui."
+
 #: src/staff/failure-text.ts
 msgid "Someone else has updated this booking. What you see now is up to date."
 msgstr "Alguém atualizou esta reserva entretanto. O que vês agora já está certo."

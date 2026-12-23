@@ -5,6 +5,7 @@ import {
   contactProblems,
   draftOf,
   emptyDraft,
+  keepUp,
   newBooking,
   tableFor,
   withContactOf,
@@ -62,6 +63,15 @@ describe('changesTo', () => {
     expect(changesTo(opened, withContactOf(draft, opened), booking.start, undefined)).toEqual({
       partySize: 4,
     })
+  })
+})
+
+describe('keepUp', () => {
+  it('takes over what changed elsewhere, except where someone wrote something', () => {
+    const opened = draftOf(booking)
+    const written = { ...opened, partySize: 4, notes: 'Aniversário' }
+    const now = { ...opened, time: minutesOf('21:00'), notes: 'Junto à janela' }
+    expect(keepUp(opened, written, now)).toEqual({ ...now, partySize: 4, notes: 'Aniversário' })
   })
 })
 

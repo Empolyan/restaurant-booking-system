@@ -519,6 +519,10 @@ msgstr "Some fields are not filled in correctly."
 msgid "Someone cancelled this booking meanwhile."
 msgstr "Someone cancelled this booking meanwhile."
 
+#: src/staff/booking-form.tsx
+msgid "Someone changed this booking meanwhile. What you had not touched is up to date here."
+msgstr "Someone changed this booking meanwhile. What you had not touched is up to date here."
+
 #: src/staff/failure-text.ts
 msgid "Someone else has updated this booking. What you see now is up to date."
 msgstr "Someone else has updated this booking. What you see now is up to date."
