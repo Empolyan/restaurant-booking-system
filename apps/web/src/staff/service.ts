@@ -29,7 +29,9 @@ export const shortestStay = (rules: Rules) =>
  */
 export type TableState =
   | { kind: 'free'; next?: Booking }
-  | { kind: 'held' | 'late' | 'seated' | 'over' | 'taken'; booking: Booking }
+  | { kind: 'held' | 'late' | 'taken'; booking: Booking }
+  /** `others` sat down before the first party left. */
+  | { kind: 'seated' | 'over'; booking: Booking; others: Booking[] }
 
 /** How a table stands at a moment of the day, or right now when `at` is left out. */
 export function tableState(
@@ -43,8 +45,8 @@ export function tableState(
   const moment = at ?? now
 
   if (at === undefined) {
-    const seated = own.findLast(({ status }) => status === 'seated')
-    if (seated) return { kind: situationOf(seated, now) === 'over' ? 'over' : 'seated', booking: seated }
+    const [booking, ...others] = own.filter(({ status }) => status === 'seated')
+    if (booking) return { kind: situationOf(booking, now) === 'over' ? 'over' : 'seated', booking, others }
   } else {
     const taken = own.find(
       (booking) =>

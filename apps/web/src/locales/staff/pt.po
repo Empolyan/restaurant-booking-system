@@ -44,6 +44,10 @@ msgid "{count, plural, one {# booking} other {# bookings}}"
 msgstr "{count, plural, =0 {0 reservas} one {# reserva} other {# reservas}}"
 
 #: src/staff/words.ts
+msgid "{count, plural, one {# party} other {# parties}}"
+msgstr "{count, plural, =0 {0 grupos} one {# grupo} other {# grupos}}"
+
+#: src/staff/words.ts
 msgid "{count, plural, one {# person} other {# people}}"
 msgstr "{count, plural, =0 {0 pessoas} one {# pessoa} other {# pessoas}}"
 

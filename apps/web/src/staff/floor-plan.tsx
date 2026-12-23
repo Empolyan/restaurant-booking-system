@@ -21,6 +21,10 @@ function useMoment({ day, now }: Shown) {
 const statesAt = ({ day, rules, now }: Shown, at: number | undefined) =>
   day.tables.map((table) => ({ table, state: tableState(table, day, shortestStay(rules), now, at) }))
 
+/** Who sits at a table or is about to. Two parties when the second came before the first left. */
+const partiesOf = (state: TableState) =>
+  state.kind === 'free' ? [] : 'others' in state ? [state.booking, ...state.others] : [state.booking]
+
 /** The room at one moment of the day: the present, or a half hour that someone picks. */
 export function FloorPlan({ shown }: { shown: Shown }) {
   const { t } = useLingui()
@@ -40,7 +44,7 @@ export function FloorPlan({ shown }: { shown: Shown }) {
             <TableDrawing
               key={table.id}
               place={place}
-              guests={'booking' in state ? state.booking.partySize : 0}
+              guests={partiesOf(state).reduce((sum, { partySize }) => sum + partySize, 0)}
               {...looks[state.kind]}
             />
           ))}
@@ -52,7 +56,8 @@ export function FloorPlan({ shown }: { shown: Shown }) {
               table={table}
               state={state}
               now={shown.now}
-              position={positionOf(place, turned)}
+              place={place}
+              turned={turned}
             />
           ))}
         </ul>
@@ -107,16 +112,19 @@ interface TableLinkProps {
   table: Table
   state: TableState
   now: number
-  position: ReturnType<typeof positionOf>
+  place: TablePlace
+  turned: boolean
 }
 
-function TableLink({ table, state, now, position }: TableLinkProps) {
+function TableLink({ table, state, now, place, turned }: TableLinkProps) {
   const { t } = useLingui()
   const words = useWords()
-  const booking = 'booking' in state ? state.booking : undefined
-  const firstName = booking?.name.split(' ')[0]
+  const parties = partiesOf(state)
+  const [party] = parties
+  const isShared = parties.length > 1
 
   const line = () => {
+    if (isShared) return words.parties(parties.length)
     switch (state.kind) {
       case 'free':
         return state.next && t`until ${timeOf(state.next.start)}`
@@ -132,15 +140,14 @@ function TableLink({ table, state, now, position }: TableLinkProps) {
     }
   }
   const name = `${t`Table ${table.id}`}, ${words.seats(table.seats)}`
-  const label = booking
-    ? `${name}. ${words.table(state.kind)}: ${booking.name}, ${words.people(booking.partySize)}, ${line()}`
-    : `${name}. ${words.table(state.kind)} ${line() ?? ''}`
+  const who = parties.map((booking) => `${booking.name}, ${words.people(booking.partySize)}`).join(', ')
+  const label = `${name}. ${words.table(state.kind)}${who && `: ${who}`}, ${line() ?? ''}`
 
   return (
     <li>
       <PanelLink
-        panel={booking ? { reserva: booking.id } : { mesa: table.id }}
-        style={position}
+        panel={party && !isShared ? { reserva: party.id } : { mesa: table.id }}
+        style={positionOf(place, turned)}
         className={`absolute grid -translate-1/2 place-content-center rounded-2xl text-center leading-tight tabular-nums outline-offset-0 hover:bg-lime/6 aria-[current=page]:outline-2 aria-[current=page]:outline-lime ${textColour[state.kind]}`}
       >
         <span className="sr-only">{label}</span>
@@ -150,9 +157,14 @@ function TableLink({ table, state, now, position }: TableLinkProps) {
         >
           {table.id}
         </span>
-        {firstName && (
-          <span aria-hidden="true" className="hidden text-sm leading-tight @3xl:block @5xl:text-base">
-            {firstName}
+        {party && !isShared && (
+          <span
+            aria-hidden="true"
+            // The link is wider than the table, because the chairs belong to it.
+            style={{ maxWidth: `calc(${(place.width / room.width) * 100}cqw - 0.75rem)` }}
+            className="hidden truncate text-sm leading-tight @3xl:block @5xl:text-base"
+          >
+            {party.name.split(' ')[0]}
           </span>
         )}
         <span
