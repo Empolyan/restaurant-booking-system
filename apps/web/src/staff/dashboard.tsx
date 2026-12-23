@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components'
 import { sessionQuery } from './api'
 import { DayScreen } from './day-screen'
-import { SignIn } from './sign-in'
+import { SignIn, type Role } from './sign-in'
 import { Trouble } from './trouble'
 
 /** Lets only signed-in people through. */
@@ -15,14 +15,14 @@ export function Dashboard() {
   // Where someone wanted to go. Read once, because on the way out the address is already another.
   const [address] = useState(() => router.state.location.href)
   // Once inside, the screen stays while someone signs in again, so that no form loses its text.
-  const [entered, setEntered] = useState(false)
-  if (session.data && !entered) setEntered(true)
+  const [entered, setEntered] = useState<Role>()
+  if (session.data && session.data.user.role !== entered) setEntered(session.data.user.role)
 
   if (entered) {
     return (
       <>
         <DayScreen />
-        <SignInAgain isOpen={session.data === null} />
+        <SignInAgain isOpen={session.data === null} lastRole={entered} />
       </>
     )
   }
@@ -37,7 +37,7 @@ export function Dashboard() {
   return <Navigate to="/painel/entrar" search={{ volta: address }} replace />
 }
 
-function SignInAgain({ isOpen }: { isOpen: boolean }) {
+function SignInAgain({ isOpen, lastRole }: { isOpen: boolean; lastRole: Role }) {
   return (
     <ModalOverlay
       isOpen={isOpen}
@@ -49,7 +49,7 @@ function SignInAgain({ isOpen }: { isOpen: boolean }) {
           <Heading slot="title" className="text-[2rem] leading-tight">
             <Trans>Your session has ended</Trans>
           </Heading>
-          <SignIn />
+          <SignIn lastRole={lastRole} />
         </Dialog>
       </Modal>
     </ModalOverlay>

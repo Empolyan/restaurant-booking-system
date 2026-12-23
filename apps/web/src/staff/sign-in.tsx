@@ -3,13 +3,20 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { Button } from 'react-aria-components'
 import { api } from '../api/client'
+import type { components } from '../api/schema'
 import { TextField } from '../components/text-field'
 import { read } from './api'
 import { useFailureText } from './failure-text'
 import { actionStyle } from './style'
 
-/** The two ways in. Asks for everything again afterwards, which also opens the screen behind. */
-export function SignIn() {
+export type Role = components['schemas']['StaffMember']['role']
+
+/**
+ * The two ways in. Asks for everything again afterwards, which also opens the
+ * screen behind. What was on it only stays for someone of the same role, because
+ * the demo must not show what the team saw.
+ */
+export function SignIn({ lastRole }: { lastRole?: Role }) {
   const { t } = useLingui()
   const queryClient = useQueryClient()
   const failureText = useFailureText()
@@ -18,7 +25,10 @@ export function SignIn() {
       credentials
         ? read(api.POST('/api/auth/sign-in/email', { body: credentials }))
         : read(api.POST('/api/staff/demo')),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['staff'] }),
+    onSuccess: ({ role }) => {
+      if (role !== lastRole) void queryClient.resetQueries({ queryKey: ['staff', 'day'] })
+      return queryClient.invalidateQueries({ queryKey: ['staff'] })
+    },
   })
   const [missing, setMissing] = useState({ email: false, password: false })
   const asDemo = signIn.variables === undefined
