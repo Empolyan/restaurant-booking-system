@@ -380,6 +380,7 @@ test.describe('during service', () => {
     const { cookies } = await context.storageState()
     await page.goto(`/painel?dia=${day.date}&form=nova&hora=20:00`)
     await page.getByLabel('Nome').fill('Ana Exemplo')
+    await expect(formSummary(page)).toContainText('mesa 1')
     // As after signing out in another tab. The session of the other tests stays.
     await context.clearCookies()
     await save(page).click()

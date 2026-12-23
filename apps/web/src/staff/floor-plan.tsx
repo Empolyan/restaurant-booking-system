@@ -141,7 +141,7 @@ function TableLink({ table, state, now, place, turned }: TableLinkProps) {
   }
   const name = `${t`Table ${table.id}`}, ${words.seats(table.seats)}`
   const who = parties.map((booking) => `${booking.name}, ${words.people(booking.partySize)}`).join(', ')
-  const label = `${name}. ${words.table(state.kind)}${who && `: ${who}`}, ${line() ?? ''}`
+  const label = [`${name}. ${words.table(state.kind)}`, who, line()].filter(Boolean).join(', ')
 
   return (
     <li>
