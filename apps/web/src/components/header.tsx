@@ -3,6 +3,7 @@ import { Link, useLocation } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { Button, Dialog, DialogTrigger, Modal, ModalOverlay } from 'react-aria-components'
 import { setLocale } from '../i18n'
+import { goTo } from '../lib/focus'
 import { buttonStyle } from './button'
 
 const quietLink = 'text-lime-dim transition-colors duration-200 hover:text-lime'
@@ -37,6 +38,12 @@ export function Header() {
       />
       <a
         href="#content"
+        // Without following it, because the fragment of a private link is its token.
+        onClick={(event) => {
+          event.preventDefault()
+          document.getElementById('content')?.scrollIntoView()
+          goTo('content')
+        }}
         className="absolute -top-20 left-4 z-10 rounded-full bg-ochre px-5 py-3 text-carob focus:top-3"
       >
         <Trans>Skip to content</Trans>
