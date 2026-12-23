@@ -57,6 +57,7 @@ export function useStatusChange() {
     onSuccess: ({ allowedStatuses }, { booking, status, isUndo }) =>
       notify({
         text: said(booking, status),
+        booking: booking.id,
         undo:
           !isUndo && allowedStatuses.includes(booking.status)
             ? () =>

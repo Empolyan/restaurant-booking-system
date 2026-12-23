@@ -41,7 +41,10 @@ export function BookingRow({ booking, now, time }: BookingRowProps) {
     now < booking.end
 
   return (
-    <li className="relative -mx-3 grid grid-cols-[3.25rem_2.25rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-3 py-2 transition-colors hover:bg-lime/6 has-aria-[current=page]:bg-lime/10">
+    <li
+      data-booking={booking.id}
+      className="relative -mx-3 grid grid-cols-[3.25rem_2.25rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-3 py-2 transition-colors hover:bg-lime/6 has-aria-[current=page]:bg-lime/10"
+    >
       <span className={`self-start pt-1.5 font-medium tabular-nums ${gone ? 'text-lime-dim' : ''}`}>
         {time !== undefined && timeOf(time)}
       </span>

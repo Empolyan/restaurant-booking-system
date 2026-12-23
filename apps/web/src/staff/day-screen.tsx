@@ -3,11 +3,12 @@ import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useMedia } from '../lib/motion'
 import { rulesQuery, type Rules } from '../lib/restaurant'
-import type { DashboardSearch } from '../routes/painel.index'
+import type { DashboardSearch } from './search'
 import { dayQuery, sessionQuery, type Day } from './api'
 import { DayHeader } from './day-header'
 import { DayList, Done } from './day-list'
 import { BesideThePlan, FloorPlan } from './floor-plan'
+import { useFocusAfterChange } from './focus'
 import { dashboardRoute, usePanel } from './navigation'
 import { Loading } from './loading'
 import { Notices } from './notices'
@@ -34,6 +35,7 @@ export function DayScreen() {
   const rules = useQuery(rulesQuery)
   const { data: session } = useQuery(sessionQuery)
   const panel = usePanel()
+  useFocusAfterChange(day.data)
   const isPhone = useMedia(phone)
   const failed = day.error ?? rules.error
 

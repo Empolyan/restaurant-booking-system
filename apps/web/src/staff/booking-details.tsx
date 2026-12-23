@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Button } from 'react-aria-components'
 import { intlLocale } from '../i18n'
 import type { Booking, Status } from './api'
@@ -171,6 +171,7 @@ function NextSteps({ booking, now }: { booking: Booking; now: number }) {
   const { t } = useLingui()
   const change = useStatusChange()
   const [asked, setAsked] = useState<Status>()
+  const box = useRef<HTMLDivElement>(null)
   const { status: current, allowedStatuses, start, end } = booking
 
   const possible = steps.filter((status) => {
@@ -194,14 +195,27 @@ function NextSteps({ booking, now }: { booking: Booking; now: number }) {
     (status === 'no_show' || status === 'cancelled') && now >= end
 
   function choose(status: Status) {
+    if (change.isPending) return
     if (isFinal(status) && asked !== status) return setAsked(status)
-    setAsked(undefined)
+    goBack()
     change.mutate({ booking, status })
+  }
+
+  /** The button that was pressed goes away, so the focus moves to what comes instead. */
+  function goBack() {
+    if (asked) box.current?.focus()
+    setAsked(undefined)
   }
 
   if (asked) {
     return (
-      <div role="group" aria-labelledby="sure" className="flex flex-col gap-4">
+      <div
+        ref={box}
+        tabIndex={-1}
+        role="group"
+        aria-labelledby="sure"
+        className="flex flex-col gap-4 outline-none"
+      >
         <p id="sure">
           <Trans>The time of this booking is over, so this cannot be undone.</Trans>
         </p>
@@ -209,7 +223,7 @@ function NextSteps({ booking, now }: { booking: Booking; now: number }) {
           <Button autoFocus className={actionStyle()} onPress={() => choose(asked)}>
             {names[asked]}
           </Button>
-          <Button className={actionStyle('quiet')} onPress={() => setAsked(undefined)}>
+          <Button className={actionStyle('quiet')} onPress={goBack}>
             <Trans>Go back</Trans>
           </Button>
         </div>
@@ -218,12 +232,11 @@ function NextSteps({ booking, now }: { booking: Booking; now: number }) {
   }
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div ref={box} tabIndex={-1} className="flex flex-wrap gap-2 outline-none">
       {possible.map((status, i) => (
         <Button
           key={status}
           className={actionStyle(isActive && i === 0 && status !== 'cancelled' ? 'primary' : 'quiet')}
-          isDisabled={change.isPending}
           onPress={() => choose(status)}
         >
           {names[status]}

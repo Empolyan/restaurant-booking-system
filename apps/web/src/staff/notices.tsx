@@ -11,6 +11,7 @@ import { roundStyle } from './style'
 
 interface Notice {
   text: string
+  booking?: number
   isProblem?: boolean
   undo?: () => void
 }
@@ -34,6 +35,7 @@ export function Notices() {
       {({ toast }) => (
         <Toast
           toast={toast}
+          data-booking={toast.content.booking}
           className={`flex min-h-13 items-center gap-2 rounded-full border bg-night py-1 pr-2 pl-6 shadow-xl shadow-black ${
             toast.content.isProblem ? 'border-danger text-danger' : 'border-lime/35'
           }`}

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { useMedia } from '../lib/motion'
-import type { DashboardSearch } from '../routes/painel.index'
+import type { DashboardSearch } from './search'
 import { EmptyRoom } from './room-drawing'
 
 /** The outline of a view while its day is on the way. It only shows when that takes a moment. */
