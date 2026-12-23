@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Button, Dialog, DialogTrigger, Heading, Modal, ModalOverlay } from 'react-aria-components'
 import { intlLocale } from '../i18n'
@@ -16,15 +16,20 @@ interface Props {
 
 /** How long the dialog takes to fade, in milliseconds. */
 const fade = 300
+const cancelling = ['cancel-booking']
 
 /** Asks first, because a cancelled booking does not come back. */
 export function CancelBooking({ booking, token, onCancelled }: Props) {
   const { i18n } = useLingui()
   const problemText = useProblemText()
+  const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const mutation = useMutation({
+    mutationKey: cancelling,
     mutationFn: () => cancelBooking(token),
     networkMode: 'always',
+    // It may be cancelled already, when only the answer was lost.
+    onError: () => queryClient.invalidateQueries({ queryKey: ['booking', token] }),
     onSuccess: async (cancelled) => {
       // The page behind changes once the dialog is gone, not at the same time.
       setOpen(false)
@@ -38,6 +43,9 @@ export function CancelBooking({ booking, token, onCancelled }: Props) {
     <DialogTrigger
       isOpen={open}
       onOpenChange={(open) => {
+        // The answer is given. Until it is through, nothing closes the dialog. Asked here
+        // and not from the last render, which can be a moment old.
+        if (queryClient.isMutating({ mutationKey: cancelling })) return
         mutation.reset()
         setOpen(open)
       }}
@@ -70,7 +78,12 @@ export function CancelBooking({ booking, token, onCancelled }: Props) {
                   )}
                 </div>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <Button autoFocus className={buttonStyle()} onPress={close}>
+                  <Button
+                    autoFocus
+                    className={buttonStyle()}
+                    isDisabled={mutation.isPending}
+                    onPress={close}
+                  >
                     <Trans>Keep the table</Trans>
                   </Button>
                   <Button
