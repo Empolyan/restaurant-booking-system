@@ -11,7 +11,7 @@
     "prepare": "git config --local core.hooksPath .githooks || true",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
-    "dev": "pnpm --parallel --filter ./apps/* dev",
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
     "api:types": "pnpm --filter server openapi && pnpm --filter web api:types",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . --max-warnings 0",
