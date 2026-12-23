@@ -1,0 +1,47 @@
+#!/bin/sh
+# Shared privacy checks. Usage: check.sh staged | history | message <file>
+set -eu
+
+fail() { echo "BLOCKED: $1" >&2; exit 1; }
+
+# Optional private word list, kept inside .git so it is never published.
+words="$(git rev-parse --git-common-dir)/info/private-words"
+
+find_gitleaks() {
+  if command -v gitleaks >/dev/null 2>&1; then echo gitleaks; return; fi
+  for candidate in "${LOCALAPPDATA:-}"/Microsoft/WinGet/Packages/Gitleaks.Gitleaks_*/gitleaks.exe; do
+    if [ -x "$candidate" ]; then echo "$candidate"; return; fi
+  done
+  fail "gitleaks is not installed. See the README."
+}
+
+check_paths() {
+  if grep -Ei '(^|/)(PROMPT\.md|CLAUDE\.local\.md|settings\.local\.json|\.env(\..+)?)$' | grep -v '\.env\.example$'; then
+    fail "private file in the commit"
+  fi
+}
+
+check_words() {
+  [ -s "$words" ] || return 0
+  if grep -qiFf "$words"; then fail "private word found in $1"; fi
+}
+
+case "$1" in
+  staged)
+    git diff --cached --name-only | check_paths
+    git diff --cached --name-only | check_words "a file name"
+    git diff --cached --text --unified=0 | grep '^+' | check_words "the staged changes"
+    git var GIT_AUTHOR_IDENT | grep -q 'users\.noreply\.github\.com>' \
+      || fail "use your GitHub noreply address as the commit email"
+    "$(find_gitleaks)" git --staged --redact --no-banner
+    ;;
+  message)
+    check_words "the commit message" < "$2"
+    ;;
+  history)
+    git log --all --format= --name-only | sort -u | check_paths
+    git log --all --not --remotes -p --text --format='%an %ae %cn %ce %B' \
+      | check_words "unpushed commits"
+    "$(find_gitleaks)" git --redact --no-banner --log-opts=--all
+    ;;
+esac
