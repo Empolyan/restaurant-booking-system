@@ -1,16 +1,19 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Beside } from '../../components/beside'
-import { BookingForm, type Draft } from '../../components/booking-form'
+import { BookingForm } from '../../components/booking-form'
 import { OfflineNote, Retry } from '../../components/problem'
 import { TableCaption } from '../../components/table-caption'
 import { clams, cutAt, grill, room } from '../../film/scenes'
 import type { Locale } from '../../i18n'
 import { createBooking, serviceAt } from '../../lib/booking'
 import { demoContact } from '../../lib/contact'
+import { changesTo, type Draft } from '../../lib/draft'
+import { goTo } from '../../lib/focus'
 import { rulesQuery } from '../../lib/restaurant'
+import { newToken } from '../../lib/token'
 
 export const Route = createFileRoute('/_site/reservar')({ component: Book })
 
@@ -25,8 +28,17 @@ function Book() {
   const { t, i18n } = useLingui()
   const { data: rules, errorUpdateCount, isFetching, refetch } = useQuery(rulesQuery)
   const [draft, setDraft] = useState(kept)
+  // The same for every attempt, so that the server knows them as one booking.
+  const [manageToken] = useState(newToken)
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+
+  // The button to try again disappears together with the problem.
+  const retried = useRef(false)
+  useEffect(() => {
+    if (rules && retried.current) goTo('people')
+    retried.current = false
+  }, [rules])
 
   const service = rules && draft.time && serviceAt(draft.time, rules)
   const scene = service ? (service === 'lunch' ? 1 : 2) : 0
@@ -62,17 +74,19 @@ function Book() {
           }}
           action={t`Book this table`}
           pendingAction={t`Booking…`}
-          send={async (booking) => {
+          send={async (wish) => {
             const locale = i18n.locale as Locale
-            const created = await createBooking({ ...booking, locale })
+            const booking = await createBooking({ ...wish, locale, manageToken })
+            // An attempt whose answer was lost had already booked, before the wish changed.
+            const earlier = Object.keys(changesTo(booking, wish)).length > 0
             kept = empty
-            queryClient.setQueryData(['booking', created.manageToken], created.booking)
+            queryClient.setQueryData(['booking', manageToken], booking)
             // The private link itself is the confirmation, so that a reload shows it again
             // and going back does not lead to a form that was already sent.
             await navigate({
               to: '/reserva',
-              hash: created.manageToken,
-              state: { booking: 'booked' },
+              hash: manageToken,
+              state: { booking: earlier ? 'earlier' : 'booked' },
               replace: true,
             })
           }}
@@ -80,7 +94,10 @@ function Book() {
       ) : errorUpdateCount > 0 ? (
         <Retry
           text={t`We could not load the booking calendar.`}
-          onRetry={refetch}
+          onRetry={() => {
+            retried.current = true
+            return refetch()
+          }}
           isRetrying={isFetching}
         />
       ) : (

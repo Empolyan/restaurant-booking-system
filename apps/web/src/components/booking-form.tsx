@@ -11,9 +11,18 @@ import {
 } from 'react'
 import { Button, Form, RadioButton, RadioField, RadioGroup } from 'react-aria-components'
 import { intlLocale } from '../i18n'
-import { availabilityQuery, durationFor, Problem, type NewBooking } from '../lib/booking'
-import { contactFields, wrongFields, type Contact, type ContactField } from '../lib/contact'
+import {
+  availabilityQuery,
+  durationFor,
+  isAnswerLost,
+  Problem,
+  type Availability,
+  type Slot,
+} from '../lib/booking'
+import { wrongFields, type ContactField } from '../lib/contact'
 import { addMinutes, localParts, longDay } from '../lib/dates'
+import { keepOnOffer, openPart, type Draft, type LostWish, type Wish } from '../lib/draft'
+import { goTo } from '../lib/focus'
 import { contact, type Rules } from '../lib/restaurant'
 import { buttonStyle } from './button'
 import { chipStyle } from './chip'
@@ -22,21 +31,12 @@ import { useProblemText } from './problem'
 import { TextField } from './text-field'
 import { TimePicker } from './time-picker'
 
-/** Everything the visitor has chosen so far. */
-export interface Draft extends Contact {
-  /** More than the site can book. The restaurant takes care of those by itself. */
-  tooMany: boolean
-  partySize: number
-  day?: string
-  time?: string
-}
-
 interface Props {
   rules: Rules
   draft: Draft
   onChange: (draft: Draft) => void
   /** Sends the booking. When it fails, everything stays as it is. */
-  send: (booking: Omit<NewBooking, 'locale'>) => Promise<unknown>
+  send: (wish: Wish) => Promise<unknown>
   action: string
   pendingAction: string
   /** With the token of a booking, that booking does not stand in its own way. */
@@ -57,8 +57,10 @@ export function BookingForm(props: Props) {
   const { t, i18n } = useLingui()
   const problemText = useProblemText()
   const queryClient = useQueryClient()
+  const { max } = rules.partySize
   const [tried, setTried] = useState(false)
   const [refused, setRefused] = useState<string[]>([])
+  const [lost, setLost] = useState<LostWish>()
   const timeStep = useRef<HTMLElement>(null)
   const contactStep = useRef<HTMLElement>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -67,24 +69,28 @@ export function BookingForm(props: Props) {
     ...availabilityQuery(day ?? '', partySize, token),
     enabled: day !== undefined && !tooMany,
     placeholderData: keepPreviousData,
+    select: (availability: Availability) => keepOnOffer(availability, lost),
   })
-  const slot = availability.isPlaceholderData
-    ? undefined
-    : availability.data?.slots.find((slot) => slot.time === time)
+  const slots = (!availability.isPlaceholderData && availability.data?.slots) || []
+  const slot = slots.find((slot) => slot.time === time)
 
   const mutation = useMutation({
     mutationKey: sending,
-    mutationFn: send,
+    mutationFn: ({ wish }: { wish: Wish; slot: Slot }) => send(wish),
     // Without a connection it fails at once, instead of booking a table much later.
     networkMode: 'always',
-    onError: (error) => {
+    onError: (error, { wish: { date, partySize }, slot }) => {
+      if (isAnswerLost(error)) setLost({ date, partySize, slot })
       void queryClient.invalidateQueries({ queryKey: ['availability'] })
+      // A change whose answer was lost may be in place already.
+      if (token) void queryClient.invalidateQueries({ queryKey: ['booking', token] })
       if (error instanceof Problem) setRefused(error.fields)
     },
   })
 
   const change = (part: Partial<Draft>) => {
-    mutation.reset()
+    // While it is being sent, the answer still has to show up here.
+    if (!mutation.isPending) mutation.reset()
     onChange({ ...draft, ...part })
   }
   const shownDay = availability.isPlaceholderData ? undefined : availability.data?.date
@@ -99,20 +105,19 @@ export function BookingForm(props: Props) {
     event.preventDefault()
     // Asked here and not from the last render, so that two quick presses send only once.
     if (queryClient.isMutating({ mutationKey: sending })) return
+    const times = slots.map(({ time }) => time)
+    const open = openPart(draft, max, times)
+    // Its explanation is already there.
+    if (open === 'people') return
     setTried(true)
-    if (!day || !slot) {
-      timeStep.current?.scrollIntoView({ block: 'center' })
-      timeStep.current?.querySelector<HTMLElement>('input, button')?.focus()
-      return
-    }
-    const firstWrong = contactFields.find((field) => wrong.has(field))
-    if (firstWrong) {
-      const field = event.currentTarget.elements.namedItem(firstWrong)
+    if (open === 'time' || !day || !slot) return goTo('time')
+    if (open) {
+      const field = event.currentTarget.elements.namedItem(open)
       if (field instanceof HTMLElement) field.focus()
       return
     }
     const { name, email, phone, notes } = draft
-    mutation.mutate({
+    const wish = {
       date: day,
       time: slot.time,
       partySize,
@@ -120,7 +125,8 @@ export function BookingForm(props: Props) {
       email: email.trim(),
       phone: phone.trim(),
       notes: notes.trim() || null,
-    })
+    }
+    mutation.mutate({ wish, slot })
   }
 
   const fieldProps = (field: ContactField) => ({
@@ -136,13 +142,12 @@ export function BookingForm(props: Props) {
 
   const leave = slot && addMinutes(slot.startsAt, durationFor(partySize, rules))
   const until = leave && localParts(leave, rules.timezone).time
-  const { max } = rules.partySize
   const locale = intlLocale(i18n.locale)
   const { error } = mutation
   const suggestions = error instanceof Problem ? error.suggestions : []
 
   return (
-    <Form onSubmit={submit} validationBehavior="aria" className="@container flex flex-col gap-12">
+    <div className="@container flex flex-col gap-12">
       <Step id="people" title={t`How many are you?`} lit>
         <RadioGroup
           aria-labelledby="people"
@@ -222,7 +227,13 @@ export function BookingForm(props: Props) {
           ref={contactStep}
         >
           {time !== undefined && (
-            <div className="transition-[opacity,translate] duration-700 ease-calm motion-reduce:transition-none starting:translate-y-4 starting:opacity-0">
+            // Only the contact is a form. Enter would otherwise also submit from the choices
+            // above, and turn the page of the calendar, whose hidden button comes first.
+            <Form
+              onSubmit={submit}
+              validationBehavior="aria"
+              className="transition-[opacity,translate] duration-700 ease-calm motion-reduce:transition-none starting:translate-y-4 starting:opacity-0"
+            >
               <p className="max-w-[52ch]">
                 {token ? (
                   <Trans>This is a demonstration. Please do not use real data.</Trans>
@@ -271,6 +282,13 @@ export function BookingForm(props: Props) {
                 {error && (
                   <div className="mt-8">
                     <p className="max-w-[52ch] text-danger">{problemText(error)}</p>
+                    {!token && isAnswerLost(error) && (
+                      <p className="mt-2 max-w-[52ch]">
+                        <Trans>
+                          Even if we did get it, trying again does not book a second table.
+                        </Trans>
+                      </p>
+                    )}
                     {suggestions.length > 0 && (
                       <div className="mt-5">
                         <p className="mb-3">
@@ -314,11 +332,11 @@ export function BookingForm(props: Props) {
                 </Button>
                 {children}
               </div>
-            </div>
+            </Form>
           )}
         </Step>
       </div>
-    </Form>
+    </div>
   )
 }
 
@@ -336,6 +354,7 @@ function Step({ id, title, lit, children, ref }: StepProps) {
     <section ref={ref} className="scroll-my-10">
       <h2
         id={id}
+        tabIndex={-1}
         className={`mb-5 text-3xl font-[300] transition-colors duration-700 ${lit ? '' : 'text-carob-soft'}`}
       >
         {title}

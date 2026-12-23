@@ -1,25 +1,37 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, createFileRoute, useLocation, useNavigate, useRouter } from '@tanstack/react-router'
-import { useLayoutEffect, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from 'react-aria-components'
 import { Beside } from '../../components/beside'
 import { BookingDetails, CalendarButton, EmailPreview, PrivateLink } from '../../components/booked'
-import { BookingForm, type Draft } from '../../components/booking-form'
+import { BookingForm } from '../../components/booking-form'
 import { buttonStyle } from '../../components/button'
 import { CancelBooking } from '../../components/cancel-booking'
 import { OfflineNote, Retry, useProblemText } from '../../components/problem'
 import { TableCaption } from '../../components/table-caption'
 import { clams, cutAt, grill, pot, room } from '../../film/scenes'
 import { intlLocale } from '../../i18n'
-import { bookingQuery, changeBooking, Problem, serviceAt, type Booking } from '../../lib/booking'
+import {
+  bookingQuery,
+  changeBooking,
+  isAnswerLost,
+  Problem,
+  serviceAt,
+  type Booking,
+} from '../../lib/booking'
 import { localParts, longDay } from '../../lib/dates'
+import { changesTo, toDraft, type Draft } from '../../lib/draft'
+import { goTo } from '../../lib/focus'
 import { contact, rulesQuery, type Rules } from '../../lib/restaurant'
 
 declare module '@tanstack/react-router' {
   interface HistoryState {
-    /** What the page of a booking shows: right after booking, after a change, or the form. */
-    booking?: 'booked' | 'changed' | 'form'
+    /**
+     * What the page of a booking shows: right after booking, after a change, or the form.
+     * `earlier` is right after booking too, when a lost first attempt had already booked.
+     */
+    booking?: 'booked' | 'earlier' | 'changed' | 'form'
   }
 }
 
@@ -27,6 +39,12 @@ export const Route = createFileRoute('/_site/reserva')({ component: Manage })
 
 /** The table, what is on it by day and by night, and a kitchen that goes on without you. */
 const scenes = [cutAt(room, 0.36, 0.35), clams, cutAt(grill, 0.85), pot]
+
+interface Edit {
+  /** The booking when the form opened. It may change elsewhere in the meantime. */
+  opened: Booking
+  draft: Draft
+}
 
 /**
  * One booking, by its private link. The token is the fragment of the address, which
@@ -38,9 +56,14 @@ function Manage() {
   const problemText = useProblemText()
   const rules = useQuery(rulesQuery)
   const booking = useQuery({ ...bookingQuery(token), enabled: token !== '' })
-  const [draft, setDraft] = useState<Draft>()
+  const [edit, setEdit] = useState<Edit>()
   const view = state.booking
   const changing = view === 'form' && booking.data?.canChange === true
+  // The form starts from the booking of that moment, and forgets everything when it is left.
+  if (changing && booking.data && !edit) {
+    setEdit({ opened: booking.data, draft: toDraft(booking.data) })
+  }
+  if (!changing && edit) setEdit(undefined)
 
   // The router leaves the scroll position alone when the address has a fragment.
   useLayoutEffect(() => {
@@ -48,7 +71,7 @@ function Manage() {
     document.getElementById('content')?.focus({ preventScroll: true })
   }, [view, booking.data?.status])
 
-  const shown = booking.data && ((changing && draft) || toDraft(booking.data))
+  const shown = edit?.draft ?? (booking.data && toDraft(booking.data))
   const service = changing && shown?.time && rules.data && serviceAt(shown.time, rules.data)
   const over = booking.data?.status === 'cancelled'
   const scene = over ? 3 : service ? (service === 'lunch' ? 1 : 2) : 0
@@ -93,9 +116,14 @@ function Manage() {
               <span className="whitespace-nowrap">{contact.phone}</span>.
             </Trans>
           </Nothing>
-        ) : shown && rules.data ? (
-          changing ? (
-            <Change token={token} rules={rules.data} draft={shown} onChange={setDraft} />
+        ) : booking.data && rules.data ? (
+          edit ? (
+            <Change
+              token={token}
+              rules={rules.data}
+              edit={edit}
+              onChange={(draft) => setEdit({ ...edit, draft })}
+            />
           ) : (
             <Details
               token={token}
@@ -112,7 +140,10 @@ function Manage() {
             {failed?.error ? (
               <Retry
                 text={problemText(failed.error)}
-                onRetry={() => Promise.all([rules.refetch(), booking.refetch()])}
+                onRetry={() => {
+                  goTo('content')
+                  return Promise.all([rules.refetch(), booking.refetch()])
+                }}
                 isRetrying={failed.isFetching}
               />
             ) : (
@@ -126,17 +157,6 @@ function Manage() {
     </Beside>
   )
 }
-
-const toDraft = (booking: Booking): Draft => ({
-  tooMany: false,
-  partySize: booking.partySize,
-  day: booking.date,
-  time: booking.time,
-  name: booking.name,
-  email: booking.email,
-  phone: booking.phone,
-  notes: booking.notes ?? '',
-})
 
 /** There is no booking to show, only a way on. */
 function Nothing({ title, children }: { title: string; children: ReactNode }) {
@@ -191,7 +211,7 @@ function Details({ token, booking, rules, seenAt }: DetailsProps) {
 
   const deadline = localParts(booking.changeDeadline, rules.timezone)
   const lastDay = longDay(deadline.date, locale)
-  const justBooked = view === 'booked'
+  const justBooked = view === 'booked' || view === 'earlier'
   const title =
     status === 'seated'
       ? t`You are at the table`
@@ -204,6 +224,14 @@ function Details({ token, booking, rules, seenAt }: DetailsProps) {
   return (
     <>
       <h1 className="text-title">{title}</h1>
+      {view === 'earlier' && (
+        <p className="mt-6 max-w-[52ch] text-ochre-soft">
+          <Trans>
+            Your first attempt had already gone through, so this is what it asked for. You can change
+            it here.
+          </Trans>
+        </p>
+      )}
       <BookingDetails booking={booking} rules={rules} />
       {status === 'confirmed' && (
         <>
@@ -255,15 +283,17 @@ function Details({ token, booking, rules, seenAt }: DetailsProps) {
 interface ChangeProps {
   token: string
   rules: Rules
-  draft: Draft
-  onChange: (draft: Draft | undefined) => void
+  edit: Edit
+  onChange: (draft: Draft) => void
 }
 
-function Change({ token, rules, draft, onChange }: ChangeProps) {
+function Change({ token, rules, edit, onChange }: ChangeProps) {
   const { t } = useLingui()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const router = useRouter()
+  /** The fields of an attempt whose answer was lost. */
+  const unsure = useRef<string[]>([])
 
   return (
     <>
@@ -273,23 +303,24 @@ function Change({ token, rules, draft, onChange }: ChangeProps) {
       <BookingForm
         rules={rules}
         token={token}
-        draft={draft}
+        draft={edit.draft}
         onChange={onChange}
         action={t`Save the changes`}
         pendingAction={t`Saving…`}
-        send={async (change) => {
-          const changed = await changeBooking(token, change)
+        send={async (wish) => {
+          const changes = changesTo(edit.opened, wish, unsure.current)
+          if (Object.keys(changes).length === 0) return router.history.back()
+          const changed = await changeBooking(token, changes).catch((error: Error) => {
+            if (isAnswerLost(error)) unsure.current = Object.keys(changes)
+            throw error
+          })
           queryClient.setQueryData(['booking', token], changed)
-          onChange(undefined)
           await navigate({ to: '.', hash: token, replace: true, state: { booking: 'changed' } })
         }}
       >
         <Button
           className={buttonStyle('quiet')}
-          onPress={() => {
-            onChange(undefined)
-            router.history.back()
-          }}
+          onPress={() => router.history.back()}
         >
           <Trans>Leave it as it is</Trans>
         </Button>

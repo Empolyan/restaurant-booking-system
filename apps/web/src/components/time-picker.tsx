@@ -1,23 +1,22 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import { Button, RadioButton, RadioField, RadioGroup } from 'react-aria-components'
-import type { components } from '../api/schema'
 import { intlLocale } from '../i18n'
-import { nearbyDaysQuery, serviceAt } from '../lib/booking'
+import { nearbyDaysQuery, serviceAt, type Availability, type Slot } from '../lib/booking'
 import { localParts, longDay, shortDay } from '../lib/dates'
+import { goTo } from '../lib/focus'
 import type { Rules } from '../lib/restaurant'
 import { chipStyle } from './chip'
 import { Retry, useProblemText } from './problem'
 
-export type Availability = UseQueryResult<components['schemas']['Availability']>
-
 interface Props {
   rules: Rules
-  availability: Availability
+  availability: UseQueryResult<Availability>
   day: string | undefined
   partySize: number
   time: string | undefined
   token: string | undefined
+  /** The id of the heading. */
   labelledBy: string
   onChange: (time: string) => void
   onDayChange: (day: string) => void
@@ -25,7 +24,7 @@ interface Props {
 
 /** The free times of a day, or why there are none and which days are better. */
 export function TimePicker(props: Props) {
-  const { availability, day, partySize, time } = props
+  const { availability, day, partySize, time, labelledBy } = props
   const { t } = useLingui()
   const problemText = useProblemText()
   const { data, error, isFetching, isPlaceholderData, refetch } = availability
@@ -38,7 +37,11 @@ export function TimePicker(props: Props) {
     )
   }
   if (error) {
-    return <Retry text={problemText(error)} onRetry={refetch} isRetrying={isFetching} />
+    const again = () => {
+      goTo(labelledBy)
+      return refetch()
+    }
+    return <Retry text={problemText(error)} onRetry={again} isRetrying={isFetching} />
   }
 
   const slots = data?.slots ?? []
@@ -72,7 +75,7 @@ export function TimePicker(props: Props) {
 }
 
 interface TimesProps extends Props {
-  slots: components['schemas']['Slot'][]
+  slots: Slot[]
   isDisabled: boolean
 }
 
@@ -121,7 +124,7 @@ function Times({ rules, slots, time, labelledBy, onChange, isDisabled }: TimesPr
 interface WhyNotProps {
   day: string
   partySize: number
-  reason: components['schemas']['Availability']['reason']
+  reason: Availability['reason']
 }
 
 function WhyNot({ day, partySize, reason }: WhyNotProps) {
@@ -141,7 +144,8 @@ function WhyNot({ day, partySize, reason }: WhyNotProps) {
   )
 }
 
-function NearbyDays({ rules, day, partySize, token, onDayChange }: Props & { day: string }) {
+function NearbyDays(props: Props & { day: string }) {
+  const { rules, day, partySize, token, labelledBy, onDayChange } = props
   const { i18n } = useLingui()
   const locale = intlLocale(i18n.locale)
   const { data: days } = useQuery(nearbyDaysQuery(day, partySize, rules, token))
@@ -157,7 +161,10 @@ function NearbyDays({ rules, day, partySize, token, onDayChange }: Props & { day
             key={near}
             aria-label={longDay(near, locale)}
             className={chipStyle}
-            onPress={() => onDayChange(near)}
+            onPress={() => {
+              onDayChange(near)
+              goTo(labelledBy)
+            }}
           >
             {shortDay(near, locale)}
           </Button>

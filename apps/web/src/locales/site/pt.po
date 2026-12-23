@@ -231,6 +231,10 @@ msgstr "ovos"
 msgid "Email"
 msgstr "Email"
 
+#: src/components/booking-form.tsx
+msgid "Even if we did get it, trying again does not book a second table."
+msgstr "Mesmo que o pedido tenha chegado, tentar outra vez não reserva uma segunda mesa."
+
 #: src/routes/_site/ementa.tsx
 msgid "Everything is cooked in the same kitchen. If your allergy is serious, tell us before you order."
 msgstr "É tudo feito na mesma cozinha. Se a alergia for grave, avisa antes de pedir."
@@ -869,6 +873,10 @@ msgstr "Podes pedir {left} de {total}. Os outros ficam na sombra."
 #: src/routes/_site/reserva.tsx
 msgid "Your booking · Vagar"
 msgstr "A tua reserva · Vagar"
+
+#: src/routes/_site/reserva.tsx
+msgid "Your first attempt had already gone through, so this is what it asked for. You can change it here."
+msgstr "O teu primeiro pedido já tinha chegado, por isso a reserva ficou como nesse pedido. Podes mudá-la aqui."
 
 #: src/routes/_site/reserva.tsx
 msgid "Your table"
