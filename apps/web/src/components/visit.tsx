@@ -13,10 +13,10 @@ export function VisitWords() {
   const { data: rules, errorUpdateCount, isFetching, refetch } = useQuery(rulesQuery)
   return (
     <div className="wrap relative isolate flex items-center justify-end pt-20 pb-6 upright:items-start upright:justify-start upright:pt-[max(5rem,11svh)]">
-      {/* On a phone held sideways the coals reach under the words. */}
+      {/* On screens that are not very wide the coals reach under the words. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-linear-to-l from-night from-50% to-transparent max-sm:from-90% lg:hidden upright:hidden"
+        className="absolute inset-0 -z-10 bg-linear-to-l from-night from-46% to-transparent to-72% opacity-0 transition-opacity duration-500 group-data-[state=now]/scene:opacity-100 max-sm:from-90% very-wide:hidden upright:hidden"
       />
       <div className="flex w-full flex-col sm:w-[50%] upright:w-full">
         {rules ? (
@@ -87,7 +87,7 @@ function Hours({ rules }: { rules: Rules }) {
         </h2>
       </Rise>
       <Rise order={1}>
-        <dl className="mt-6 grid grid-cols-[auto_1fr] items-baseline gap-x-8 gap-y-2 lg:mt-[min(2.5rem,4.5svh)]">
+        <dl className="mt-6 grid grid-cols-[auto_1fr] items-baseline gap-x-5 gap-y-2 sm:gap-x-8 lg:mt-[min(2.5rem,4.5svh)]">
           {rules.services.map(({ name, opens, closes }) => (
             <div key={name} className="contents">
               <dt className="text-xl">{name === 'lunch' ? <Trans>Lunch</Trans> : <Trans>Dinner</Trans>}</dt>
