@@ -70,6 +70,8 @@ interface FilmProps {
   /** The scroll position, counted in scenes. */
   position?: MotionValue<number>
   eager?: boolean
+  /** The light is already on, instead of coming up slowly from the dark. */
+  lit?: boolean
 }
 
 /**
@@ -77,7 +79,7 @@ interface FilmProps {
  * canvas draws alive. Without WebGL, or when the visitor prefers less motion, the images
  * show instead and fade into each other.
  */
-export function Film({ scenes, alts, active, position, eager }: FilmProps) {
+export function Film({ scenes, alts, active, position, eager, lit }: FilmProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const images = useRef<(HTMLImageElement | null)[]>([])
   const projector = useRef<Projector>(undefined)
@@ -102,7 +104,9 @@ export function Film({ scenes, alts, active, position, eager }: FilmProps) {
 
     let film: Projector
     try {
-      film = createProjector(surface, activeNow.current, () => setState('alive'), giveUp)
+      const firstLight = lit ? 2 : 0
+      const ready = () => setState('alive')
+      film = createProjector(surface, activeNow.current, firstLight, ready, giveUp)
     } catch {
       // Not during the effect, so that React can finish this render first.
       const later = setTimeout(() => setState('still'))
@@ -164,7 +168,7 @@ export function Film({ scenes, alts, active, position, eager }: FilmProps) {
       release()
       film.stop()
     }
-  }, [scenes])
+  }, [scenes, lit])
 
   useEffect(() => {
     activeNow.current = active

@@ -7,19 +7,19 @@ import { buttonStyle } from './button'
 
 const quietLink = 'text-lime-dim transition-colors duration-200 hover:text-lime'
 
-/** The parts of the home page, by the id of their section. */
-function useParts() {
+/** Where the navigation leads: the menu, and two parts of the home page by their id. */
+function useDestinations() {
   const { t } = useLingui()
   return [
-    { id: 'menu', name: t`Menu` },
-    { id: 'room', name: t`The room` },
-    { id: 'visit', name: t`Hours` },
-  ]
+    { to: '/ementa', name: t`Menu` },
+    { to: '/', hash: 'room', name: t`The room` },
+    { to: '/', hash: 'visit', name: t`Hours` },
+  ] as const
 }
 
 export function Header() {
   const { t } = useLingui()
-  const parts = useParts()
+  const destinations = useDestinations()
   const path = useLocation({ select: (location) => location.pathname })
   const scrolled = useScrolledPast(0.06)
   const pastOpening = useScrolledPast(0.24)
@@ -30,9 +30,10 @@ export function Header() {
     <header className="fixed inset-x-0 top-0 z-20">
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-night from-35% to-transparent transition-opacity duration-500 ${
-          scrolled ? '' : 'opacity-0'
-        }`}
+        // On the home page only photos pass behind it, on the others also words.
+        className={`pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-night to-transparent transition-opacity duration-500 ${
+          path === '/' ? 'from-35%' : 'from-70%'
+        } ${scrolled ? '' : 'opacity-0'}`}
       />
       <a
         href="#content"
@@ -49,13 +50,12 @@ export function Header() {
           Vagar
         </Link>
         <nav aria-label={t`Main`} className="hidden gap-x-7 md:flex">
-          {parts.map(({ id, name }) => (
+          {destinations.map(({ name, ...destination }) => (
             <Link
-              key={id}
-              to="/"
-              hash={id}
+              key={name}
+              {...destination}
               activeOptions={{ includeHash: true }}
-              className={`py-2 ${quietLink}`}
+              className={`py-2 ${quietLink} aria-[current=page]:text-lime`}
             >
               {name}
             </Link>
@@ -95,7 +95,7 @@ function LanguageButton({ className, onPress }: { className: string; onPress?: (
 
 function PhoneMenu() {
   const { t } = useLingui()
-  const parts = useParts()
+  const destinations = useDestinations()
   return (
     <DialogTrigger>
       <Button
@@ -106,7 +106,7 @@ function PhoneMenu() {
       </Button>
       <ModalOverlay
         isDismissable
-        className="fixed inset-0 z-30 bg-night transition-opacity duration-300 ease-out entering:opacity-0 exiting:opacity-0 motion-reduce:duration-0"
+        className="fixed inset-0 z-30 bg-night transition-opacity duration-300 ease-out data-entering:opacity-0 data-exiting:opacity-0 motion-reduce:duration-0"
       >
         <Modal className="h-full overflow-y-auto">
           <Dialog
@@ -123,11 +123,10 @@ function PhoneMenu() {
                   <Lines path="M4.5 4.5l15 15M19.5 4.5l-15 15" />
                 </Button>
                 <nav className="my-auto flex flex-col gap-3 py-8">
-                  {parts.map(({ id, name }) => (
+                  {destinations.map(({ name, ...destination }) => (
                     <Link
-                      key={id}
-                      to="/"
-                      hash={id}
+                      key={name}
+                      {...destination}
                       activeOptions={{ includeHash: true }}
                       onClick={close}
                       className="py-1 font-display text-title font-[260] tracking-[-0.03em]"

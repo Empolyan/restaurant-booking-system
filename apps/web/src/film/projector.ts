@@ -40,6 +40,8 @@ const ease = (t: number) => 1 - (1 - t) ** 1.9 * (1 + 0.9 * t)
 export function createProjector(
   canvas: HTMLCanvasElement,
   first: number,
+  /** How far the first light has come, in seconds. At 0 the screen is still dark. */
+  firstLight: number,
   onReady: () => void,
   onLost: () => void,
 ): Projector {
@@ -116,7 +118,7 @@ export function createProjector(
 
   // Seconds. `shownAt` says when each photo came, for its slow approach.
   let time = 0
-  let since = 0
+  let since = firstLight
   const shownAt = new Map<number, number>()
   let current = first
   let next: number | undefined

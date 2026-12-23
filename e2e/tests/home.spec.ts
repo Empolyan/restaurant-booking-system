@@ -199,7 +199,6 @@ test('keeps a booking button in reach after the opening', async ({ page }) => {
 test('the navigation leads to each part of the page', async ({ page }) => {
   await page.goto('/')
   for (const [link, id, words] of [
-    ['Ementa', 'menu', 'Amêijoas'],
     ['A sala', 'room', 'Catorze mesas'],
     ['Horário', 'visit', 'Abrimos'],
   ] as const) {

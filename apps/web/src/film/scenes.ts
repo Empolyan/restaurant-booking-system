@@ -50,3 +50,6 @@ export const room: Scene = {
   wide: { x: 0.42, y: 0.5, focus: [0.41, 0.54], candle: [0.406, 0.535] },
   tall: { x: 0.5, y: 0.2, focus: [0.5, 0.47], candle: [0.5, 0.468] },
 }
+
+/** The same scene for a tall part of a wide screen, cut around another point. */
+export const cutAt = (scene: Scene, x: number): Scene => ({ ...scene, wide: { ...scene.wide, x } })

@@ -7,14 +7,27 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: src/lib/menu.ts
+msgid "Algarve carrots"
+msgstr "Algarve carrots"
+
+#: src/lib/menu.ts
+msgid "Arinto, dry and fresh. By the glass."
+msgstr "Arinto, dry and fresh. By the glass."
+
 #: src/components/not-found.tsx
 #: src/routes/_site/reservar.tsx
 msgid "Back to the opening page"
 msgstr "Back to the opening page"
 
+#: src/lib/menu.ts
+msgid "Boiled, then left overnight in garlic, cumin and vinegar."
+msgstr "Boiled, then left overnight in garlic, cumin and vinegar."
+
 #: src/components/header.tsx
 #: src/components/story.tsx
 #: src/components/visit.tsx
+#: src/routes/_site/ementa.tsx
 #: src/routes/_site/estilo.tsx
 msgid "Book a table"
 msgstr "Book a table"
@@ -27,21 +40,61 @@ msgstr "Book a table · Vagar"
 msgid "Bowl of open clams with fresh herbs"
 msgstr "Bowl of open clams with fresh herbs"
 
+#: src/lib/menu.ts
+msgid "Bread, olive oil and olives"
+msgstr "Bread, olive oil and olives"
+
 #: src/routes/_site/estilo.tsx
 msgid "Building blocks"
 msgstr "Building blocks"
+
+#: src/lib/menu.ts
+msgid "Carob and almond tart"
+msgstr "Carob and almond tart"
+
+#: src/lib/menu.ts
+msgid "celery"
+msgstr "celery"
 
 #: src/routes/_site/estilo.tsx
 msgid "Check the address."
 msgstr "Check the address."
 
-#: src/components/story.tsx
+#: src/lib/menu.ts
+msgid "Chickpeas, spinach and egg"
+msgstr "Chickpeas, spinach and egg"
+
+#: src/lib/menu.ts
 msgid "Clams with garlic and herbs"
 msgstr "Clams with garlic and herbs"
 
 #: src/components/header.tsx
 msgid "Close the navigation"
 msgstr "Close the navigation"
+
+#: src/lib/menu.ts
+msgid "Coarse salt, oregano and potatoes crushed in olive oil."
+msgstr "Coarse salt, oregano and potatoes crushed in olive oil."
+
+#: src/routes/_site/ementa.tsx
+msgid "Contains {list}."
+msgstr "Contains {list}."
+
+#: src/lib/menu.ts
+msgid "Crisp skin, garlic, and greens from the garden."
+msgstr "Crisp skin, garlic, and greens from the garden."
+
+#: src/lib/menu.ts
+msgid "crustaceans"
+msgstr "crustaceans"
+
+#: src/lib/menu.ts
+msgid "Cumin, sweet paprika and an egg poached in the broth. No meat."
+msgstr "Cumin, sweet paprika and an egg poached in the broth. No meat."
+
+#: src/lib/menu.ts
+msgid "Dark, moist and made without wheat."
+msgstr "Dark, moist and made without wheat."
 
 #: src/components/visit.tsx
 msgid "Day off: {closed}."
@@ -51,17 +104,37 @@ msgstr "Day off: {closed}."
 msgid "Dinner"
 msgstr "Dinner"
 
+#: src/routes/_site/ementa.tsx
+msgid "Do you have an allergy?"
+msgstr "Do you have an allergy?"
+
+#: src/lib/menu.ts
+msgid "Draught beer"
+msgstr "Draught beer"
+
+#: src/lib/menu.ts
+msgid "eggs"
+msgstr "eggs"
+
 #: src/routes/_site/estilo.tsx
 msgid "Email"
 msgstr "Email"
 
-#: src/components/story.tsx
+#: src/routes/_site/ementa.tsx
+msgid "Everything is cooked in the same kitchen. If your allergy is serious, tell us before you order."
+msgstr "Everything is cooked in the same kitchen. If your allergy is serious, tell us before you order."
+
+#: src/lib/menu.ts
 msgid "Figs, almonds and honey"
 msgstr "Figs, almonds and honey"
 
 #: src/components/story.tsx
 msgid "First, bread and olive oil."
 msgstr "First, bread and olive oil."
+
+#: src/lib/menu.ts
+msgid "fish"
+msgstr "fish"
 
 #: src/components/story.tsx
 msgid "Fish over charcoal and slow clay pots, in the Algarve."
@@ -79,41 +152,86 @@ msgstr "Four whole mackerel grilling over glowing charcoal"
 msgid "Fourteen tables, a candle on each."
 msgstr "Fourteen tables, a candle on each."
 
-#: src/components/story.tsx
+#: src/lib/menu.ts
 msgid "From late summer until the tree says otherwise."
 msgstr "From late summer until the tree says otherwise."
+
+#: src/lib/menu.ts
+msgid "From the clay pot"
+msgstr "From the clay pot"
 
 #: src/components/story.tsx
 msgid "From the menu"
 msgstr "From the menu"
 
-#: src/components/story.tsx
+#: src/lib/menu.ts
 msgid "Garlic butter, lemon, and a plate that is still hot."
 msgstr "Garlic butter, lemon, and a plate that is still hot."
+
+#: src/lib/menu.ts
+msgid "gluten"
+msgstr "gluten"
 
 #: src/components/story.tsx
 msgid "Grilled prawns with garlic butter on a dark plate"
 msgstr "Grilled prawns with garlic butter on a dark plate"
 
+#: src/lib/menu.ts
+msgid "Half a chicken, tomato and oregano salad. It really is hot."
+msgstr "Half a chicken, tomato and oregano salad. It really is hot."
+
 #: src/components/header.tsx
 msgid "Hours"
 msgstr "Hours"
+
+#: src/lib/menu.ts
+msgid "Lemonade with mint"
+msgstr "Lemonade with mint"
 
 #: src/components/visit.tsx
 msgid "Loading the opening hours…"
 msgstr "Loading the opening hours…"
 
+#: src/lib/menu.ts
+msgid "Loose and soupy, with coriander. Served in the pot."
+msgstr "Loose and soupy, with coriander. Served in the pot."
+
 #: src/components/visit.tsx
 msgid "Lunch"
 msgstr "Lunch"
+
+#: src/lib/menu.ts
+msgid "lupin"
+msgstr "lupin"
 
 #: src/components/header.tsx
 msgid "Main"
 msgstr "Main"
 
+#: src/lib/menu.ts
+msgid "Medronho"
+msgstr "Medronho"
+
 #: src/components/header.tsx
+#: src/routes/_site/ementa.tsx
 msgid "Menu"
 msgstr "Menu"
+
+#: src/routes/_site/ementa.tsx
+msgid "Menu · Vagar"
+msgstr "Menu · Vagar"
+
+#: src/lib/menu.ts
+msgid "milk"
+msgstr "milk"
+
+#: src/lib/menu.ts
+msgid "molluscs"
+msgstr "molluscs"
+
+#: src/lib/menu.ts
+msgid "mustard"
+msgstr "mustard"
 
 #: src/routes/_site/estilo.tsx
 msgid "Name"
@@ -123,12 +241,28 @@ msgstr "Name"
 msgid "Navigation"
 msgstr "Navigation"
 
+#: src/lib/menu.ts
+msgid "Negra Mole, light, served slightly cool. By the glass."
+msgstr "Negra Mole, light, served slightly cool. By the glass."
+
 #. placeholder {0}: next.time
 #: src/components/next-table.tsx
 msgid "Next table for two: {day}, {0}"
 msgstr "Next table for two: {day}, {0}"
 
-#: src/components/story.tsx
+#: src/routes/_site/ementa.tsx
+msgid "None of the 14 allergens."
+msgstr "None of the 14 allergens."
+
+#: src/lib/menu.ts
+msgid "nuts"
+msgstr "nuts"
+
+#: src/lib/menu.ts
+msgid "Octopus salad"
+msgstr "Octopus salad"
+
+#: src/lib/menu.ts
 msgid "Olive oil, white wine and lemon. The bread is for the sauce."
 msgstr "Olive oil, white wine and lemon. The bread is for the sauce."
 
@@ -150,15 +284,51 @@ msgstr "Open on {open}."
 msgid "Open the navigation"
 msgstr "Open the navigation"
 
+#: src/lib/menu.ts
+msgid "Orange, cinnamon and olive oil"
+msgstr "Orange, cinnamon and olive oil"
+
+#: src/lib/menu.ts
+msgid "Oranges from Silves, sliced and served cold."
+msgstr "Oranges from Silves, sliced and served cold."
+
+#: src/lib/menu.ts
+msgid "Over charcoal"
+msgstr "Over charcoal"
+
 #: src/components/not-found.tsx
 msgid "Page not found · Vagar"
 msgstr "Page not found · Vagar"
 
-#: src/components/story.tsx
+#: src/lib/menu.ts
+msgid "peanuts"
+msgstr "peanuts"
+
+#: src/lib/menu.ts
+msgid "Piri-piri chicken"
+msgstr "Piri-piri chicken"
+
+#: src/lib/menu.ts
 msgid "Prawns off the grill"
 msgstr "Prawns off the grill"
 
-#: src/components/story.tsx
+#: src/routes/_site/ementa.tsx
+msgid "Prices include VAT. You only pay for the bread if you want it."
+msgstr "Prices include VAT. You only pay for the bread if you want it."
+
+#: src/lib/menu.ts
+msgid "Razor clam rice"
+msgstr "Razor clam rice"
+
+#: src/lib/menu.ts
+msgid "Red onion, coriander and a good splash of vinegar."
+msgstr "Red onion, coriander and a good splash of vinegar."
+
+#: src/lib/menu.ts
+msgid "Red wine from the Algarve"
+msgstr "Red wine from the Algarve"
+
+#: src/lib/menu.ts
 msgid "Rice or bread stew, depending on the market. It simmers all morning."
 msgstr "Rice or bread stew, depending on the market. It simmers all morning."
 
@@ -170,6 +340,14 @@ msgstr "Ripe figs on a linen cloth, one cut open"
 msgid "Round wooden table with a lit candle in a dim dining room"
 msgstr "Round wooden table with a lit candle in a dim dining room"
 
+#: src/lib/menu.ts
+msgid "Sea bass, opened flat"
+msgstr "Sea bass, opened flat"
+
+#: src/lib/menu.ts
+msgid "sesame"
+msgstr "sesame"
+
 #: src/components/header.tsx
 msgid "Skip to content"
 msgstr "Skip to content"
@@ -178,13 +356,37 @@ msgstr "Skip to content"
 msgid "Sliced bread beside a glass jug of olive oil"
 msgstr "Sliced bread beside a glass jug of olive oil"
 
+#: src/lib/menu.ts
+msgid "Small, because it warms up quickly."
+msgstr "Small, because it warms up quickly."
+
+#: src/lib/menu.ts
+msgid "Something sweet"
+msgstr "Something sweet"
+
 #: src/components/footer.tsx
 msgid "Source code on GitHub"
 msgstr "Source code on GitHub"
 
+#: src/lib/menu.ts
+msgid "soya"
+msgstr "soya"
+
+#: src/lib/menu.ts
+msgid "Squeezed when you order it."
+msgstr "Squeezed when you order it."
+
 #: src/components/motion-toggle.tsx
 msgid "Stop the movement"
 msgstr "Stop the movement"
+
+#: src/lib/menu.ts
+msgid "Strawberry tree brandy from the hills. A small glass is enough."
+msgstr "Strawberry tree brandy from the hills. A small glass is enough."
+
+#: src/lib/menu.ts
+msgid "sulphites"
+msgstr "sulphites"
 
 #. First line of the headline: Take your / time.
 #: src/components/story.tsx
@@ -195,7 +397,7 @@ msgstr "Take your"
 msgid "The page does not exist, or it has moved."
 msgstr "The page does not exist, or it has moved."
 
-#: src/components/story.tsx
+#: src/lib/menu.ts
 msgid "The pot of the day"
 msgstr "The pot of the day"
 
@@ -206,6 +408,10 @@ msgstr "The rest comes without a rush. Each table seats two to eight."
 #: src/components/header.tsx
 msgid "The room"
 msgstr "The room"
+
+#: src/components/story.tsx
+msgid "The whole menu"
+msgstr "The whole menu"
 
 #: src/components/not-found.tsx
 msgid "There is nothing on this table"
@@ -219,6 +425,14 @@ msgstr "This page is still being built."
 #: src/components/story.tsx
 msgid "time."
 msgstr "time."
+
+#: src/lib/menu.ts
+msgid "To drink"
+msgstr "To drink"
+
+#: src/lib/menu.ts
+msgid "To start"
+msgstr "To start"
 
 #: src/components/visit.tsx
 #: src/routes/_site/estilo.tsx
@@ -248,3 +462,23 @@ msgstr "Vagar, home page"
 #: src/components/visit.tsx
 msgid "We could not load the opening hours."
 msgstr "We could not load the opening hours."
+
+#: src/routes/_site/ementa.tsx
+msgid "What should we leave out?"
+msgstr "What should we leave out?"
+
+#: src/lib/menu.ts
+msgid "Wheat and carob bread, baked in the morning."
+msgstr "Wheat and carob bread, baked in the morning."
+
+#: src/lib/menu.ts
+msgid "White wine from the Algarve"
+msgstr "White wine from the Algarve"
+
+#: src/lib/menu.ts
+msgid "Whole mackerel"
+msgstr "Whole mackerel"
+
+#: src/routes/_site/ementa.tsx
+msgid "You can order {left} of {total}. The others are in the shade."
+msgstr "You can order {left} of {total}. The others are in the shade."
