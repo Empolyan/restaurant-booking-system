@@ -23,25 +23,36 @@ check_paths() {
 
 check_words() {
   [ -s "$words" ] || return 0
-  if grep -qiFf "$words"; then fail "private word found in $1"; fi
+  if grep -aqiFf "$words"; then fail "private word found in $1"; fi
 }
+
+check_identity() {
+  if grep -vE '^([^@]+@users\.noreply\.github\.com|noreply@github\.com)$'; then
+    fail "use your GitHub noreply address as the commit email"
+  fi
+}
+
+[ -s "$words" ] || echo "Note: no private word list at $words" >&2
 
 case "$1" in
   staged)
-    git diff --cached --name-only | check_paths
-    git diff --cached --name-only | check_words "a file name"
-    git diff --cached --text --unified=0 | grep '^+' | check_words "the staged changes"
-    git var GIT_AUTHOR_IDENT | grep -q 'users\.noreply\.github\.com>' \
-      || fail "use your GitHub noreply address as the commit email"
+    git -c core.quotePath=false diff --cached --name-only | check_paths
+    git -c core.quotePath=false diff --cached --name-only | check_words "a file name"
+    git diff --cached --text --unified=0 | grep -a '^+' | check_words "the staged changes"
+    { git var GIT_AUTHOR_IDENT; git var GIT_COMMITTER_IDENT; } \
+      | sed 's/.*<\(.*\)>.*/\1/' | check_identity
     "$(find_gitleaks)" git --staged --redact --no-banner
     ;;
   message)
     check_words "the commit message" < "$2"
+    "$(find_gitleaks)" stdin --redact --no-banner < "$2"
     ;;
   history)
-    git log --all --format= --name-only | sort -u | check_paths
-    git log --all --not --remotes -p --text --format='%an %ae %cn %ce %B' \
+    git -c core.quotePath=false log --all -m --format= --name-only | sort -u | check_paths
+    git log --all --not --remotes --format='%ae%n%ce' | check_identity
+    git log --all --not --remotes -m -p --text --format='%an %ae %cn %ce %B' \
       | check_words "unpushed commits"
-    "$(find_gitleaks)" git --redact --no-banner --log-opts=--all
+    git log --all --format=%B | "$(find_gitleaks)" stdin --redact --no-banner
+    "$(find_gitleaks)" git --redact --no-banner --log-opts="--all -m"
     ;;
 esac

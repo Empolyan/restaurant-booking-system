@@ -11,5 +11,10 @@ regex = '''(?i)(?:[a-z]:[\\/]+users[\\/]+|/c/users/|/home/(?:[a-z0-9._-]+)/|/use
 [[rules]]
 id = "postgres-url-with-password"
 description = "Database URL for a non-local host"
-regex = '''postgres(?:ql)?://[^\s:'"]+:[^\s@'"]+@(?:[a-z0-9-]+\.)+[a-z]{2,}'''
+regex = '''postgres(?:ql)?://[^\s:'"]+:[^\s@'"]+@[a-zA-Z0-9.-]+'''
 keywords = ["postgres"]
+
+[[rules.allowlists]]
+description = "Local development databases"
+regexTarget = "match"
+regexes = ['''@(?:localhost|127\.0\.0\.1)$''']
