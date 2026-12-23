@@ -1,16 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { expectAccessible, h1, openNavigation, prepareFilm } from '../helpers.ts'
 
-const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
 const photo = (page: Page) => page.getByRole('img', { name: 'Quatro cavalas' })
 const fire = (page: Page) => page.locator('canvas').first()
-
-/** Phones keep the links and the language behind a button. */
-async function openNavigation(page: Page) {
-  await expect(h1(page)).toBeVisible()
-  const button = page.getByRole('button', { name: /Abrir a navegação|Open the navigation/ })
-  if (await button.isVisible()) await button.click()
-}
 
 /** How bright a part of the screen is, from 0 to 255. Black photos give about 4. */
 async function brightness(page: Page, clip: { x: number; y: number; width: number; height: number }) {
@@ -28,21 +20,11 @@ async function brightness(page: Page, clip: { x: number; y: number; width: numbe
   }, picture)
 }
 
-/**
- * Test machines often have no graphics card, and drawing the fire then slows down
- * everything else. Only the tests about the fire light it, on a small screen.
- */
+// Only the tests about the fire light it, on a small screen.
 test.beforeEach(async ({ page }, { tags }) => {
   const lit = tags.includes('@fire')
   if (lit) await page.setViewportSize({ width: 640, height: 600 })
-  await page.addInitScript((lit) => {
-    const original = HTMLCanvasElement.prototype.getContext as (
-      ...args: unknown[]
-    ) => RenderingContext | null
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string) {
-      return lit ? original.call(this, type, { alpha: false, antialias: false }) : null
-    } as typeof HTMLCanvasElement.prototype.getContext
-  }, lit)
+  await prepareFilm(page, lit)
 })
 
 test('switches language and remembers it', async ({ page }) => {
@@ -404,8 +386,6 @@ for (const path of ['/', '/reservar', '/estilo']) {
     await page.goto(path)
     await expect(h1(page)).toBeVisible()
     if (path === '/') await expect(page.getByText('12:00–15:00')).toBeVisible()
-    const { violations } = await new AxeBuilder({ page }).analyze()
-    expect(violations).toEqual([])
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+    await expectAccessible(page)
   })
 }
