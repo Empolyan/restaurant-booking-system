@@ -1,13 +1,12 @@
 import { useLingui } from '@lingui/react/macro'
 import { ToggleButton } from 'react-aria-components'
-import { setMotionPaused, useMedia, useMotionPaused } from '../lib/motion'
+import { setMotionPaused, useFilmRunning, useMotionPaused } from '../lib/motion'
 
-/** Stops the fire and the candle. Visitors who prefer less motion never see them move. */
+/** Stops everything that moves by itself. Where nothing does, there is no button. */
 export function MotionToggle({ className }: { className: string }) {
   const { t } = useLingui()
   const paused = useMotionPaused()
-  const still = useMedia('(prefers-reduced-motion: reduce)')
-  if (still) return null
+  if (!useFilmRunning()) return null
 
   return (
     <ToggleButton

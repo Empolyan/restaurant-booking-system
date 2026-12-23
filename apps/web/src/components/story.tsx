@@ -8,7 +8,7 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react'
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Film, ScenePicture } from '../film/film'
 import { bread, clams, coals, figs, grill, pot, prawns, room } from '../film/scenes'
 import { intlLocale } from '../i18n'
@@ -44,6 +44,8 @@ const anchors = [
 export function Story() {
   const { t } = useLingui()
   const stacked = useMedia(noRoomForFilm)
+  const story = useRef<HTMLDivElement>(null)
+  useKeptPlace(story)
   const alts = [
     t`Four whole mackerel grilling over glowing charcoal`,
     t`Bowl of open clams with fresh herbs`,
@@ -90,28 +92,83 @@ export function Story() {
     <VisitWords key="visit" />,
   ]
 
-  return stacked ? (
-    scenes.map((scene, index) => (
-      <section
-        key={scene.photo}
-        id={anchors.find((anchor) => anchor.scene === index)?.id}
-        tabIndex={-1}
-        data-state="now"
-        className={`group/scene relative isolate flex overflow-hidden outline-none ${
-          index === 0 ? 'min-h-[max(100svh,34rem)]' : 'min-h-svh'
-        }`}
-      >
-        <ScenePicture scene={scene} alt={alts[index] ?? ''} eager={index === 0} />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-linear-to-t from-night to-night/20 lg:hidden upright:from-30% upright:to-transparent"
-        />
-        {words[index]}
-      </section>
-    ))
-  ) : (
-    <PinnedStory alts={alts} words={words} />
+  return (
+    <div ref={story}>
+      {stacked ? (
+        scenes.map((scene, index) => (
+          <section
+            key={scene.photo}
+            id={anchors.find((anchor) => anchor.scene === index)?.id}
+            tabIndex={-1}
+            data-state="now"
+            className={`group/scene relative isolate flex overflow-hidden outline-none ${
+              index === 0 ? 'min-h-[max(100svh,34rem)]' : 'min-h-svh'
+            }`}
+          >
+            <ScenePicture scene={scene} alt={alts[index] ?? ''} eager={index === 0} />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-linear-to-t from-night to-night/20 lg:hidden upright:from-30% upright:to-transparent"
+            />
+            {words[index]}
+          </section>
+        ))
+      ) : (
+        <PinnedStory alts={alts} words={words} />
+      )}
+    </div>
   )
+}
+
+const stepHeight = () => (step * innerHeight) / 100
+
+/**
+ * Keeps the scene when a phone is turned. The page then gets other heights, and maybe
+ * changes between the film and normal sections, so the same scroll offset is another scene.
+ */
+function useKeptPlace(story: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const layout = () =>
+      ['(max-aspect-ratio: 1/1)', noRoomForFilm].map((query) => matchMedia(query).matches).join()
+    let known = layout()
+    let scene = 0
+    // While the page is between two layouts, its scroll position means nothing.
+    let turning = false
+
+    // Normal sections are children of their own, and the film is a single one.
+    const parts = () => [...(story.current?.children ?? [])]
+    const remember = () => {
+      if (turning || layout() !== known) return
+      const tops = parts().map((part) => part.getBoundingClientRect().top)
+      scene =
+        tops.length > 1
+          ? Math.max(0, tops.filter((top) => top < innerHeight / 2).length - 1)
+          : Math.max(0, Math.min(scenes.length - 1, Math.round(-(tops[0] ?? 0) / stepHeight())))
+    }
+    const restore = () => {
+      if (layout() === known) return
+      known = layout()
+      turning = true
+      // After React has built the new layout.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const [first] = parts()
+          const target = parts().length > 1 ? parts()[scene] : first
+          const inFilm = parts().length > 1 ? 0 : scene * stepHeight()
+          const top = target?.getBoundingClientRect().top ?? 0
+          scrollBy({ top: top + inFilm, behavior: 'instant' })
+          requestAnimationFrame(() => (turning = false))
+        }),
+      )
+    }
+
+    addEventListener('scroll', remember, { passive: true })
+    addEventListener('resize', restore)
+    return () => {
+      removeEventListener('scroll', remember)
+      removeEventListener('resize', restore)
+    }
+  }, [story])
 }
 
 function PinnedStory({ alts, words }: { alts: string[]; words: ReactNode[] }) {
@@ -133,7 +190,7 @@ function PinnedStory({ alts, words }: { alts: string[]; words: ReactNode[] }) {
 
   const goTo = (scene: number) => {
     const top = section.current?.getBoundingClientRect().top ?? 0
-    scrollBy({ top: top + (scene * step * innerHeight) / 100, behavior: 'instant' })
+    scrollBy({ top: top + scene * stepHeight(), behavior: 'instant' })
   }
 
   return (
