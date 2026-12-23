@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import { eq } from 'drizzle-orm'
+import { inspect } from 'node:util'
+import { eq, sql } from 'drizzle-orm'
 import { describe, expect, test, vi } from 'vitest'
 import { bookings } from '../src/db/schema.ts'
 import { customer, fill, instant, row, setupApp } from './helpers.ts'
@@ -132,6 +133,7 @@ describe('validation', () => {
       [{ name: '   ' }, 'name'],
       [{ name: 'x'.repeat(101) }, 'name'],
       [{ name: 'a\u0000b' }, 'name'],
+      [{ name: '\u200b\u202e' }, 'name'],
       [{ email: 'secret-value' }, 'email'],
       [{ email: `${'x'.repeat(250)}@example.com` }, 'email'],
       [{ phone: 'secret-value' }, 'phone'],
@@ -172,11 +174,15 @@ describe('validation', () => {
 
   test('unexpected errors reveal and log nothing personal', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    clock.now = null as never
-    const { status, body } = await book(day, '19:30')
+    // A failed query is the risky case: its error carries the customer's details.
+    await db.execute(sql`alter table bookings add constraint always_fails check (false)`)
+    const { status, body } = await book(day, '19:30').finally(() =>
+      db.execute(sql`alter table bookings drop constraint always_fails`),
+    )
     expect(status).toBe(500)
     expect(body.error).toBe('internal_error')
-    expect(JSON.stringify([body, log.mock.calls])).not.toContain('example.com')
+    expect(log).toHaveBeenCalled()
+    expect(inspect([body, log.mock.calls], { depth: null })).not.toContain('example.com')
     log.mockRestore()
   })
 })

@@ -88,3 +88,14 @@ test('simultaneous changes and new bookings never fail or overlap', async () => 
   expect(statuses.every((status) => [200, 201, 409].includes(status))).toBe(true)
   expect(await db.$count(bookings)).toBe(6 + results.slice(6).filter((r) => r.status === 201).length)
 })
+
+test('a change that waits for a cancellation does not go through', async () => {
+  const { body } = await book(day, '19:30')
+  let request
+  await db.transaction(async (tx) => {
+    await tx.update(bookings).set({ status: 'cancelled' })
+    request = call('PATCH', '/bookings/manage', { name: 'Eva Example' }, body.manageToken)
+    await someoneWaits()
+  })
+  expect(await request).toMatchObject({ status: 409, body: { error: 'booking_not_active' } })
+})

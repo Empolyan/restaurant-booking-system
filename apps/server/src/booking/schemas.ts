@@ -18,8 +18,11 @@ const instant = z.iso.datetime().openapi({ example: '2027-03-10T19:30:00Z' })
 const noControls = (text: string) => !/\p{Cc}/u.test(text)
 const onlyLineBreaks = (text: string) => noControls(text.replace(/[\r\n\t]/g, ''))
 
+// Without this, a name of invisible characters would look blank to staff.
+const hasLetter = (text: string) => /\p{L}/u.test(text)
+
 const contact = {
-  name: z.string().trim().min(1).max(maxLength.name).refine(noControls),
+  name: z.string().trim().min(1).max(maxLength.name).refine(noControls).refine(hasLetter),
   email: z.email().max(maxLength.email),
   phone: z
     .string()
