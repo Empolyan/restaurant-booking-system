@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import createClient from 'openapi-fetch'
 import type { components, paths } from '../api/schema'
+import { isResting } from './rest'
 import { minutesOf } from './time'
 
 type Schemas = components['schemas']
@@ -122,7 +123,7 @@ export const dayQuery = (date: string) =>
       }
     },
     // While the tab is hidden nothing is asked. On return it is, whatever the age of the data.
-    refetchInterval: 7000,
+    refetchInterval: () => !isResting() && 7000,
     refetchOnWindowFocus: 'always',
     // Trying without a connection as well shows when the data got old.
     networkMode: 'always',

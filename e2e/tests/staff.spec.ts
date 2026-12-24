@@ -446,6 +446,28 @@ test.describe('during service', () => {
     await expect(list(page, 'Por chegar').getByRole('link', { name: 'A. E.' })).toBeVisible()
   })
 
+  test('stops asking when nobody touches the demo for long, and says so', async ({ page }) => {
+    const day = await emptyDay(page)
+    await page.clock.install()
+    await page.goto(`/painel?dia=${day.date}`)
+    await expect(page.getByRole('link', { name: 'Nova reserva' }).first()).toBeVisible()
+    let asked = 0
+    await page.route('**/api/staff/day?*', async (route) => {
+      asked += 1
+      await route.continue()
+    })
+    await page.clock.runFor('31:00')
+    await expect(page.getByText('Em pausa. O dia estava assim às')).toBeVisible()
+    asked = 0
+    await page.clock.runFor('05:00')
+    expect(asked).toBe(0)
+
+    await day.book({ time: '20:00', name: 'Ana Exemplo' })
+    await page.keyboard.press('Shift')
+    await expect(page.getByRole('link', { name: 'A. E.' })).toBeVisible()
+    await expect(page.getByText('Em pausa')).toHaveCount(0)
+  })
+
   test('signing in never leads to another site', async ({ page, baseURL }) => {
     await page.route('https://example.com/**', (route) => route.fulfill({ body: 'Another site' }))
     await page.goto('/painel/entrar?volta=https://example.com/')

@@ -16,11 +16,12 @@ interface DayHeaderProps {
   date: string
   clock: Clock
   day: Day | undefined
-  /** When the shown data arrived, if the last attempt to renew it failed. */
+  /** When the shown data arrived, if the last attempt to renew it failed or none is made. */
   updatedAt: number | undefined
+  isPaused: boolean
 }
 
-export function DayHeader({ date, clock, day, updatedAt }: DayHeaderProps) {
+export function DayHeader({ date, clock, day, updatedAt, isPaused }: DayHeaderProps) {
   const { t, i18n } = useLingui()
   const title = formatDate(date, intlLocale(i18n.locale), clock.date.slice(0, 4))
   const isToday = date === clock.date
@@ -40,7 +41,7 @@ export function DayHeader({ date, clock, day, updatedAt }: DayHeaderProps) {
             <Icon name="forward" />
           </DayLink>
         </div>
-        <Totals day={day} updatedAt={updatedAt} />
+        <Totals day={day} updatedAt={updatedAt} isPaused={isPaused} />
         {!isToday && (
           <DayLink date={clock.date} clock={clock} className={plainStyle}>
             <Trans>Back to today</Trans>
@@ -116,16 +117,20 @@ const totalsStyle =
   'sm:max-xl:order-last sm:max-xl:min-h-7 sm:max-xl:basis-full xl:ml-3 xl:flex-none'
 
 /** How the day stands, in one line, or since when nobody knows. It keeps its height. */
-function Totals({ day, updatedAt }: Pick<DayHeaderProps, 'day' | 'updatedAt'>) {
+function Totals({ day, updatedAt, isPaused }: Pick<DayHeaderProps, 'day' | 'updatedAt' | 'isPaused'>) {
   const words = useWords()
   const { t, i18n } = useLingui()
   if (!day) return <p className={totalsStyle} />
   if (updatedAt !== undefined) {
+    const time = formatTime(updatedAt, intlLocale(i18n.locale))
     return (
-      <p role="status" className={`${totalsStyle} !text-danger font-medium`}>
-        <Trans>
-          No connection. This is how the day stood at {formatTime(updatedAt, intlLocale(i18n.locale))}.
-        </Trans>
+      <p
+        role="status"
+        className={`${totalsStyle} font-medium ${isPaused ? '!text-ochre' : '!text-danger'}`}
+      >
+        {isPaused
+          ? t`Paused. This is how the day stood at ${time}.`
+          : t`No connection. This is how the day stood at ${time}.`}
       </p>
     )
   }

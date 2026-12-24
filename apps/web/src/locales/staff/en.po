@@ -385,10 +385,9 @@ msgstr "No bookings yet."
 msgid "No connection to the restaurant's system. Check the network and try again."
 msgstr "No connection to the restaurant's system. Check the network and try again."
 
-#. placeholder {0}: formatTime(updatedAt, intlLocale(i18n.locale))
 #: src/staff/day-header.tsx
-msgid "No connection. This is how the day stood at {0}."
-msgstr "No connection. This is how the day stood at {0}."
+msgid "No connection. This is how the day stood at {time}."
+msgstr "No connection. This is how the day stood at {time}."
 
 #. placeholder {0}: timeOf(draft.time)
 #: src/staff/booking-form.tsx
@@ -451,6 +450,10 @@ msgstr "Password"
 #: src/staff/words.ts
 msgid "Past the time"
 msgstr "Past the time"
+
+#: src/staff/day-header.tsx
+msgid "Paused. This is how the day stood at {time}."
+msgstr "Paused. This is how the day stood at {time}."
 
 #: src/staff/booking-details.tsx
 #: src/staff/booking-form.tsx

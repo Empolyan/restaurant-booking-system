@@ -385,10 +385,9 @@ msgstr "Ainda sem reservas."
 msgid "No connection to the restaurant's system. Check the network and try again."
 msgstr "Sem ligação ao sistema do restaurante. Verifica a rede e tenta outra vez."
 
-#. placeholder {0}: formatTime(updatedAt, intlLocale(i18n.locale))
 #: src/staff/day-header.tsx
-msgid "No connection. This is how the day stood at {0}."
-msgstr "Sem ligação. O dia estava assim às {0}."
+msgid "No connection. This is how the day stood at {time}."
+msgstr "Sem ligação. O dia estava assim às {time}."
 
 #. placeholder {0}: timeOf(draft.time)
 #: src/staff/booking-form.tsx
@@ -451,6 +450,10 @@ msgstr "Palavra-passe"
 #: src/staff/words.ts
 msgid "Past the time"
 msgstr "Passou da hora"
+
+#: src/staff/day-header.tsx
+msgid "Paused. This is how the day stood at {time}."
+msgstr "Em pausa. O dia estava assim às {time}."
 
 #: src/staff/booking-details.tsx
 #: src/staff/booking-form.tsx
