@@ -43,9 +43,9 @@ the running app, tests pass, this file is current and the code is merged.
 
 ## Phase 5: online
 
-- [ ] Neon and Vercel
-- [ ] Demo data, daily reset, masked contacts and booking limits. The reset also removes
-      what visitors booked, on the site and in the demo.
+- [x] Ready for Vercel: one project, security headers, migrations in the build
+- [x] Demo data, daily reset, masked contacts and booking limits
+- [ ] Accounts, first deployment and a check of the live site
 
 ## Phase 6: showcase
 
@@ -70,6 +70,14 @@ the running app, tests pass, this file is current and the code is merged.
   Both the API and the dashboard follow this, because the constraint cannot know it.
 - For a moment after a status change, a second press in the same place does nothing, so a
   double click never reaches the next booking.
+- Site and API are one Vercel project with an `api` folder. Vercel's "Services", made for
+  this, are still in beta, and their docs do not say how headers and cron jobs work there.
+- The API is bundled before Vercel sees it. Its own compiler cannot follow the packages of
+  a pnpm workspace and reported errors that are none.
+- Invented bookings carry the moments when their guests come and go. Whoever opens a day
+  brings them up to date, so the dashboard shows a believable evening at any time without
+  a job that runs all day. A booking that someone touches stops following the clock.
+- One address can make 10 new bookings a day. Only a keyed hash of the address is stored.
 - The restaurant is called Vagar, Portuguese for taking your time.
 - The first design, drawn as a house front, was rejected by the owner. The second is
   cinematic: dark, one large photo at a time, thin type and slow movement.
