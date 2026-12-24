@@ -265,12 +265,9 @@ test.describe('during service', () => {
     )
     // Another row does not have to wait.
     await page.getByRole('button', { name: 'Saiu C. I.' }).click()
-    await expect(message(page)).toContainText('C. I. saiu')
-    expect(await day.bookings()).toMatchObject([
-      { name: 'A. E.', status: 'completed' },
-      { name: 'B. M.', status: 'seated' },
-      { name: 'C. I.', status: 'completed' },
-    ])
+    // Not the message: the answer to the first press can come last.
+    const statuses = async () => (await day.bookings()).map(({ status }) => status)
+    await expect.poll(statuses).toEqual(['completed', 'seated', 'completed'])
 
     await book('21:00', 'confirmed')
     await returnToTab(page)
@@ -279,12 +276,9 @@ test.describe('during service', () => {
       coming.getByRole('link', { name: 'A. E.' }).isHidden(),
     )
     await page.getByRole('button', { name: 'Chegou C. I.' }).click()
-    await expect(message(page)).toContainText('C. I. chegou')
-    expect((await day.bookings()).slice(3)).toMatchObject([
-      { name: 'A. E.', status: 'seated' },
-      { name: 'B. M.', status: 'confirmed' },
-      { name: 'C. I.', status: 'seated' },
-    ])
+    await expect
+      .poll(async () => (await statuses()).slice(3))
+      .toEqual(['seated', 'confirmed', 'seated'])
   })
 
   test('does not go two steps at once in the details', async ({ page }) => {
