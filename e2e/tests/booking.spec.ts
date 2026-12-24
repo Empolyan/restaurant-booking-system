@@ -453,7 +453,7 @@ test('books a second table, whatever was typed while the first went through', as
   const day = await findDay(request, 2, ['12:30', '19:30'])
   const { promise: held, resolve: release } = Promise.withResolvers<undefined>()
   // The code of the next page takes its time, and the form is still there.
-  await page.route(/\/reserva\.tsx\?.*split/, async (route) => {
+  await page.route(/\/reserva\.tsx\?.*split|\/assets\/reserva-/, async (route) => {
     await held
     await route.continue()
   })

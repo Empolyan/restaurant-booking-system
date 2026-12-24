@@ -23,6 +23,8 @@ export function useProblemText() {
         return t`It is too late to book this time. Choose a later one.`
       case 'too_far_ahead':
         return t`We do not take bookings that far ahead yet. Choose an earlier day.`
+      case 'too_many_bookings':
+        return t`This is a demonstration, so each internet connection can only make a few bookings a day. You can book again tomorrow.`
       case 'validation_error':
         return t`Something is missing or not quite right. Check the fields above.`
       case 'booking_not_found':

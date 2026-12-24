@@ -63,6 +63,7 @@ const createBookingRoute = createRoute({
     201: json(Booking, 'Booked'),
     409: failure('`slot_unavailable`, with suggestions'),
     ...bodyFailures,
+    429: failure('`too_many_bookings`: the limit of new bookings from one address per day'),
   },
 })
 
@@ -102,7 +103,13 @@ const cancelBookingRoute = createRoute({
   },
 })
 
-export function addBookingRoutes(app: OpenAPIHono, db: Database, now: () => Temporal.Instant) {
+export function addBookingRoutes(
+  app: OpenAPIHono,
+  db: Database,
+  now: () => Temporal.Instant,
+  /** Whose new bookings are limited, or nobody. */
+  limitedVisitor: (c: Context) => string | undefined,
+) {
   app.openAPIRegistry.registerComponent('securitySchemes', 'manageToken', {
     type: 'http',
     scheme: 'bearer',
@@ -156,7 +163,8 @@ export function addBookingRoutes(app: OpenAPIHono, db: Database, now: () => Temp
   })
 
   app.openapi(createBookingRoute, async (c) => {
-    const { booking, isNew } = await createBooking(db, c.req.valid('json'), now())
+    const input = c.req.valid('json')
+    const { booking, isNew } = await createBooking(db, input, now(), limitedVisitor(c))
     return c.json(view(booking, now()), isNew ? 201 : 200)
   })
 

@@ -26,6 +26,8 @@ export const config = {
 
   /** Attempts from one address, with the window in seconds. */
   signInLimit: { window: 60, max: 5 },
+  /** New bookings from one address, on the site and in the demo together. Staff have no limit. */
+  bookingLimit: { hours: 24, max: 10 },
 
   maxSuggestions: 4,
   maxBodyBytes: 10_000,

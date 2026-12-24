@@ -74,6 +74,17 @@ the project can run side by side.
   look at them and fix what is off.
 - WCAG AA: keyboard, contrast, visible focus, reduced motion.
 
+## Online
+
+- One Vercel project, set up in `vercel.json`: the site as static files, and the API as
+  one function, `api/index.js`, which `pnpm build` compiles from `apps/server/src/vercel.ts`.
+- Only `main` is deployed. The build also applies migrations and renews the demo data.
+- Vercel holds `DATABASE_URL` (pooled), `DATABASE_URL_UNPOOLED` (for migrations),
+  `BETTER_AUTH_SECRET` and `CRON_SECRET`. The address of the site comes from Vercel.
+- The security headers are in `vercel.json` too. `pnpm dev` does not send them, so check
+  the built site before relying on a new kind of script, image or connection.
+- Every night `/api/cron/reset` removes all bookings and invents new ones.
+
 ## Git
 
 - One branch and one pull request per phase. Small commits, Conventional Commits.

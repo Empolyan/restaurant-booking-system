@@ -385,10 +385,9 @@ msgstr "Ainda sem reservas."
 msgid "No connection to the restaurant's system. Check the network and try again."
 msgstr "Sem ligação ao sistema do restaurante. Verifica a rede e tenta outra vez."
 
-#. placeholder {0}: formatTime(updatedAt, intlLocale(i18n.locale))
 #: src/staff/day-header.tsx
-msgid "No connection. This is how the day stood at {0}."
-msgstr "Sem ligação. O dia estava assim às {0}."
+msgid "No connection. This is how the day stood at {time}."
+msgstr "Sem ligação. O dia estava assim às {time}."
 
 #. placeholder {0}: timeOf(draft.time)
 #: src/staff/booking-form.tsx
@@ -451,6 +450,10 @@ msgstr "Palavra-passe"
 #: src/staff/words.ts
 msgid "Past the time"
 msgstr "Passou da hora"
+
+#: src/staff/day-header.tsx
+msgid "Paused. This is how the day stood at {time}."
+msgstr "Em pausa. O dia estava assim às {time}."
 
 #: src/staff/booking-details.tsx
 #: src/staff/booking-form.tsx
@@ -600,6 +603,10 @@ msgstr "A demo não está disponível neste momento."
 #: src/staff/sign-in.tsx
 msgid "The demo is shared by every visitor and starts over regularly. The contact details of people who book on the site stay hidden."
 msgstr "A demo é partilhada por todos os visitantes e recomeça com regularidade. Os contactos de quem reserva no site ficam escondidos."
+
+#: src/staff/failure-text.ts
+msgid "The demo takes only a few new bookings a day from each internet connection. Everything else still works."
+msgstr "A demo só aceita algumas reservas novas por dia de cada ligação à internet. Tudo o resto continua a funcionar."
 
 #: src/staff/failure-text.ts
 msgid "The email or the password is not right."

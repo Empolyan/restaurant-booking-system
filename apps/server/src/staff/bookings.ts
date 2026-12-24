@@ -12,6 +12,7 @@ import { allowedStatuses, isActive } from '../booking/statuses.ts'
 import { config } from '../config.ts'
 import type { Database } from '../db/client.ts'
 import { bookings, tables, type Booking } from '../db/schema.ts'
+import { followClock } from '../demo-clock.ts'
 import { ApiError } from '../errors.ts'
 import { isContactHidden, type Role } from './view.ts'
 
@@ -20,7 +21,7 @@ export async function loadDay(db: Database, date: string, now: Temporal.Instant)
   const day = Temporal.PlainDate.from(date)
   const midnight = (on: Temporal.PlainDate) => on.toZonedDateTime(config.timezone).toInstant()
 
-  const found = await db
+  const stored = await db
     .select()
     .from(bookings)
     .where(
@@ -30,6 +31,7 @@ export async function loadDay(db: Database, date: string, now: Temporal.Instant)
       ),
     )
     .orderBy(asc(bookings.startsAt), asc(bookings.tableId), asc(bookings.id))
+  const found = await followClock(db, stored, now)
   const expected = found.filter(({ status }) => status !== 'cancelled' && status !== 'no_show')
   const seated = found.filter(({ status }) => status === 'seated')
   const countTables = (list: Booking[]) => new Set(list.map(({ tableId }) => tableId)).size
@@ -55,7 +57,8 @@ export const createStaffBooking = (
   db: Database,
   input: Omit<NewBooking, 'locale'>,
   now: Temporal.Instant,
-) => insertBooking(db, { ...input, locale: 'pt' }, staffLimits(now))
+  visitor: string | undefined,
+) => insertBooking(db, { ...input, locale: 'pt' }, staffLimits(now), visitor)
 
 export function changeStaffBooking(
   db: Database,

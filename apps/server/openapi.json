@@ -267,6 +267,7 @@
               "too_late",
               "too_far_ahead",
               "too_many_requests",
+              "too_many_bookings",
               "internal_error",
               "demo_unavailable"
             ],
@@ -1174,6 +1175,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_bookings`: the limit of new bookings from one address per day",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -1719,6 +1730,16 @@
           },
           "422": {
             "description": "`validation_error`, `invalid_time`, `closed` or `too_late`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_bookings`: only in the demo, with the bookings made on the site",
             "content": {
               "application/json": {
                 "schema": {

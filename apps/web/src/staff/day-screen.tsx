@@ -14,6 +14,7 @@ import { Loading } from './loading'
 import { Notices } from './notices'
 import { Panel } from './panel'
 import { usePressGuard } from './press-guard'
+import { useRest } from './rest'
 import { nowOn, useClock } from './time'
 import { Timeline } from './timeline'
 import { TopBar, ViewBar } from './top-bar'
@@ -38,6 +39,7 @@ export function DayScreen() {
   const panel = usePanel()
   useFocusAfterChange(day.data)
   usePressGuard()
+  const isPaused = useRest(session?.user.role === 'demo')
   const isPhone = useMedia(phone)
   const failed = day.error ?? rules.error
 
@@ -55,7 +57,8 @@ export function DayScreen() {
             date={date}
             clock={clock}
             day={day.data}
-            updatedAt={day.isError && session ? day.dataUpdatedAt : undefined}
+            updatedAt={(day.isError && session) || isPaused ? day.dataUpdatedAt : undefined}
+            isPaused={isPaused}
           />
         </div>
         <Views

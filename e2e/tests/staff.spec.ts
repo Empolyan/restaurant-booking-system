@@ -265,12 +265,9 @@ test.describe('during service', () => {
     )
     // Another row does not have to wait.
     await page.getByRole('button', { name: 'Saiu C. I.' }).click()
-    await expect(message(page)).toContainText('C. I. saiu')
-    expect(await day.bookings()).toMatchObject([
-      { name: 'A. E.', status: 'completed' },
-      { name: 'B. M.', status: 'seated' },
-      { name: 'C. I.', status: 'completed' },
-    ])
+    // Not the message: the answer to the first press can come last.
+    const statuses = async () => (await day.bookings()).map(({ status }) => status)
+    await expect.poll(statuses).toEqual(['completed', 'seated', 'completed'])
 
     await book('21:00', 'confirmed')
     await returnToTab(page)
@@ -279,12 +276,9 @@ test.describe('during service', () => {
       coming.getByRole('link', { name: 'A. E.' }).isHidden(),
     )
     await page.getByRole('button', { name: 'Chegou C. I.' }).click()
-    await expect(message(page)).toContainText('C. I. chegou')
-    expect((await day.bookings()).slice(3)).toMatchObject([
-      { name: 'A. E.', status: 'seated' },
-      { name: 'B. M.', status: 'confirmed' },
-      { name: 'C. I.', status: 'seated' },
-    ])
+    await expect
+      .poll(async () => (await statuses()).slice(3))
+      .toEqual(['seated', 'confirmed', 'seated'])
   })
 
   test('does not go two steps at once in the details', async ({ page }) => {
@@ -450,6 +444,28 @@ test.describe('during service', () => {
     await page.getByRole('button', { name: 'Chegou A. E.' }).click()
     await expect(message(page)).toContainText('Sem ligação ao sistema do restaurante.')
     await expect(list(page, 'Por chegar').getByRole('link', { name: 'A. E.' })).toBeVisible()
+  })
+
+  test('stops asking when nobody touches the demo for long, and says so', async ({ page }) => {
+    const day = await emptyDay(page)
+    await page.clock.install()
+    await page.goto(`/painel?dia=${day.date}`)
+    await expect(page.getByRole('link', { name: 'Nova reserva' }).first()).toBeVisible()
+    let asked = 0
+    await page.route('**/api/staff/day?*', async (route) => {
+      asked += 1
+      await route.continue()
+    })
+    await page.clock.runFor('31:00')
+    await expect(page.getByText('Em pausa. O dia estava assim às')).toBeVisible()
+    asked = 0
+    await page.clock.runFor('05:00')
+    expect(asked).toBe(0)
+
+    await day.book({ time: '20:00', name: 'Ana Exemplo' })
+    await page.keyboard.press('Shift')
+    await expect(page.getByRole('link', { name: 'A. E.' })).toBeVisible()
+    await expect(page.getByText('Em pausa')).toHaveCount(0)
   })
 
   test('signing in never leads to another site', async ({ page, baseURL }) => {

@@ -11,6 +11,8 @@ export interface AuthSettings {
   /** Where the site and the API are served. No other origin can send changes. */
   origin: string
   secret: string
+  /** What the daily reset has to send along. */
+  cronSecret: string
   limitAttempts: boolean
 }
 

@@ -1,4 +1,4 @@
-import { eq, sql } from 'drizzle-orm'
+import { desc, eq, sql } from 'drizzle-orm'
 import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { createApp } from '../src/app.ts'
 import { demoEmail, saveDemoAccount, saveStaffAccount } from '../src/auth/accounts.ts'
@@ -74,11 +74,11 @@ describe('sign-in', () => {
     for (let i = 0; i < 5; i++) expect((await guess('192.0.2.1')).status).toBe(401)
     expect(await errorOf(await guess('192.0.2.1'))).toEqual([429, 'too_many_requests'])
     expect((await guess('192.0.2.2')).status).toBe(401)
-    const counts = await db.select().from(rateLimits).orderBy(rateLimits.key)
-    expect(counts.map(({ key, count }) => [key, count])).toEqual([
-      ['192.0.2.1|/sign-in/email', 5],
-      ['192.0.2.2|/sign-in/email', 1],
-    ])
+    const counts = await db.select().from(rateLimits).orderBy(desc(rateLimits.count))
+    expect(counts.map(({ count }) => count)).toEqual([5, 1])
+    // The address itself is not stored.
+    for (const { key } of counts) expect(key).toMatch(/^[0-9a-f:]{39}\|\/sign-in\/email$/)
+    expect(JSON.stringify(counts)).not.toContain('192.0.2')
   })
 
   test('an unexpected error reveals and logs nothing personal', async () => {
@@ -246,23 +246,34 @@ describe('environment', () => {
     DATABASE_URL: 'postgres://app:app@localhost/restaurant',
     BETTER_AUTH_URL: 'http://localhost:5273',
     BETTER_AUTH_SECRET: 'local-only-secret-for-development-0000',
+    CRON_SECRET: 'local-only-cron-secret-for-development',
   }
   const secret = 'x'.repeat(32)
+  const cronSecret = 'y'.repeat(32)
 
   test('local values work only for local development', () => {
     expect(readEnv(local).auth).toEqual({
       origin: 'http://localhost:5273',
       secret: local.BETTER_AUTH_SECRET,
+      cronSecret: local.CRON_SECRET,
       limitAttempts: false,
     })
-    expect(() => readEnv({ ...local, NODE_ENV: 'production' })).toThrow('BETTER_AUTH_SECRET')
-    const site = { ...local, BETTER_AUTH_URL: 'https://vagar.example.com' }
-    expect(() => readEnv(site)).toThrow('BETTER_AUTH_SECRET')
-    expect(readEnv({ ...site, BETTER_AUTH_SECRET: secret }).auth).toEqual({
-      origin: 'https://vagar.example.com',
-      secret,
-      limitAttempts: true,
-    })
+    const own = { BETTER_AUTH_SECRET: secret, CRON_SECRET: cronSecret }
+    for (const production of [
+      { NODE_ENV: 'production' },
+      { BETTER_AUTH_URL: 'https://vagar.example.com' },
+    ]) {
+      for (const name of ['BETTER_AUTH_SECRET', 'CRON_SECRET'] as const) {
+        const env = { ...local, ...production, ...own, [name]: local[name] }
+        expect(() => readEnv(env)).toThrow(name)
+      }
+      expect(readEnv({ ...local, ...production, ...own }).auth).toEqual({
+        origin: production.BETTER_AUTH_URL ?? local.BETTER_AUTH_URL,
+        secret,
+        cronSecret,
+        limitAttempts: true,
+      })
+    }
   })
 
   test('refuses missing or weak values', () => {
@@ -271,8 +282,14 @@ describe('environment', () => {
       { BETTER_AUTH_URL: undefined },
       { BETTER_AUTH_SECRET: undefined },
       { BETTER_AUTH_SECRET: 'short' },
+      { CRON_SECRET: undefined },
+      { CRON_SECRET: 'x'.repeat(31) },
       { BETTER_AUTH_URL: 'vagar.example.com' },
-      { BETTER_AUTH_URL: 'http://vagar.example.com', BETTER_AUTH_SECRET: secret },
+      {
+        BETTER_AUTH_URL: 'http://vagar.example.com',
+        BETTER_AUTH_SECRET: secret,
+        CRON_SECRET: cronSecret,
+      },
     ]
     for (const change of broken) expect(() => readEnv({ ...local, ...change })).toThrow()
   })

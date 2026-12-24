@@ -34,6 +34,15 @@ declare module '@tanstack/react-router' {
   }
 }
 
+// A new version of the site replaces its files, and a page that was open still asks for the old ones.
+window.addEventListener('vite:preloadError', (event) => {
+  const lastReload = Number(sessionStorage.getItem('reloaded'))
+  if (Date.now() - lastReload < 60_000) return
+  sessionStorage.setItem('reloaded', String(Date.now()))
+  event.preventDefault()
+  location.reload()
+})
+
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element')
 

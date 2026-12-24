@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch-path=src src/index.ts",
+    "build": "vite build --ssr src/vercel.ts",
+    "preview": "node src/index.ts",
     "openapi": "node scripts/write-openapi.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=../../.env scripts/migrate.ts",
@@ -16,6 +18,7 @@
   "dependencies": {
     "@hono/node-server": "^2.1.13",
     "@hono/zod-openapi": "^1.6.5",
+    "@vercel/functions": "^4.0.7",
     "better-auth": "~1.7.31",
     "drizzle-orm": "~0.45.4",
     "hono": "^4.13.28",
@@ -25,6 +28,7 @@
   "devDependencies": {
     "@types/pg": "^8.23.1",
     "drizzle-kit": "~0.31.11",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }
 }

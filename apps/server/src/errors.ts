@@ -21,6 +21,7 @@ const errors = {
   too_late: [422, 'This time has passed or is too soon to book.'],
   too_far_ahead: [422, 'This date is too far ahead to book.'],
   too_many_requests: [429, 'Too many attempts. Try again in a minute.'],
+  too_many_bookings: [429, 'This is a demonstration, with a limit of bookings per day.'],
   internal_error: [500, 'Something went wrong.'],
   demo_unavailable: [503, 'The demo account has not been created.'],
 } as const

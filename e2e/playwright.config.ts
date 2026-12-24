@@ -25,7 +25,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm dev',
+    // CI tests the site as it was built, with the headers that Vercel sends.
+    command: process.env.CI ? 'pnpm preview' : 'pnpm dev',
     cwd: '..',
     url: `${site}/api/health`,
     reuseExistingServer: !process.env.CI,

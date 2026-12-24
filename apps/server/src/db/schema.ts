@@ -58,6 +58,12 @@ export const bookings = pgTable(
     locale: locale().notNull(),
     /** The contact details come from the demo data, so anyone may see them. */
     invented: boolean().notNull().default(false),
+    /**
+     * When the guests of an invented booking come and go, until someone touches the
+     * booking. With only `leavesAt` nobody comes, and that is when someone notes it.
+     */
+    arrivesAt: instant('arrives_at'),
+    leavesAt: instant('leaves_at'),
     createdAt: instant('created_at').notNull().default(sql`now()`),
   },
   // An empty range overlaps nothing, so it would slip past the exclusion constraint.
@@ -65,6 +71,16 @@ export const bookings = pgTable(
 )
 
 export type Booking = typeof bookings.$inferSelect
+
+/**
+ * One row for each new booking of the last day, to limit how many one visitor makes.
+ * `visitor` stands for an address that cannot be read from it.
+ */
+export const visitorBookings = pgTable(
+  'visitor_bookings',
+  { visitor: text().notNull(), madeAt: instant('made_at').notNull() },
+  (table) => [index().on(table.visitor)],
+)
 
 export const userRole = pgEnum('user_role', ['staff', 'demo'])
 
