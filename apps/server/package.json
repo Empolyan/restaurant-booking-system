@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node --watch-path=src src/index.ts",
     "build": "vite build --ssr src/vercel.ts",
+    "preview": "node src/index.ts",
     "openapi": "node scripts/write-openapi.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=../../.env scripts/migrate.ts",
