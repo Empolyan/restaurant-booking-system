@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import createClient from 'openapi-fetch'
 import type { components, paths } from '../api/schema'
+import { isTimeout, patienceMs } from '../lib/patience'
 import { isResting } from './rest'
 import { minutesOf } from './time'
 
@@ -22,17 +23,13 @@ export class Failure extends Error {
   }
 }
 
-/** Longer than a slow answer takes, and short enough to try again while a guest waits. */
-const patienceMs = 10_000
-
 /** Gives up in the end. Otherwise a change could still arrive when nobody expects it any more. */
 async function ask(request: Request) {
   try {
     return await fetch(request, { signal: AbortSignal.timeout(patienceMs) })
   } catch (error) {
-    const isLate = error instanceof DOMException && error.name === 'TimeoutError'
     // A change may have arrived all the same, and that has to be said.
-    throw new Failure(isLate && request.method !== 'GET' ? 'no_answer' : 'unreachable')
+    throw new Failure(isTimeout(error) && request.method !== 'GET' ? 'no_answer' : 'unreachable')
   }
 }
 

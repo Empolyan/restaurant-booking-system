@@ -246,6 +246,16 @@ test('keeps everything when the connection or the server fails', async ({ page, 
   await expect(page.locator('dl')).toContainText('Ana Paciente')
 })
 
+test('gives up on a server that never answers, and can ask again', async ({ page }) => {
+  await page.route('**/api/config', () => new Promise<void>(() => {}))
+  await page.goto('/reservar')
+  const retry = page.getByRole('button', { name: 'Tentar outra vez' })
+  await expect(retry).toBeVisible({ timeout: 15_000 })
+  await page.unroute('**/api/config')
+  await retry.click()
+  await expect(page.getByRole('heading', { name: 'Quantos são?' })).toBeFocused()
+})
+
 test('leads from a full day to one with a table', async ({ page, request }) => {
   const day = await findDay(request, 2, ['19:30'])
   await page.route('**/api/availability?*', (route) => {

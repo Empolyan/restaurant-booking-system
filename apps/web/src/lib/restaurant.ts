@@ -1,5 +1,6 @@
 import { queryOptions, skipToken } from '@tanstack/react-query'
 import { api } from '../api/client'
+import { isTimeout } from './patience'
 
 export const repositoryUrl = 'https://github.com/Empolyan/restaurant-booking-system'
 
@@ -10,6 +11,8 @@ export const contact = {
   street: 'Rua do Faz de Conta, 0',
 }
 
+const retry = (failures: number, error: Error) => failures < 3 && !isTimeout(error)
+
 /** Opening hours and booking rules, from the server so that they exist only once. */
 export const rulesQuery = queryOptions({
   queryKey: ['rules'],
@@ -19,6 +22,7 @@ export const rulesQuery = queryOptions({
     return data
   },
   staleTime: 60_000,
+  retry,
 })
 export type Rules = Awaited<ReturnType<NonNullable<typeof rulesQuery.queryFn>>>
 
@@ -44,6 +48,7 @@ export const nextTableQuery = (partySize: number, rules: Rules | undefined) =>
         }
       : skipToken,
     staleTime: 60_000,
+    retry,
   })
 
 /** "today" or "tomorrow" by the visitor's own calendar, otherwise the weekday. */
