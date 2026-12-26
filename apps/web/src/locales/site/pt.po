@@ -46,8 +46,8 @@ msgid "All changed"
 msgstr "Está mudado"
 
 #: src/routes/_site/privacidade.tsx
-msgid "Anyone can try the staff dashboard, and move or cancel bookings there. Yours shows your initials and what the table needs, such as the day, the time and the number of people. Your name, email, phone and notes stay hidden."
-msgstr "Qualquer pessoa pode experimentar o painel da equipa, e lá mudar ou cancelar reservas. A tua mostra as tuas iniciais e o que a mesa precisa, como o dia, a hora e o número de pessoas. O nome, o email, o telefone e as notas ficam escondidos."
+msgid "Anyone can try the staff dashboard, and move or cancel bookings there. Yours shows your initials and the details of the table, such as the day, the time and the number of people. Your name, email, phone and notes stay hidden."
+msgstr "Qualquer pessoa pode experimentar o painel da equipa e mudar ou cancelar reservas. Na tua veem-se as iniciais e os dados da mesa, como o dia, a hora e o número de pessoas. O nome, o email, o telefone e as notas ficam escondidos."
 
 #: src/components/booking-form.tsx
 msgid "Anything else? (optional)"
@@ -85,6 +85,10 @@ msgstr "Reservar mesa"
 #: src/routes/_site/reservar.tsx
 msgid "Book a table · Vagar"
 msgstr "Reservar mesa · Vagar"
+
+#: src/routes/_site/reservar.tsx
+msgid "Book a table at Vagar in a minute, without an account. A demonstration that shows only times that are free."
+msgstr "Reserva mesa no Vagar num minuto, sem criar conta. Uma demonstração que só mostra horas mesmo livres."
 
 #: src/routes/_site/reservar.tsx
 msgid "Book this table"
@@ -258,6 +262,10 @@ msgstr "Primeiro, pão e azeite."
 #: src/lib/menu.ts
 msgid "fish"
 msgstr "peixe"
+
+#: src/routes/_site/index.tsx
+msgid "Fish over charcoal and slow clay pots, in a restaurant that does not exist. Book a table and try the staff dashboard."
+msgstr "Peixe na brasa e tachos de barro, num restaurante que não existe. Reserva mesa e experimenta o painel da equipa."
 
 #: src/components/story.tsx
 msgid "Fish over charcoal and slow clay pots, in the Algarve."
@@ -645,6 +653,10 @@ msgstr "soja"
 msgid "Squeezed when you order it."
 msgstr "Espremida quando a pedes."
 
+#: src/components/footer.tsx
+msgid "Staff dashboard"
+msgstr "Painel da equipa"
+
 #: src/components/booking-form.tsx
 msgid "Still free on the same day:"
 msgstr "Ainda livre no mesmo dia:"
@@ -677,6 +689,10 @@ msgstr "Falta a ligação"
 #: src/components/booked.tsx
 msgid "The link was copied."
 msgstr "A ligação foi copiada."
+
+#: src/routes/_site/ementa.tsx
+msgid "The menu of Vagar, with prices and allergens: grilled fish, clay pots and sweets from the Algarve."
+msgstr "A ementa do Vagar, com preços e alergénios: peixe na brasa, tachos de barro e doces do Algarve."
 
 #: src/components/not-found.tsx
 msgid "The page does not exist, or it has moved."
@@ -843,7 +859,7 @@ msgstr "Não tivemos resposta. Vê se tens ligação e tenta outra vez."
 
 #: src/routes/_site/privacidade.tsx
 msgid "We keep what you write in the form, so that you can see and change your booking. Every night, all bookings are deleted."
-msgstr "Guardamos o que escreves no formulário, para poderes ver e mudar a tua reserva. Todas as noites, as reservas são todas apagadas."
+msgstr "Guardamos o que escreves no formulário, para poderes ver e mudar a tua reserva. Todas as noites apagamos todas as reservas."
 
 #: src/routes/_site/reserva.tsx
 msgid "What changes?"
@@ -852,6 +868,10 @@ msgstr "O que muda?"
 #: src/routes/_site/ementa.tsx
 msgid "What should we leave out?"
 msgstr "O que não podes comer?"
+
+#: src/routes/_site/privacidade.tsx
+msgid "What this demonstration keeps about its visitors, and for how long."
+msgstr "O que esta demonstração guarda sobre quem a visita, e durante quanto tempo."
 
 #: src/components/table-caption.tsx
 msgid "what time?"

@@ -65,6 +65,7 @@ function Book() {
       }
     >
       <title>{t`Book a table · Vagar`}</title>
+      <meta name="description" content={t`Book a table at Vagar in a minute, without an account. A demonstration that shows only times that are free.`} />
       <h1 className="text-title">
         <Trans>When are you coming?</Trans>
       </h1>

@@ -12,7 +12,10 @@ export function Footer() {
       <p>
         <Trans>Vagar is a fictional restaurant, made as a demonstration project.</Trans>
       </p>
-      <div className="flex min-h-11 grow items-center gap-x-7 md:grow-0">
+      <div className="flex min-h-11 grow flex-wrap items-center gap-x-7 gap-y-3 md:grow-0">
+        <Link to="/painel" className={link}>
+          <Trans>Staff dashboard</Trans>
+        </Link>
         <Link to="/privacidade" className={link}>
           <Trans>Privacy</Trans>
         </Link>

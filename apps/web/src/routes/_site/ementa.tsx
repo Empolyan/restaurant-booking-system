@@ -38,6 +38,7 @@ function Menu() {
   return (
     <Beside scenes={scenes} active={active}>
       <title>{t`Menu · Vagar`}</title>
+      <meta name="description" content={t`The menu of Vagar, with prices and allergens: grilled fish, clay pots and sweets from the Algarve.`} />
       <h1 className="text-title">
         <Trans>Menu</Trans>
       </h1>
