@@ -1,9 +1,10 @@
 import { Trans, useLingui } from '@lingui/react/macro'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { Beside } from '../../components/beside'
 import { BookingForm } from '../../components/booking-form'
+import { FormOutline } from '../../components/outline'
 import { OfflineNote, Retry } from '../../components/problem'
 import { TableCaption } from '../../components/table-caption'
 import { clams, cutAt, grill, room } from '../../film/scenes'
@@ -12,10 +13,15 @@ import { createBooking, serviceAt } from '../../lib/booking'
 import { demoContact } from '../../lib/contact'
 import { changesTo, type Draft } from '../../lib/draft'
 import { goTo } from '../../lib/focus'
+import { queryClient } from '../../lib/query-client'
 import { rulesQuery } from '../../lib/restaurant'
 import { newToken } from '../../lib/token'
 
-export const Route = createFileRoute('/_site/reservar')({ component: Book })
+export const Route = createFileRoute('/_site/reservar')({
+  // Not awaited: the page shows at once, and the rules arrive while it opens.
+  loader: () => void queryClient.prefetchQuery(rulesQuery),
+  component: Book,
+})
 
 /** A table first. Then what is on it, by day and by night. */
 const scenes = [cutAt(room, 0.36, 0.35), clams, cutAt(grill, 0.85)]
@@ -33,7 +39,6 @@ function Book() {
   const { t, i18n } = useLingui()
   const { data: rules, errorUpdateCount, isFetching, refetch } = useQuery(rulesQuery)
   const [{ draft, manageToken }, setAttempt] = useState(kept)
-  const queryClient = useQueryClient()
   const navigate = useNavigate()
 
   // The button to try again disappears together with the problem.
@@ -106,9 +111,9 @@ function Book() {
           isRetrying={isFetching}
         />
       ) : (
-        <p role="status" className="min-h-[60svh] text-lime-dim">
-          <Trans>Loading the calendar…</Trans>
-        </p>
+        <div role="status">
+          <FormOutline label={t`Loading the calendar…`} />
+        </div>
       )}
     </Beside>
   )

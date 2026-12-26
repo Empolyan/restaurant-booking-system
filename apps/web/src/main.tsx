@@ -1,10 +1,11 @@
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './i18n'
+import { queryClient } from './lib/query-client'
 import { routeTree } from './routeTree.gen'
 import './styles.css'
 
@@ -14,6 +15,8 @@ const canFade = CSS.supports('selector(:active-view-transition-type(page))')
 const router = createRouter({
   routeTree,
   scrollRestoration: true,
+  // A page starts to load when someone is about to press its link.
+  defaultPreload: 'intent',
   // One page of the site fades into the next. Not for jumps within a page, which have a
   // change of their own, and never in the dashboard, which has to answer at once.
   defaultViewTransition: canFade && {
@@ -26,7 +29,6 @@ const router = createRouter({
     },
   },
 })
-const queryClient = new QueryClient()
 
 declare module '@tanstack/react-router' {
   interface Register {
@@ -36,6 +38,9 @@ declare module '@tanstack/react-router' {
 
 // A new version of the site replaces its files, and a page that was open still asks for the old ones.
 window.addEventListener('vite:preloadError', (event) => {
+  // Only when someone goes there. A page that is just loaded ahead can fail in silence, and
+  // a reload would take away what is typed in this one.
+  if (!router.state.isLoading) return
   const lastReload = Number(sessionStorage.getItem('reloaded'))
   if (Date.now() - lastReload < 60_000) return
   sessionStorage.setItem('reloaded', String(Date.now()))

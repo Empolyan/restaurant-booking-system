@@ -403,7 +403,7 @@ test('works when the browser blocks storage', async ({ page }) => {
   await expect(h1(page)).toBeVisible()
 })
 
-for (const path of ['/', '/reservar', '/estilo']) {
+for (const path of ['/', '/reservar', '/privacidade', '/estilo']) {
   test(`${path} has no accessibility violations and fits the screen`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(path)

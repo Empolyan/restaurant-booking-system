@@ -45,6 +45,8 @@ the running app, tests pass, this file is current and the code is merged.
 
 - [x] Ready for Vercel: one project, security headers, migrations in the build
 - [x] Demo data, daily reset, masked contacts and booking limits
+- [x] Review before going online: security, many visitors at once, design, privacy page
+- [ ] A rate limit for all of `/api` in the Vercel Firewall, 120 requests a minute for each address
 - [ ] Accounts, first deployment and a check of the live site
 
 ## Phase 6: showcase
@@ -78,6 +80,10 @@ the running app, tests pass, this file is current and the code is merged.
   brings them up to date, so the dashboard shows a believable evening at any time without
   a job that runs all day. A booking that someone touches stops following the clock.
 - One address can make 10 new bookings a day. Only a keyed hash of the address is stored.
+- Everything else is limited by the Vercel Firewall, which stops a flood before it costs
+  anything. The Hobby plan has one such rule, and it is set in the dashboard, not in code.
+- The site gives up on a request after 10 seconds, and then does not ask again by itself.
+- `/privacidade` says what is kept about visitors. Change it together with the code.
 - The restaurant is called Vagar, Portuguese for taking your time.
 - The first design, drawn as a house front, was rejected by the owner. The second is
   cinematic: dark, one large photo at a time, thin type and slow movement.

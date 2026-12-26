@@ -437,7 +437,7 @@ describe('contacts in the demo', () => {
     notes: 'Allergic to shellfish',
   }
   const masked = {
-    name: 'M. d. F. E.',
+    name: 'M. E.',
     email: '•••@•••',
     phone: '••• ••• •••',
     notes: null,

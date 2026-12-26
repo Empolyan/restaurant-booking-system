@@ -6,6 +6,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import {
   useEffect,
   useRef,
@@ -261,7 +262,13 @@ export function BookingForm(props: Props) {
                 ) : (
                   <Trans>
                     This is a demonstration, so the contact is already filled in with someone who does
-                    not exist. Please do not use real data.
+                    not exist. Please do not use real data.{' '}
+                    <Link
+                      to="/privacidade"
+                      className="whitespace-nowrap underline decoration-lime-dim/50 underline-offset-4 hover:decoration-lime"
+                    >
+                      What we keep
+                    </Link>
                   </Trans>
                 )}
               </p>

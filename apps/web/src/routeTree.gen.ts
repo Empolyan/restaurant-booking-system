@@ -14,6 +14,7 @@ import { Route as PainelRouteImport } from './routes/painel'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteEmentaRouteImport } from './routes/_site/ementa'
 import { Route as SiteEstiloRouteImport } from './routes/_site/estilo'
+import { Route as SitePrivacidadeRouteImport } from './routes/_site/privacidade'
 import { Route as SiteReservaRouteImport } from './routes/_site/reserva'
 import { Route as SiteReservarRouteImport } from './routes/_site/reservar'
 import { Route as PainelIndexRouteImport } from './routes/painel.index'
@@ -43,6 +44,11 @@ const SiteEstiloRoute = SiteEstiloRouteImport.update({
   path: '/estilo',
   getParentRoute: () => SiteRoute,
 } as any)
+const SitePrivacidadeRoute = SitePrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => SiteRoute,
+} as any)
 const SiteReservaRoute = SiteReservaRouteImport.update({
   id: '/reserva',
   path: '/reserva',
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/painel': typeof PainelRouteWithChildren
   '/ementa': typeof SiteEmentaRoute
   '/estilo': typeof SiteEstiloRoute
+  '/privacidade': typeof SitePrivacidadeRoute
   '/reserva': typeof SiteReservaRoute
   '/reservar': typeof SiteReservarRoute
   '/painel/entrar': typeof PainelEntrarRoute
@@ -77,6 +84,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/ementa': typeof SiteEmentaRoute
   '/estilo': typeof SiteEstiloRoute
+  '/privacidade': typeof SitePrivacidadeRoute
   '/reserva': typeof SiteReservaRoute
   '/reservar': typeof SiteReservarRoute
   '/painel/entrar': typeof PainelEntrarRoute
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/painel': typeof PainelRouteWithChildren
   '/_site/ementa': typeof SiteEmentaRoute
   '/_site/estilo': typeof SiteEstiloRoute
+  '/_site/privacidade': typeof SitePrivacidadeRoute
   '/_site/reserva': typeof SiteReservaRoute
   '/_site/reservar': typeof SiteReservarRoute
   '/painel/entrar': typeof PainelEntrarRoute
@@ -102,6 +111,7 @@ export interface FileRouteTypes {
     | '/painel'
     | '/ementa'
     | '/estilo'
+    | '/privacidade'
     | '/reserva'
     | '/reservar'
     | '/painel/entrar'
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
   to:
     | '/ementa'
     | '/estilo'
+    | '/privacidade'
     | '/reserva'
     | '/reservar'
     | '/painel/entrar'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/painel'
     | '/_site/ementa'
     | '/_site/estilo'
+    | '/_site/privacidade'
     | '/_site/reserva'
     | '/_site/reservar'
     | '/painel/entrar'
@@ -170,6 +182,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteEstiloRouteImport
       parentRoute: typeof SiteRoute
     }
+    '/_site/privacidade': {
+      id: '/_site/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof SitePrivacidadeRouteImport
+      parentRoute: typeof SiteRoute
+    }
     '/_site/reserva': {
       id: '/_site/reserva'
       path: '/reserva'
@@ -204,6 +223,7 @@ declare module '@tanstack/react-router' {
 interface SiteRouteChildren {
   SiteEmentaRoute: typeof SiteEmentaRoute
   SiteEstiloRoute: typeof SiteEstiloRoute
+  SitePrivacidadeRoute: typeof SitePrivacidadeRoute
   SiteReservaRoute: typeof SiteReservaRoute
   SiteReservarRoute: typeof SiteReservarRoute
   SiteIndexRoute: typeof SiteIndexRoute
@@ -212,6 +232,7 @@ interface SiteRouteChildren {
 const SiteRouteChildren: SiteRouteChildren = {
   SiteEmentaRoute: SiteEmentaRoute,
   SiteEstiloRoute: SiteEstiloRoute,
+  SitePrivacidadeRoute: SitePrivacidadeRoute,
   SiteReservaRoute: SiteReservaRoute,
   SiteReservarRoute: SiteReservarRoute,
   SiteIndexRoute: SiteIndexRoute,

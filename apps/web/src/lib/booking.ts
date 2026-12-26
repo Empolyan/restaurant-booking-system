@@ -3,6 +3,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { api } from '../api/client'
 import type { components } from '../api/schema'
 import { weekdayOf } from './dates'
+import { isTimeout } from './patience'
 import type { Rules } from './restaurant'
 
 type Schemas = components['schemas']
@@ -21,8 +22,8 @@ export class Problem extends Error {
   /** The names of the fields that the server refused. */
   readonly fields
 
-  constructor(code: ProblemCode, body?: Partial<Schemas['Error']>) {
-    super(code)
+  constructor(code: ProblemCode, body?: Partial<Schemas['Error']>, cause?: unknown) {
+    super(code, { cause })
     this.code = code
     this.suggestions = body?.suggestions ?? []
     this.fields = body?.issues?.map(({ path }) => path) ?? []
@@ -30,8 +31,8 @@ export class Problem extends Error {
 }
 
 async function answer<T>(request: Promise<{ data?: T; error?: unknown }>) {
-  const { data, error } = await request.catch(() => {
-    throw new Problem('unreachable')
+  const { data, error } = await request.catch((cause: unknown) => {
+    throw new Problem('unreachable', undefined, cause)
   })
   if (data) return data
   const body = error as Partial<Schemas['Error']> | undefined
@@ -43,7 +44,8 @@ export const isAnswerLost = (problem: Error) =>
   problem instanceof Problem && ['unreachable', 'internal_error'].includes(problem.code)
 
 /** Asking again helps when the answer was lost, not when it was no. */
-const retry = (failures: number, problem: Error) => failures < 2 && isAnswerLost(problem)
+const retry = (failures: number, problem: Error) =>
+  failures < 2 && isAnswerLost(problem) && !isTimeout(problem.cause)
 
 const withToken = (token: string | undefined) =>
   token ? { headers: { Authorization: `Bearer ${token}` } } : {}

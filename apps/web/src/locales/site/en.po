@@ -45,6 +45,10 @@ msgstr "Algarve carrots"
 msgid "All changed"
 msgstr "All changed"
 
+#: src/routes/_site/privacidade.tsx
+msgid "Anyone can try the staff dashboard, and move or cancel bookings there. Yours shows your initials and what the table needs, such as the day, the time and the number of people. Your name, email, phone and notes stay hidden."
+msgstr "Anyone can try the staff dashboard, and move or cancel bookings there. Yours shows your initials and what the table needs, such as the day, the time and the number of people. Your name, email, phone and notes stay hidden."
+
 #: src/components/booking-form.tsx
 msgid "Anything else? (optional)"
 msgstr "Anything else? (optional)"
@@ -52,6 +56,10 @@ msgstr "Anything else? (optional)"
 #: src/lib/menu.ts
 msgid "Arinto, dry and fresh. By the glass."
 msgstr "Arinto, dry and fresh. By the glass."
+
+#: src/routes/_site/privacidade.tsx
+msgid "Ask on <0>the project’s page on GitHub</0>. What you write there is public."
+msgstr "Ask on <0>the project’s page on GitHub</0>. What you write there is public."
 
 #: src/components/time-picker.tsx
 msgid "At {time} there is no table for {partySize}. Choose another time."
@@ -348,6 +356,10 @@ msgstr "It is too late to change or cancel here. If something comes up, call us 
 msgid "It is too late to change this online. Call us: {0}."
 msgstr "It is too late to change this online. Call us: {0}."
 
+#: src/routes/_site/privacidade.tsx
+msgid "It remembers the language and how far you scrolled. The staff dashboard uses one cookie to keep you signed in. There are no ads and no visitor statistics."
+msgstr "It remembers the language and how far you scrolled. The staff dashboard uses one cookie to keep you signed in. There are no ads and no visitor statistics."
+
 #: src/routes/_site/reserva.tsx
 msgid "It was for {day} at {time}. Come back soon."
 msgstr "It was for {day} at {time}. Come back soon."
@@ -532,9 +544,22 @@ msgstr "Prawns off the grill"
 msgid "Prices include VAT. You only pay for the bread if you want it."
 msgstr "Prices include VAT. You only pay for the bread if you want it."
 
+#: src/components/footer.tsx
+#: src/routes/_site/privacidade.tsx
+msgid "Privacy"
+msgstr "Privacy"
+
+#: src/routes/_site/privacidade.tsx
+msgid "Privacy · Vagar"
+msgstr "Privacy · Vagar"
+
 #: src/components/booked.tsx
 msgid "Private link"
 msgstr "Private link"
+
+#: src/routes/_site/privacidade.tsx
+msgid "Questions"
+msgstr "Questions"
 
 #: src/lib/menu.ts
 msgid "Razor clam rice"
@@ -665,9 +690,17 @@ msgstr "The pot of the day"
 msgid "The rest comes without a rush. Each table seats two to eight."
 msgstr "The rest comes without a rush. Each table seats two to eight."
 
+#: src/routes/_site/privacidade.tsx
+msgid "The restaurant does not exist. Please do not use real data."
+msgstr "The restaurant does not exist. Please do not use real data."
+
 #: src/components/header.tsx
 msgid "The room"
 msgstr "The room"
+
+#: src/routes/_site/privacidade.tsx
+msgid "The site runs on Vercel and the bookings are kept by Neon, in Germany. Both may keep technical records of their own, such as internet addresses."
+msgstr "The site runs on Vercel and the bookings are kept by Neon, in Germany. Both may keep technical records of their own, such as internet addresses."
 
 #: src/routes/_site/reserva.tsx
 msgid "The table is yours"
@@ -702,8 +735,8 @@ msgid "This is a demonstration, so nothing is sent. It would look like this:"
 msgstr "This is a demonstration, so nothing is sent. It would look like this:"
 
 #: src/components/booking-form.tsx
-msgid "This is a demonstration, so the contact is already filled in with someone who does not exist. Please do not use real data."
-msgstr "This is a demonstration, so the contact is already filled in with someone who does not exist. Please do not use real data."
+msgid "This is a demonstration, so the contact is already filled in with someone who does not exist. Please do not use real data. <0>What we keep</0>"
+msgstr "This is a demonstration, so the contact is already filled in with someone who does not exist. Please do not use real data. <0>What we keep</0>"
 
 #: src/components/booking-form.tsx
 msgid "This is a demonstration. Please do not use real data."
@@ -725,6 +758,10 @@ msgstr "To {email}"
 #: src/lib/menu.ts
 msgid "To drink"
 msgstr "To drink"
+
+#: src/routes/_site/privacidade.tsx
+msgid "To limit bookings and sign-in attempts, we keep a code made from your internet address, not the address itself. It is deleted after about two days."
+msgstr "To limit bookings and sign-in attempts, we keep a code made from your internet address, not the address itself. It is deleted after about two days."
 
 #: src/routes/_site/reserva.tsx
 msgid "To see your booking, open the whole private link that you got when you booked."
@@ -804,6 +841,10 @@ msgstr "We do not take bookings that far ahead yet. Choose an earlier day."
 msgid "We got no answer. Check your connection and try again."
 msgstr "We got no answer. Check your connection and try again."
 
+#: src/routes/_site/privacidade.tsx
+msgid "We keep what you write in the form, so that you can see and change your booking. Every night, all bookings are deleted."
+msgstr "We keep what you write in the form, so that you can see and change your booking. Every night, all bookings are deleted."
+
 #: src/routes/_site/reserva.tsx
 msgid "What changes?"
 msgstr "What changes?"
@@ -829,6 +870,10 @@ msgstr "Wheat and carob bread, baked in the morning."
 msgid "When are you coming?"
 msgstr "When are you coming?"
 
+#: src/routes/_site/privacidade.tsx
+msgid "Where it is"
+msgstr "Where it is"
+
 #: src/components/table-caption.tsx
 msgid "which day?"
 msgstr "which day?"
@@ -840,6 +885,10 @@ msgstr "Which day?"
 #: src/lib/menu.ts
 msgid "White wine from the Algarve"
 msgstr "White wine from the Algarve"
+
+#: src/routes/_site/privacidade.tsx
+msgid "Who can see it"
+msgstr "Who can see it"
 
 #: src/lib/menu.ts
 msgid "Whole mackerel"
@@ -874,9 +923,21 @@ msgstr "You can change or cancel until {lastDay}, {0}."
 msgid "You can order {left} of {total}. The others are in the shade."
 msgstr "You can order {left} of {total}. The others are in the shade."
 
+#: src/routes/_site/privacidade.tsx
+msgid "Your booking"
+msgstr "Your booking"
+
 #: src/routes/_site/reserva.tsx
 msgid "Your booking · Vagar"
 msgstr "Your booking · Vagar"
+
+#: src/routes/_site/privacidade.tsx
+msgid "Your browser"
+msgstr "Your browser"
+
+#: src/routes/_site/privacidade.tsx
+msgid "Your connection"
+msgstr "Your connection"
 
 #: src/routes/_site/reserva.tsx
 msgid "Your first attempt had already gone through, so this is what it asked for. You can change it here."

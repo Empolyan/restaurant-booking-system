@@ -366,6 +366,15 @@ test.describe('during service', () => {
     await expect(page.getByRole('radio', { name: '12:00' })).toBeEnabled()
   })
 
+  test('marks the list as current on phones, also in place of the timeline', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/painel?vista=linha')
+    const current = page.getByRole('link', { name: isMobile ? 'Lista' : 'Linha do dia' })
+    await expect(current).toHaveAttribute('aria-current', 'page')
+  })
+
   test('hides who made a booking', async ({ page }) => {
     const day = await emptyDay(page)
     const { id } = await day.book({
@@ -450,7 +459,8 @@ test.describe('during service', () => {
     const day = await emptyDay(page)
     await page.clock.install()
     await page.goto(`/painel?dia=${day.date}`)
-    await expect(page.getByRole('link', { name: 'Nova reserva' }).first()).toBeVisible()
+    // The jump of the clock would give up on a first request that is still on its way.
+    await expect(page.getByText('Ainda sem reservas').first()).toBeVisible()
     let asked = 0
     await page.route('**/api/staff/day?*', async (route) => {
       asked += 1
