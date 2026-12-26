@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { timesGrid } from './chip'
 
 const line = 'rounded bg-lime/8'
 const chip = 'h-11 rounded-full bg-lime/8'
@@ -18,7 +19,7 @@ export function TimesOutline({ label }: { label: string }) {
   return (
     <Outline label={label}>
       <div className={`mb-3 h-5 w-20 ${line}`} />
-      <div className="grid max-w-md grid-cols-4 gap-2.5">
+      <div className={timesGrid}>
         {Array.from({ length: 8 }, (_, i) => (
           <div key={i} className={chip} />
         ))}

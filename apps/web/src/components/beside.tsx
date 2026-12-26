@@ -23,19 +23,23 @@ export function Beside({ scenes, active, caption, children }: Props) {
   return (
     <div data-beside className="md:not-upright:grid md:not-upright:grid-cols-[minmax(0,1fr)_44vw]">
       <div className="relative isolate h-[42svh] overflow-hidden md:not-upright:sticky md:not-upright:top-0 md:not-upright:order-last md:not-upright:h-svh">
-        {still ? (
-          scenes.map((scene, index) => (
-            <ScenePicture
-              key={scene.photo}
-              scene={scene}
-              alt=""
-              eager={index === active}
-              visible={index === active}
-            />
-          ))
-        ) : (
-          <Film scenes={scenes} alts={[]} active={active} eager lit />
-        )}
+        {/* It ends one pixel before the gradient that covers its edge. On screens at 125% or 150%
+            both end between two pixels, and the photo would show as a thin bright line. */}
+        <div className="absolute inset-0 bottom-px md:not-upright:bottom-0 md:not-upright:left-px">
+          {still ? (
+            scenes.map((scene, index) => (
+              <ScenePicture
+                key={scene.photo}
+                scene={scene}
+                alt=""
+                eager={index === active}
+                visible={index === active}
+              />
+            ))
+          ) : (
+            <Film scenes={scenes} alts={[]} active={active} eager lit />
+          )}
+        </div>
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-linear-to-t from-night from-8% to-transparent to-70% md:not-upright:bg-linear-to-r md:not-upright:from-4% md:not-upright:via-night/55 md:not-upright:via-18% md:not-upright:to-42%"

@@ -6,7 +6,7 @@ import { nearbyDaysQuery, serviceAt, type Availability, type Slot } from '../lib
 import { localParts, longDay, shortDay } from '../lib/dates'
 import { goTo } from '../lib/focus'
 import type { Rules } from '../lib/restaurant'
-import { chipStyle } from './chip'
+import { chipStyle, timesGrid } from './chip'
 import { TimesOutline } from './outline'
 import { Retry, useProblemText } from './problem'
 
@@ -98,7 +98,7 @@ function Times({ rules, slots, time, labelledBy, onChange, isDisabled }: TimesPr
               <p id={id} className="mb-3 text-lime-dim">
                 {name === 'lunch' ? <Trans>Lunch</Trans> : <Trans>Dinner</Trans>}
               </p>
-              <div className="grid max-w-md grid-cols-4 gap-2.5">
+              <div className={timesGrid}>
                 {own.map((slot) => (
                   <RadioField key={slot.time} value={slot.time}>
                     <RadioButton className={`${chipStyle} !px-0`}>{slot.time}</RadioButton>
