@@ -74,6 +74,8 @@ the running app, tests pass, this file is current and the code is merged.
   double click never reaches the next booking.
 - Site and API are one Vercel project with an `api` folder. Vercel's "Services", made for
   this, are still in beta, and their docs do not say how headers and cron jobs work there.
+- Vercel skips a build only when it says that it is a preview. The first rule skipped whatever
+  was not called production, and with no answer at all it also skipped the real site.
 - The API is bundled before Vercel sees it. Its own compiler cannot follow the packages of
   a pnpm workspace and reported errors that are none.
 - Invented bookings carry the moments when their guests come and go. Whoever opens a day
