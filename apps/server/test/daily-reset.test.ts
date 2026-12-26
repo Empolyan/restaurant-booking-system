@@ -1,3 +1,5 @@
+import { once } from 'node:events'
+import { connect as dial, createServer, type AddressInfo } from 'node:net'
 import { eq } from 'drizzle-orm'
 import { beforeEach, expect, inject, test } from 'vitest'
 import { createApp } from '../src/app.ts'
@@ -121,4 +123,30 @@ test('can arrive several times at once, while people book and change', async () 
   await reset()
   expect(await db.$count(bookings)).toBe(count)
   await Promise.all(servers.map((server) => server.close()))
+})
+
+test('tries again when the database does not answer at first', async () => {
+  const url = new URL(inject('databaseUrl'))
+  const { hostname, port } = url
+  let calls = 0
+  const door = createServer((socket) => {
+    calls += 1
+    if (calls === 1) return socket.destroy()
+    const database = dial(Number(port), hostname)
+    socket.on('error', () => database.destroy()).pipe(database)
+    database.on('error', () => socket.destroy()).pipe(socket)
+  }).listen(0, '127.0.0.1')
+  await once(door, 'listening')
+  url.hostname = '127.0.0.1'
+  url.port = String((door.address() as AddressInfo).port)
+
+  const server = connect(url.href)
+  try {
+    const slowApp = createApp(server.db, authSettings, () => night)
+    expect((await reset(undefined, client(slowApp).call)).status).toBe(200)
+    expect(await invented()).toBeGreaterThan(0)
+  } finally {
+    await server.close()
+    door.close()
+  }
 })

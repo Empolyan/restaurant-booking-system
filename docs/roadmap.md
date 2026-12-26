@@ -89,6 +89,8 @@ the running app, tests pass, this file is current and the code is merged.
 - The graphics card prepares the fire without stopping the page. Waiting for it blocked the
   first third of a second or more.
 - The site gives up on a request after 10 seconds, and then does not ask again by itself.
+- A deployment failed once because the database did not answer within 5 seconds. Deployments
+  and the nightly reset now try four times. The site had its own second try already.
 - `/privacidade` says what is kept about visitors. Change it together with the code.
 - The restaurant is called Vagar, Portuguese for taking your time.
 - The first design, drawn as a house front, was rejected by the owner. The second is
