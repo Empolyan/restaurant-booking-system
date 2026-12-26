@@ -28,31 +28,23 @@ interface Loaded {
   map: WebGLTexture | null
 }
 
-/** How long a change of photo takes, in seconds. */
-const changeTime = 1.4
-/** Starts at once, so that the page answers, and settles gently. */
-const ease = (t: number) => 1 - (1 - t) ** 1.9 * (1 + 0.9 * t)
+export interface Stage {
+  gl: WebGL2RenderingContext
+  program: WebGLProgram
+}
 
 /**
- * Shows photos on a canvas and changes between them. Every change that starts also
- * ends, so the page never rests between two photos.
+ * Prepares the graphics card. That can take a third of a second, in which the page still
+ * has to answer, so this asks from time to time instead of waiting for it.
  */
-export function createProjector(
-  canvas: HTMLCanvasElement,
-  first: number,
-  /** How far the first light has come, in seconds. At 0 the screen is still dark. */
-  firstLight: number,
-  onReady: () => void,
-  onLost: () => void,
-): Projector {
-  const context = canvas.getContext('webgl2', {
+export async function setStage(canvas: HTMLCanvasElement): Promise<Stage> {
+  const gl = canvas.getContext('webgl2', {
     alpha: false,
     antialias: false,
     // Without a graphics card the film would slow the whole page down.
     failIfMajorPerformanceCaveat: true,
   })
-  if (!context) throw new Error('WebGL is not available')
-  const gl = context
+  if (!gl) throw new Error('WebGL is not available')
 
   const program = gl.createProgram()
   for (const [type, source] of [
@@ -68,9 +60,34 @@ export function createProjector(
     gl.deleteShader(shader)
   }
   gl.linkProgram(program)
+  const parallel = gl.getExtension('KHR_parallel_shader_compile')
+  while (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  }
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     throw new Error(gl.getProgramInfoLog(program) ?? 'Shader failed')
   }
+  return { gl, program }
+}
+
+/** How long a change of photo takes, in seconds. */
+const changeTime = 1.4
+/** Starts at once, so that the page answers, and settles gently. */
+const ease = (t: number) => 1 - (1 - t) ** 1.9 * (1 + 0.9 * t)
+
+/**
+ * Shows photos on a canvas and changes between them. Every change that starts also
+ * ends, so the page never rests between two photos.
+ */
+export function createProjector(
+  { gl, program }: Stage,
+  canvas: HTMLCanvasElement,
+  first: number,
+  /** How far the first light has come, in seconds. At 0 the screen is still dark. */
+  firstLight: number,
+  onReady: () => void,
+  onLost: () => void,
+): Projector {
   gl.useProgram(program)
 
   const corners = gl.createBuffer()

@@ -2,7 +2,7 @@ import type { MotionValue } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { filmStarted, isMotionPaused, useMotionPaused } from '../lib/motion'
 import { photoFile, photoSrcSet } from '../lib/photos'
-import { createProjector, type Projector } from './projector'
+import { createProjector, setStage, type Projector, type Stage } from './projector'
 import type { Scene } from './scenes'
 
 const upright = '(max-aspect-ratio: 1/1)'
@@ -105,70 +105,78 @@ export function Film({ scenes, alts, active, position, eager, lit }: FilmProps) 
       setState('still')
     }
 
-    let film: Projector
-    try {
+    const start = (stage: Stage) => {
       const ready = () => setState('alive')
-      film = createProjector(surface, activeNow.current, firstLight, ready, giveUp)
-    } catch {
-      // Not during the effect, so that React can finish this render first.
-      const later = setTimeout(() => setState('still'))
-      return () => clearTimeout(later)
-    }
-    projector.current = film
-    film.pause(isMotionPaused())
+      const film = createProjector(stage, surface, activeNow.current, firstLight, ready, giveUp)
+      projector.current = film
+      film.pause(isMotionPaused())
 
-    loaders.current = scenes.map((scene, index) => {
-      let latest = 0
-      let loaded = false
-      let file = ''
-      const load = async () => {
-        const photo = images.current[index]
-        if (!photo) return
-        const turn = ++latest
-        loaded = true
-        try {
-          await photo.decode()
-          file = photo.currentSrc
-          // The loaded photo decides, because the browser swaps it when the screen turns.
-          const shape = photo.naturalWidth < photo.naturalHeight ? 'tall' : 'wide'
-          // Bitmaps are decoded in the background, so that scrolling stays smooth.
-          const [bitmap, embers] = await Promise.all([
-            createImageBitmap(photo),
-            scene.embers ? fetchBitmap(photoFile(`${scene.photo}-embers-${shape}`)) : undefined,
-          ])
-          // A newer photo may have arrived in the meantime, or this one is no longer needed.
-          if (turn === latest) film.load(index, { photo: bitmap, embers, frame: scene[shape] })
-          bitmap.close()
-          embers?.close()
-        } catch {
-          // Without all photos there is no film. The images show what they have.
-          if (turn !== latest) return
-          film.stop()
-          giveUp()
+      loaders.current = scenes.map((scene, index) => {
+        let latest = 0
+        let loaded = false
+        let file = ''
+        const load = async () => {
+          const photo = images.current[index]
+          if (!photo) return
+          const turn = ++latest
+          loaded = true
+          try {
+            await photo.decode()
+            file = photo.currentSrc
+            // The loaded photo decides, because the browser swaps it when the screen turns.
+            const shape = photo.naturalWidth < photo.naturalHeight ? 'tall' : 'wide'
+            // Bitmaps are decoded in the background, so that scrolling stays smooth.
+            const [bitmap, embers] = await Promise.all([
+              createImageBitmap(photo),
+              scene.embers ? fetchBitmap(photoFile(`${scene.photo}-embers-${shape}`)) : undefined,
+            ])
+            // A newer photo may have arrived in the meantime, or this one is no longer needed.
+            if (turn === latest) film.load(index, { photo: bitmap, embers, frame: scene[shape] })
+            bitmap.close()
+            embers?.close()
+          } catch {
+            // Without all photos there is no film. The images show what they have.
+            if (turn !== latest) return
+            film.stop()
+            giveUp()
+          }
         }
-      }
-      return {
-        want: (wanted) => {
-          if (wanted && !loaded) void load()
-          if (wanted || !loaded) return
-          latest += 1
-          loaded = false
-          film.unload(index)
-        },
-        // The browser has a new file for this photo, for example after the screen turned.
-        changed: () => {
-          if (loaded && images.current[index]?.currentSrc !== file) void load()
-        },
-        stop: () => {
-          latest = -1
-        },
-      }
-    })
-    loaders.current.forEach(({ want }, index) => want(Math.abs(index - activeNow.current) <= near))
+        return {
+          want: (wanted) => {
+            if (wanted && !loaded) void load()
+            if (wanted || !loaded) return
+            latest += 1
+            loaded = false
+            film.unload(index)
+          },
+          // The browser has a new file for this photo, for example after the screen turned.
+          changed: () => {
+            if (loaded && images.current[index]?.currentSrc !== file) void load()
+          },
+          stop: () => {
+            latest = -1
+          },
+        }
+      })
+      loaders.current.forEach(({ want }, index) =>
+        want(Math.abs(index - activeNow.current) <= near),
+      )
+    }
+
+    let left = false
+    setStage(surface)
+      .then((stage) => {
+        if (left) stage.gl.deleteProgram(stage.program)
+        else start(stage)
+      })
+      .catch(() => {
+        if (!left) giveUp()
+      })
 
     return () => {
+      left = true
+      projector.current?.stop()
       release()
-      film.stop()
     }
   }, [scenes, firstLight])
 
