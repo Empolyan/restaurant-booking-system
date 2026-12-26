@@ -30,20 +30,21 @@ function Privacy() {
         </Part>
         <Part title={t`Who can see it`}>
           <Trans>
-            Anyone can try the staff dashboard. There, your booking shows only your initials, the day,
-            the time, the table and the number of people. Your email, phone and notes stay hidden.
+            Anyone can try the staff dashboard, and move or cancel bookings there. Yours shows your
+            initials and what the table needs, such as the day, the time and the number of people. Your
+            name, email, phone and notes stay hidden.
           </Trans>
         </Part>
         <Part title={t`Your connection`}>
           <Trans>
             To limit bookings and sign-in attempts, we keep a code made from your internet address, not
-            the address itself. It is deleted within two days.
+            the address itself. It is deleted after about two days.
           </Trans>
         </Part>
         <Part title={t`Your browser`}>
           <Trans>
-            It remembers the language you choose. The staff dashboard uses one cookie to keep you signed
-            in. There are no ads and no visitor statistics.
+            It remembers the language and how far you scrolled. The staff dashboard uses one cookie to
+            keep you signed in. There are no ads and no visitor statistics.
           </Trans>
         </Part>
         <Part title={t`Where it is`}>

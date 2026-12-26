@@ -46,8 +46,8 @@ msgid "All changed"
 msgstr "All changed"
 
 #: src/routes/_site/privacidade.tsx
-msgid "Anyone can try the staff dashboard. There, your booking shows only your initials, the day, the time, the table and the number of people. Your email, phone and notes stay hidden."
-msgstr "Anyone can try the staff dashboard. There, your booking shows only your initials, the day, the time, the table and the number of people. Your email, phone and notes stay hidden."
+msgid "Anyone can try the staff dashboard, and move or cancel bookings there. Yours shows your initials and what the table needs, such as the day, the time and the number of people. Your name, email, phone and notes stay hidden."
+msgstr "Anyone can try the staff dashboard, and move or cancel bookings there. Yours shows your initials and what the table needs, such as the day, the time and the number of people. Your name, email, phone and notes stay hidden."
 
 #: src/components/booking-form.tsx
 msgid "Anything else? (optional)"
@@ -357,8 +357,8 @@ msgid "It is too late to change this online. Call us: {0}."
 msgstr "It is too late to change this online. Call us: {0}."
 
 #: src/routes/_site/privacidade.tsx
-msgid "It remembers the language you choose. The staff dashboard uses one cookie to keep you signed in. There are no ads and no visitor statistics."
-msgstr "It remembers the language you choose. The staff dashboard uses one cookie to keep you signed in. There are no ads and no visitor statistics."
+msgid "It remembers the language and how far you scrolled. The staff dashboard uses one cookie to keep you signed in. There are no ads and no visitor statistics."
+msgstr "It remembers the language and how far you scrolled. The staff dashboard uses one cookie to keep you signed in. There are no ads and no visitor statistics."
 
 #: src/routes/_site/reserva.tsx
 msgid "It was for {day} at {time}. Come back soon."
@@ -760,8 +760,8 @@ msgid "To drink"
 msgstr "To drink"
 
 #: src/routes/_site/privacidade.tsx
-msgid "To limit bookings and sign-in attempts, we keep a code made from your internet address, not the address itself. It is deleted within two days."
-msgstr "To limit bookings and sign-in attempts, we keep a code made from your internet address, not the address itself. It is deleted within two days."
+msgid "To limit bookings and sign-in attempts, we keep a code made from your internet address, not the address itself. It is deleted after about two days."
+msgstr "To limit bookings and sign-in attempts, we keep a code made from your internet address, not the address itself. It is deleted after about two days."
 
 #: src/routes/_site/reserva.tsx
 msgid "To see your booking, open the whole private link that you got when you booked."
