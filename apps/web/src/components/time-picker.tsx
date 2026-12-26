@@ -7,6 +7,7 @@ import { localParts, longDay, shortDay } from '../lib/dates'
 import { goTo } from '../lib/focus'
 import type { Rules } from '../lib/restaurant'
 import { chipStyle } from './chip'
+import { TimesOutline } from './outline'
 import { Retry, useProblemText } from './problem'
 
 interface Props {
@@ -51,11 +52,7 @@ export function TimePicker(props: Props) {
     // While the next day loads, the times of the last one stay in their place.
     <div className={`transition-opacity duration-300 ${isPlaceholderData ? 'opacity-40' : ''}`}>
       <div role="status">
-        {!data && (
-          <p className="text-lime-dim">
-            <Trans>Looking for free tables…</Trans>
-          </p>
-        )}
+        {!data && <TimesOutline label={t`Looking for free tables…`} />}
         {count > 0 && !isPlaceholderData && <p className="sr-only">{t`Free times: ${count}`}</p>}
         {data && count === 0 && (
           <WhyNot day={data.date} partySize={data.partySize} reason={data.reason} />

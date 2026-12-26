@@ -8,6 +8,7 @@ import { BookingDetails, CalendarButton, EmailPreview, PrivateLink } from '../..
 import { BookingForm } from '../../components/booking-form'
 import { buttonStyle } from '../../components/button'
 import { CancelBooking } from '../../components/cancel-booking'
+import { BookingOutline } from '../../components/outline'
 import { OfflineNote, Retry, useProblemText } from '../../components/problem'
 import { TableCaption } from '../../components/table-caption'
 import { clams, cutAt, grill, pot, room } from '../../film/scenes'
@@ -169,9 +170,9 @@ function Manage({ token }: { token: string }) {
                 isRetrying={failed.isFetching}
               />
             ) : (
-              <p role="status" className="min-h-[50svh] text-lime-dim">
-                <Trans>Loading your booking…</Trans>
-              </p>
+              <div role="status">
+                <BookingOutline label={t`Loading your booking…`} />
+              </div>
             )}
           </>
         )}
