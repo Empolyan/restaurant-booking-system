@@ -256,6 +256,26 @@ test('gives up on a server that never answers, and can ask again', async ({ page
   await expect(page.getByRole('heading', { name: 'Quantos são?' })).toBeFocused()
 })
 
+test('a link that loads ahead without a connection takes nothing away', async ({
+  page,
+  request,
+}) => {
+  const day = await findDay(request, 2, ['19:30'])
+  await page.goto('/reservar')
+  await chooseDay(page, request, day)
+  await choose(page, '19:30')
+  await field(page, 'Nome').fill('Ana Paciente')
+
+  await page.context().setOffline(true)
+  const failed = page.waitForEvent('requestfailed')
+  await page.getByRole('link', { name: 'O que guardamos' }).hover()
+  await failed
+  // A reload would come at once, and end on the error page of the browser.
+  await page.waitForTimeout(500)
+  await expect(field(page, 'Nome')).toHaveValue('Ana Paciente')
+  await page.context().setOffline(false)
+})
+
 test('leads from a full day to one with a table', async ({ page, request }) => {
   const day = await findDay(request, 2, ['19:30'])
   await page.route('**/api/availability?*', (route) => {

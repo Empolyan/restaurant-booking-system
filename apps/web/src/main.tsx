@@ -38,6 +38,9 @@ declare module '@tanstack/react-router' {
 
 // A new version of the site replaces its files, and a page that was open still asks for the old ones.
 window.addEventListener('vite:preloadError', (event) => {
+  // Only when someone goes there. A page that is just loaded ahead can fail in silence, and
+  // a reload would take away what is typed in this one.
+  if (!router.state.isLoading) return
   const lastReload = Number(sessionStorage.getItem('reloaded'))
   if (Date.now() - lastReload < 60_000) return
   sessionStorage.setItem('reloaded', String(Date.now()))
