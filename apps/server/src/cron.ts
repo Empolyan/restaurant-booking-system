@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { OpenAPIHono } from '@hono/zod-openapi'
-import type { Database } from './db/client.ts'
+import { wake, type Database } from './db/client.ts'
 import { resetDemo } from './demo.ts'
 
 /**
@@ -18,6 +18,7 @@ export function addCronRoutes(
     if (!isSame(c.req.header('Authorization') ?? '', `Bearer ${cronSecret}`)) {
       return c.body(null, 401)
     }
+    await wake(db)
     return c.json({ bookings: await resetDemo(db, now(), { visitorsToo: true }) })
   })
 }
