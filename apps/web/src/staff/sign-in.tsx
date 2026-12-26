@@ -57,7 +57,7 @@ export function SignIn({ lastRole }: { lastRole?: Role }) {
       <section className="flex flex-col items-start gap-4">
         <p className="text-lime-dim">
           <Trans>
-            The demo is shared by every visitor and starts over regularly. The contact details of
+            The demo is shared by every visitor and starts over every night. The contact details of
             people who book on the site stay hidden.
           </Trans>
         </p>

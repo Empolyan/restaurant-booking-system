@@ -211,7 +211,7 @@ export function BookingForm(props: Props) {
         inert={tooMany}
         className="flex flex-col gap-12 transition-opacity duration-500 inert:opacity-25"
       >
-        <div className="grid gap-x-12 gap-y-12 @xl:grid-cols-[21.5rem_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-x-12 gap-y-12 @xl:grid-cols-[21.5rem_minmax(0,1fr)]">
           <Step id="day" title={t`Which day?`} lit>
             <DayPicker
               rules={rules}

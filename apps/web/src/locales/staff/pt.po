@@ -601,8 +601,8 @@ msgid "The demo is not available right now."
 msgstr "A demo não está disponível neste momento."
 
 #: src/staff/sign-in.tsx
-msgid "The demo is shared by every visitor and starts over regularly. The contact details of people who book on the site stay hidden."
-msgstr "A demo é partilhada por todos os visitantes e recomeça com regularidade. Os contactos de quem reserva no site ficam escondidos."
+msgid "The demo is shared by every visitor and starts over every night. The contact details of people who book on the site stay hidden."
+msgstr "A demo é partilhada por todos os visitantes e recomeça todas as noites. Os contactos de quem reserva no site ficam escondidos."
 
 #: src/staff/failure-text.ts
 msgid "The demo takes only a few new bookings a day from each internet connection. Everything else still works."

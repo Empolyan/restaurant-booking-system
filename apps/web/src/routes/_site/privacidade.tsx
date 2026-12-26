@@ -15,6 +15,7 @@ function Privacy() {
   return (
     <Beside scenes={scenes} active={0}>
       <title>{t`Privacy · Vagar`}</title>
+      <meta name="description" content={t`What this demonstration keeps about its visitors, and for how long.`} />
       <h1 className="text-title">
         <Trans>Privacy</Trans>
       </h1>
@@ -30,9 +31,9 @@ function Privacy() {
         </Part>
         <Part title={t`Who can see it`}>
           <Trans>
-            Anyone can try the staff dashboard, and move or cancel bookings there. Yours shows your
-            initials and what the table needs, such as the day, the time and the number of people. Your
-            name, email, phone and notes stay hidden.
+            Anyone can try the staff dashboard, and move or cancel bookings there. Yours shows
+            your initials and the details of the table, such as the day, the time and the number of
+            people. Your name, email, phone and notes stay hidden.
           </Trans>
         </Part>
         <Part title={t`Your connection`}>

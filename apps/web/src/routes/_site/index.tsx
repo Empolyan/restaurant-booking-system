@@ -9,6 +9,7 @@ function Home() {
   return (
     <>
       <title>{t`Vagar · Fish over charcoal, in the Algarve`}</title>
+      <meta name="description" content={t`Fish over charcoal and slow clay pots, in a restaurant that does not exist. Book a table and try the staff dashboard.`} />
       <Story />
     </>
   )

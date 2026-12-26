@@ -339,6 +339,27 @@ test('the visitor can stop the movement', { tag: '@fire' }, async ({ page }) => 
   expect((await picture()).equals(before)).toBe(true)
 })
 
+test('leads visitors to the staff dashboard', async ({ page }) => {
+  await page.goto('/ementa')
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Painel da equipa' }).click()
+  await expect(h1(page)).toHaveText('Bom serviço')
+})
+
+test('describes itself to search engines and in shared links', async ({ page, request }) => {
+  const description = page.locator('meta[name="description"]')
+  await page.goto('/')
+  await expect(description).toHaveAttribute('content', /^Peixe na brasa/)
+  await page.goto('/ementa')
+  await expect(description).toHaveCount(1)
+  await expect(description).toHaveAttribute('content', /^A ementa do Vagar/)
+
+  const image = await page.locator('meta[property="og:image"]').getAttribute('content')
+  const icon = await page.locator('link[rel="icon"]').getAttribute('href')
+  for (const file of [new URL(image ?? '').pathname, icon ?? '']) {
+    expect((await request.get(file)).headers()['content-type']).toContain('image/')
+  }
+})
+
 test('says when a page does not exist', async ({ page }) => {
   await page.goto('/nada')
   await expect(h1(page)).toHaveText('Não há nada nesta mesa')

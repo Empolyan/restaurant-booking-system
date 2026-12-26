@@ -46,8 +46,8 @@ msgid "All changed"
 msgstr "All changed"
 
 #: src/routes/_site/privacidade.tsx
-msgid "Anyone can try the staff dashboard, and move or cancel bookings there. Yours shows your initials and what the table needs, such as the day, the time and the number of people. Your name, email, phone and notes stay hidden."
-msgstr "Anyone can try the staff dashboard, and move or cancel bookings there. Yours shows your initials and what the table needs, such as the day, the time and the number of people. Your name, email, phone and notes stay hidden."
+msgid "Anyone can try the staff dashboard, and move or cancel bookings there. Yours shows your initials and the details of the table, such as the day, the time and the number of people. Your name, email, phone and notes stay hidden."
+msgstr "Anyone can try the staff dashboard, and move or cancel bookings there. Yours shows your initials and the details of the table, such as the day, the time and the number of people. Your name, email, phone and notes stay hidden."
 
 #: src/components/booking-form.tsx
 msgid "Anything else? (optional)"
@@ -85,6 +85,10 @@ msgstr "Book a table"
 #: src/routes/_site/reservar.tsx
 msgid "Book a table · Vagar"
 msgstr "Book a table · Vagar"
+
+#: src/routes/_site/reservar.tsx
+msgid "Book a table at Vagar in a minute, without an account. A demonstration that shows only times that are free."
+msgstr "Book a table at Vagar in a minute, without an account. A demonstration that shows only times that are free."
 
 #: src/routes/_site/reservar.tsx
 msgid "Book this table"
@@ -258,6 +262,10 @@ msgstr "First, bread and olive oil."
 #: src/lib/menu.ts
 msgid "fish"
 msgstr "fish"
+
+#: src/routes/_site/index.tsx
+msgid "Fish over charcoal and slow clay pots, in a restaurant that does not exist. Book a table and try the staff dashboard."
+msgstr "Fish over charcoal and slow clay pots, in a restaurant that does not exist. Book a table and try the staff dashboard."
 
 #: src/components/story.tsx
 msgid "Fish over charcoal and slow clay pots, in the Algarve."
@@ -645,6 +653,10 @@ msgstr "soya"
 msgid "Squeezed when you order it."
 msgstr "Squeezed when you order it."
 
+#: src/components/footer.tsx
+msgid "Staff dashboard"
+msgstr "Staff dashboard"
+
 #: src/components/booking-form.tsx
 msgid "Still free on the same day:"
 msgstr "Still free on the same day:"
@@ -677,6 +689,10 @@ msgstr "The link is missing something"
 #: src/components/booked.tsx
 msgid "The link was copied."
 msgstr "The link was copied."
+
+#: src/routes/_site/ementa.tsx
+msgid "The menu of Vagar, with prices and allergens: grilled fish, clay pots and sweets from the Algarve."
+msgstr "The menu of Vagar, with prices and allergens: grilled fish, clay pots and sweets from the Algarve."
 
 #: src/components/not-found.tsx
 msgid "The page does not exist, or it has moved."
@@ -852,6 +868,10 @@ msgstr "What changes?"
 #: src/routes/_site/ementa.tsx
 msgid "What should we leave out?"
 msgstr "What should we leave out?"
+
+#: src/routes/_site/privacidade.tsx
+msgid "What this demonstration keeps about its visitors, and for how long."
+msgstr "What this demonstration keeps about its visitors, and for how long."
 
 #: src/components/table-caption.tsx
 msgid "what time?"

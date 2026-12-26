@@ -83,6 +83,8 @@ the project can run side by side.
   `BETTER_AUTH_SECRET` and `CRON_SECRET`. The address of the site comes from Vercel.
 - The security headers are in `vercel.json` too. `pnpm dev` does not send them, so check
   the built site before relying on a new kind of script, image or connection.
+- The site is at https://vagar-restaurante.vercel.app. `apps/web/index.html` repeats that address
+  for shared links, and so does the README.
 - Every night `/api/cron/reset` removes all bookings and invents new ones.
 
 ## Git
