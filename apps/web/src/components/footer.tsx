@@ -1,6 +1,10 @@
 import { Trans } from '@lingui/react/macro'
+import { Link } from '@tanstack/react-router'
 import { repositoryUrl } from '../lib/restaurant'
 import { MotionToggle } from './motion-toggle'
+
+const link =
+  'underline decoration-lime-dim/50 underline-offset-4 transition-colors hover:text-lime'
 
 export function Footer() {
   return (
@@ -8,13 +12,15 @@ export function Footer() {
       <p>
         <Trans>Vagar is a fictional restaurant, made as a demonstration project.</Trans>
       </p>
-      <a
-        className="ml-auto underline decoration-lime-dim/50 underline-offset-4 transition-colors hover:text-lime"
-        href={repositoryUrl}
-      >
-        <Trans>Source code on GitHub</Trans>
-      </a>
-      <MotionToggle className="-mr-3" />
+      <div className="flex min-h-11 grow items-center gap-x-7 md:grow-0">
+        <Link to="/privacidade" className={link}>
+          <Trans>Privacy</Trans>
+        </Link>
+        <a className={link} href={repositoryUrl}>
+          <Trans>Source code on GitHub</Trans>
+        </a>
+        <MotionToggle className="-mr-3 ml-auto" />
+      </div>
     </footer>
   )
 }
