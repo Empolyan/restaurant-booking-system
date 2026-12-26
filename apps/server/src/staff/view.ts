@@ -11,11 +11,12 @@ export type Role = StaffEnv['Variables']['staff']['role']
 export const isContactHidden = (booking: Booking, role: Role) =>
   role !== 'staff' && !booking.invented
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .map((word) => `${[...word][0]}.`)
-    .join(' ')
+/** Of the first and the last name only, and only letters, because everyone in the demo sees them. */
+function initials(name: string) {
+  const all = name.split(/\s+/).flatMap((word) => word.match(/\p{L}/u) ?? [])
+  const shown = all.length > 1 ? [all[0], all.at(-1)] : all
+  return shown.map((letter) => `${letter}.`).join(' ')
+}
 
 /** What the dashboard sees. Every booking that leaves the staff API goes through here. */
 export function staffView(
