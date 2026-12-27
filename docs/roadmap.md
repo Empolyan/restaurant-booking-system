@@ -48,7 +48,7 @@ the running app, tests pass, this file is current and the code is merged.
 - [x] Review before going online: security, many visitors at once, design, privacy page
 - [x] A rate limit for all of `/api` in the Vercel Firewall, 120 requests a minute for each address
 - [x] Accounts, first deployment and a check of the live site
-- [ ] The first nightly reset seen to run online
+- [x] The first nightly reset seen to run online
 
 ## Phase 6: showcase
 
